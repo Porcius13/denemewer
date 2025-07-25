@@ -144,7 +144,7 @@ async def scrape_product(url):
     browser = None
     try:
         async with async_playwright() as p:
-            browser = await p.firefox.launch(headless=True)
+            browser = await p.webkit.launch(headless=True)
             page = await browser.new_page()
             await page.set_extra_http_headers({
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
