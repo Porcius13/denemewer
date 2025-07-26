@@ -6,6 +6,7 @@ from flask import Flask, render_template, request, redirect, url_for
 from urllib.parse import urljoin, urlparse
 import random
 import time
+import json
 
 app = Flask(__name__)
 app.config['DEBUG'] = False  # CSP hatasını önlemek için
@@ -46,187 +47,256 @@ def get_random_user_agent():
     ]
     return random.choice(user_agents)
 
+def extract_from_json_ld(soup):
+    """JSON-LD structured data'dan ürün bilgilerini çek"""
+    try:
+        scripts = soup.find_all('script', type='application/ld+json')
+        for script in scripts:
+            try:
+                data = json.loads(script.string)
+                if isinstance(data, dict):
+                    if data.get('@type') == 'Product':
+                        return {
+                            'name': data.get('name', ''),
+                            'price': data.get('offers', {}).get('price', ''),
+                            'image': data.get('image', '')
+                        }
+            except:
+                continue
+    except:
+        pass
+    return None
+
+def extract_from_meta_tags(soup):
+    """Meta tag'lerden ürün bilgilerini çek"""
+    try:
+        title = ''
+        price = ''
+        image = ''
+        
+        # Title meta tags
+        title_meta = soup.find('meta', property='og:title') or soup.find('meta', attrs={'name': 'title'})
+        if title_meta:
+            title = title_meta.get('content', '')
+        
+        # Price meta tags
+        price_meta = soup.find('meta', property='product:price:amount') or soup.find('meta', attrs={'name': 'price'})
+        if price_meta:
+            price = price_meta.get('content', '')
+        
+        # Image meta tags
+        image_meta = soup.find('meta', property='og:image') or soup.find('meta', attrs={'name': 'image'})
+        if image_meta:
+            image = image_meta.get('content', '')
+        
+        return {'name': title, 'price': price, 'image': image}
+    except:
+        return None
+
 def scrape_product(url):
     print(f"[DEBUG] Scraping başlıyor: {url}")
     
-    # 403 hatası için özel kontrol
-    if "bershka.com" in url:
-        print(f"[DEBUG] Bershka sitesi tespit edildi - özel işlem")
-        return {
-            "id": str(uuid.uuid4()),
-            "url": url,
-            "name": "BERSHKA ÜRÜNÜ (Bot koruması)",
-            "price": "Fiyat bilgisi için siteyi ziyaret edin",
-            "image": None,
-            "brand": "Bershka",
-            "sizes": []
-        }
-    
+    # Marka tespiti
+    brand = "Bilinmiyor"
     try:
-        # Daha güçlü header'lar
-        headers = {
-            "User-Agent": get_random_user_agent(),
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
-            "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
-            "Accept-Encoding": "gzip, deflate, br",
-            "Connection": "keep-alive",
-            "Upgrade-Insecure-Requests": "1",
-            "Sec-Fetch-Dest": "document",
-            "Sec-Fetch-Mode": "navigate",
-            "Sec-Fetch-Site": "none",
-            "Sec-Fetch-User": "?1",
-            "Cache-Control": "max-age=0",
-            "DNT": "1",
-            "Referer": "https://www.google.com/",
-        }
-        
-        # Önce ana sayfaya git (bot korumasını atlatmak için)
+        parsed_url = urlparse(url)
+        domain = parsed_url.netloc.lower()
+        for brand_domain, brand_name in BRANDS:
+            if brand_domain in domain:
+                brand = brand_name
+                break
+    except:
+        pass
+    
+    # Çoklu deneme stratejisi
+    for attempt in range(3):
         try:
-            parsed_url = urlparse(url)
-            base_url = f"{parsed_url.scheme}://{parsed_url.netloc}"
-            print(f"[DEBUG] Ana sayfa kontrol ediliyor: {base_url}")
+            print(f"[DEBUG] Deneme {attempt + 1}/3")
             
-            base_response = requests.get(base_url, headers=headers, timeout=10)
-            time.sleep(1)  # Kısa bekleme
-        except Exception as e:
-            print(f"[DEBUG] Ana sayfa hatası (devam ediliyor): {e}")
-        
-        # Şimdi ürün sayfasına git
-        response = requests.get(url, headers=headers, timeout=20)
-        
-        # 403 hatası durumunda alternatif yöntem dene
-        if response.status_code == 403:
-            print(f"[DEBUG] 403 hatası, alternatif yöntem deneniyor...")
+            # Farklı header setleri
+            header_sets = [
+                {
+                    "User-Agent": get_random_user_agent(),
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8",
+                    "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+                    "Accept-Encoding": "gzip, deflate, br",
+                    "Connection": "keep-alive",
+                    "Upgrade-Insecure-Requests": "1",
+                    "Sec-Fetch-Dest": "document",
+                    "Sec-Fetch-Mode": "navigate",
+                    "Sec-Fetch-Site": "none",
+                    "Sec-Fetch-User": "?1",
+                    "Cache-Control": "max-age=0",
+                    "DNT": "1",
+                    "Referer": "https://www.google.com/",
+                },
+                {
+                    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15",
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                    "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
+                    "Accept-Encoding": "gzip, deflate",
+                    "Connection": "keep-alive",
+                    "Referer": "https://www.google.com/",
+                },
+                {
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/121.0",
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+                    "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
+                    "Accept-Encoding": "gzip, deflate",
+                    "Connection": "keep-alive",
+                    "Upgrade-Insecure-Requests": "1",
+                }
+            ]
             
-            # Farklı header'lar dene
-            alt_headers = {
-                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15",
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
-                "Accept-Encoding": "gzip, deflate",
-                "Connection": "keep-alive",
-                "Referer": "https://www.google.com/",
-            }
+            headers = header_sets[attempt]
             
-            response = requests.get(url, headers=alt_headers, timeout=20)
+            # Önce ana sayfaya git
+            try:
+                base_url = f"{parsed_url.scheme}://{parsed_url.netloc}"
+                base_response = requests.get(base_url, headers=headers, timeout=10)
+                time.sleep(1)
+            except:
+                pass
             
-            if response.status_code == 403:
-                print(f"[HATA] 403 hatası devam ediyor: {url}")
-                # Basit bir ürün objesi döndür
+            # Ürün sayfasına git
+            response = requests.get(url, headers=headers, timeout=20)
+            
+            if response.status_code == 200:
+                soup = BeautifulSoup(response.content, 'html.parser')
+                
+                # 1. JSON-LD'dan çek
+                json_data = extract_from_json_ld(soup)
+                if json_data and json_data.get('name'):
+                    title = json_data['name'].upper()
+                    price = json_data.get('price', 'Fiyat bulunamadı')
+                    image = json_data.get('image', '')
+                    print(f"[DEBUG] JSON-LD'dan çekildi: {title}")
+                    return {
+                        "id": str(uuid.uuid4()),
+                        "url": url,
+                        "name": title,
+                        "price": price,
+                        "image": image,
+                        "brand": brand,
+                        "sizes": []
+                    }
+                
+                # 2. Meta tag'lerden çek
+                meta_data = extract_from_meta_tags(soup)
+                if meta_data and meta_data.get('name'):
+                    title = meta_data['name'].upper()
+                    price = meta_data.get('price', 'Fiyat bulunamadı')
+                    image = meta_data.get('image', '')
+                    print(f"[DEBUG] Meta tag'lerden çekildi: {title}")
+                    return {
+                        "id": str(uuid.uuid4()),
+                        "url": url,
+                        "name": title,
+                        "price": price,
+                        "image": image,
+                        "brand": brand,
+                        "sizes": []
+                    }
+                
+                # 3. HTML'den manuel çek
+                title = None
+                try:
+                    # H1 etiketlerini dene
+                    h1_tags = soup.find_all('h1')
+                    for h1 in h1_tags:
+                        if h1.get_text().strip():
+                            title = h1.get_text().strip()
+                            break
+                    
+                    # H1 bulunamazsa title etiketini kullan
+                    if not title:
+                        title_tag = soup.find('title')
+                        if title_tag:
+                            title = title_tag.get_text().strip()
+                    
+                    if title:
+                        title = title.upper()
+                        title = re.sub(r'[^\w\s\-\.]', '', title)
+                        title = re.sub(r'\s+', ' ', title).strip()
+                    else:
+                        title = "Başlık bulunamadı"
+                        
+                except Exception as e:
+                    print(f"[HATA] Başlık çekilemedi: {e}")
+                    title = "Başlık bulunamadı"
+
+                # Görsel
+                image = None
+                try:
+                    img_tags = soup.find_all('img')
+                    for img in img_tags:
+                        src = img.get('src') or img.get('data-src') or img.get('data-lazy-src')
+                        if src:
+                            if src.startswith('//'):
+                                src = 'https:' + src
+                            elif src.startswith('/'):
+                                src = urljoin(url, src)
+                            elif not src.startswith('http'):
+                                src = urljoin(url, src)
+                            
+                            if any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                image = src
+                                break
+                                
+                except Exception as e:
+                    print(f"[HATA] Görsel çekilemedi: {e}")
+                    image = None
+
+                # Fiyat
+                price = None
+                try:
+                    page_text = soup.get_text()
+                    price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                    match = price_pattern.search(page_text)
+                    if match:
+                        price = match.group(1)
+                    else:
+                        price = "Fiyat bulunamadı"
+                            
+                except Exception as e:
+                    print(f"[HATA] Fiyat çekilemedi: {e}")
+                    price = "Fiyat bulunamadı"
+
+                print(f"[DEBUG] HTML'den çekildi: {title}")
                 return {
                     "id": str(uuid.uuid4()),
                     "url": url,
-                    "name": "Erişim engellendi",
-                    "price": "Fiyat bulunamadı",
-                    "image": None,
-                    "brand": "Bilinmiyor",
+                    "name": title.strip() if title else "İsim bulunamadı",
+                    "price": price,
+                    "image": image,
+                    "brand": brand,
                     "sizes": []
                 }
-        
-        response.raise_for_status()
-        soup = BeautifulSoup(response.content, 'html.parser')
-        
-        # Başlık
-        title = None
-        try:
-            # H1 etiketlerini dene
-            h1_tags = soup.find_all('h1')
-            for h1 in h1_tags:
-                if h1.get_text().strip():
-                    title = h1.get_text().strip()
-                    break
             
-            # H1 bulunamazsa title etiketini kullan
-            if not title:
-                title_tag = soup.find('title')
-                if title_tag:
-                    title = title_tag.get_text().strip()
-            
-            if title:
-                title = title.upper()
-                # Temizle
-                title = re.sub(r'[^\w\s\-\.]', '', title)
-                title = re.sub(r'\s+', ' ', title).strip()
+            elif response.status_code == 403:
+                print(f"[DEBUG] 403 hatası - deneme {attempt + 1}")
+                time.sleep(2)
+                continue
             else:
-                title = "Başlık bulunamadı"
+                print(f"[DEBUG] HTTP {response.status_code} hatası")
+                break
                 
         except Exception as e:
-            print(f"[HATA] Başlık çekilemedi: {e}")
-            title = "Başlık bulunamadı"
-
-        # Görsel
-        image = None
-        try:
-            # Tüm img etiketlerini kontrol et
-            img_tags = soup.find_all('img')
-            for img in img_tags:
-                src = img.get('src') or img.get('data-src') or img.get('data-lazy-src')
-                if src:
-                    # URL'yi düzelt
-                    if src.startswith('//'):
-                        src = 'https:' + src
-                    elif src.startswith('/'):
-                        src = urljoin(url, src)
-                    elif not src.startswith('http'):
-                        src = urljoin(url, src)
-                    
-                    # Geçerli resim uzantısı kontrol et
-                    if any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
-                        image = src
-                        break
-                        
-        except Exception as e:
-            print(f"[HATA] Görsel çekilemedi: {e}")
-            image = None
-
-        # Fiyat
-        price = None
-        try:
-            # Fiyat için regex kullan
-            page_text = soup.get_text()
-            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-            match = price_pattern.search(page_text)
-            if match:
-                price = match.group(1)
-            else:
-                price = "Fiyat bulunamadı"
-                    
-        except Exception as e:
-            print(f"[HATA] Fiyat çekilemedi: {e}")
-            price = "Fiyat bulunamadı"
-
-        # Marka
-        brand = "Bilinmiyor"
-        try:
-            parsed_url = urlparse(url)
-            domain = parsed_url.netloc.lower()
-            for brand_domain, brand_name in BRANDS:
-                if brand_domain in domain:
-                    brand = brand_name
-                    break
-        except Exception as e:
-            print(f"[HATA] Marka çekilemedi: {e}")
-
-        print(f"[DEBUG] Scraping başarılı: {url}")
-        print(f"[DEBUG] Başlık: {title}")
-        print(f"[DEBUG] Fiyat: {price}")
-        print(f"[DEBUG] Marka: {brand}")
-        
-        return {
-            "id": str(uuid.uuid4()),
-            "url": url,
-            "name": title.strip() if title else "İsim bulunamadı",
-            "price": price,
-            "image": image,
-            "brand": brand,
-            "sizes": []
-        }
-        
-    except Exception as e:
-        import traceback
-        print(f"[HATA] Genel hata: {e}")
-        traceback.print_exc()
-        return None
+            print(f"[HATA] Deneme {attempt + 1} başarısız: {e}")
+            time.sleep(2)
+            continue
+    
+    # Tüm denemeler başarısız
+    print(f"[HATA] Tüm denemeler başarısız: {url}")
+    return {
+        "id": str(uuid.uuid4()),
+        "url": url,
+        "name": "Erişim engellendi",
+        "price": "Fiyat bulunamadı",
+        "image": None,
+        "brand": brand,
+        "sizes": []
+    }
 
 @app.route("/", methods=["GET", "POST"])
 def index():
