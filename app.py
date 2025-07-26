@@ -100,8 +100,7 @@ SITE_SELECTORS = {
     "pullandbear.com": {
         "title": ['h1', '[class*="product-title"]'],
         "price": ['span.price', '[class*="price"]'],
-        "image": ['img.produc
-        t-image', 'img[src*="product"]', 'img'],
+        "image": ['img.product-image', 'img[src*="product"]', 'img'],
     },
     "hm.com": {
         "title": ['h1', '[class*="product-title"]'],
