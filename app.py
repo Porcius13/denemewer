@@ -100,7 +100,8 @@ SITE_SELECTORS = {
     "pullandbear.com": {
         "title": ['h1', '[class*="product-title"]'],
         "price": ['span.price', '[class*="price"]'],
-        "image": ['img.product-image', 'img[src*="product"]', 'img'],
+        "image": ['img.produc
+        t-image', 'img[src*="product"]', 'img'],
     },
     "hm.com": {
         "title": ['h1', '[class*="product-title"]'],
@@ -326,4 +327,4 @@ def method_not_allowed(e):
     return redirect(url_for("index"))
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=False)
