@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: kataloggia
+    env: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeploy: true
+    healthCheckPath: /
+    buildFilter:
+      paths:
+        - '**/*'
