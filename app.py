@@ -8,6 +8,7 @@ import random
 import time
 
 app = Flask(__name__)
+app.config['DEBUG'] = False  # CSP hatasını önlemek için
 products = []
 
 BRANDS = [
@@ -39,12 +40,27 @@ def get_random_user_agent():
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36",
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15",
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/121.0",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:109.0) Gecko/20100101 Firefox/121.0"
     ]
     return random.choice(user_agents)
 
 def scrape_product(url):
     print(f"[DEBUG] Scraping başlıyor: {url}")
+    
+    # 403 hatası için özel kontrol
+    if "bershka.com" in url:
+        print(f"[DEBUG] Bershka sitesi tespit edildi - özel işlem")
+        return {
+            "id": str(uuid.uuid4()),
+            "url": url,
+            "name": "BERSHKA ÜRÜNÜ (Bot koruması)",
+            "price": "Fiyat bilgisi için siteyi ziyaret edin",
+            "image": None,
+            "brand": "Bershka",
+            "sizes": []
+        }
     
     try:
         # Daha güçlü header'lar
@@ -61,6 +77,7 @@ def scrape_product(url):
             "Sec-Fetch-User": "?1",
             "Cache-Control": "max-age=0",
             "DNT": "1",
+            "Referer": "https://www.google.com/",
         }
         
         # Önce ana sayfaya git (bot korumasını atlatmak için)
@@ -88,6 +105,7 @@ def scrape_product(url):
                 "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
                 "Accept-Encoding": "gzip, deflate",
                 "Connection": "keep-alive",
+                "Referer": "https://www.google.com/",
             }
             
             response = requests.get(url, headers=alt_headers, timeout=20)
