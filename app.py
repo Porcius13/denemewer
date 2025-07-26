@@ -4,6 +4,8 @@ import requests
 from bs4 import BeautifulSoup
 from flask import Flask, render_template, request, redirect, url_for
 from urllib.parse import urljoin, urlparse
+import random
+import time
 
 app = Flask(__name__)
 products = []
@@ -31,23 +33,79 @@ BRANDS = [
     ("mavi.com", "Mavi"),
 ]
 
+def get_random_user_agent():
+    user_agents = [
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15",
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    ]
+    return random.choice(user_agents)
+
 def scrape_product(url):
     print(f"[DEBUG] Scraping başlıyor: {url}")
     
     try:
-        # Basit HTTP isteği
+        # Daha güçlü header'lar
         headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
-            "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
+            "User-Agent": get_random_user_agent(),
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+            "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
             "Accept-Encoding": "gzip, deflate, br",
             "Connection": "keep-alive",
             "Upgrade-Insecure-Requests": "1",
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "none",
+            "Sec-Fetch-User": "?1",
+            "Cache-Control": "max-age=0",
+            "DNT": "1",
         }
         
-        response = requests.get(url, headers=headers, timeout=15)
-        response.raise_for_status()
+        # Önce ana sayfaya git (bot korumasını atlatmak için)
+        try:
+            parsed_url = urlparse(url)
+            base_url = f"{parsed_url.scheme}://{parsed_url.netloc}"
+            print(f"[DEBUG] Ana sayfa kontrol ediliyor: {base_url}")
+            
+            base_response = requests.get(base_url, headers=headers, timeout=10)
+            time.sleep(1)  # Kısa bekleme
+        except Exception as e:
+            print(f"[DEBUG] Ana sayfa hatası (devam ediliyor): {e}")
         
+        # Şimdi ürün sayfasına git
+        response = requests.get(url, headers=headers, timeout=20)
+        
+        # 403 hatası durumunda alternatif yöntem dene
+        if response.status_code == 403:
+            print(f"[DEBUG] 403 hatası, alternatif yöntem deneniyor...")
+            
+            # Farklı header'lar dene
+            alt_headers = {
+                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15",
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
+                "Accept-Encoding": "gzip, deflate",
+                "Connection": "keep-alive",
+            }
+            
+            response = requests.get(url, headers=alt_headers, timeout=20)
+            
+            if response.status_code == 403:
+                print(f"[HATA] 403 hatası devam ediyor: {url}")
+                # Basit bir ürün objesi döndür
+                return {
+                    "id": str(uuid.uuid4()),
+                    "url": url,
+                    "name": "Erişim engellendi",
+                    "price": "Fiyat bulunamadı",
+                    "image": None,
+                    "brand": "Bilinmiyor",
+                    "sizes": []
+                }
+        
+        response.raise_for_status()
         soup = BeautifulSoup(response.content, 'html.parser')
         
         # Başlık
