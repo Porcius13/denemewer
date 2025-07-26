@@ -149,8 +149,8 @@
         <h1>Ürün Kataloğu</h1>
         <form method="post" autocomplete="off">
             <input type="url" name="product_url" placeholder="Ürün URL'si (örn. Koton, LTB, Colin's, Defacto, Boyner, Superstep, Çatı Uniform...)" required>
-            <button type="submit">Ekle</button>
-        </form>
+        <button type="submit">Ekle</button>
+    </form>
         <div class="products">
             {% for p in products %}
             <div class="card">
@@ -159,7 +159,7 @@
                     <img src="{{ p.image|replace('&amp;', '&') }}" alt="Görsel">
                 {% else %}
                     <div class="noimg">Görsel bulunamadı</div>
-                {% endif %}
+            {% endif %}
                 </div>
                 <div class="card-content">
                     <div class="name">{{ p.name }}</div>
