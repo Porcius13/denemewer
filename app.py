@@ -471,17 +471,64 @@ def scrape_with_requests(url):
 def scrape_product(url):
     print(f"[DEBUG] Scraping başlıyor: {url}")
     
+    # Marka tespiti
+    brand = "Bilinmiyor"
+    try:
+        parsed_url = urlparse(url)
+        domain = parsed_url.netloc.lower()
+        for brand_domain, brand_name in BRANDS:
+            if brand_domain in domain:
+                brand = brand_name
+                break
+    except:
+        pass
+    
     # Bot koruması kontrolü
     if is_bot_protected(url):
         print(f"[DEBUG] Bot koruması tespit edildi, Playwright kullanılıyor")
         try:
-            return asyncio.run(scrape_with_playwright(url))
+            result = asyncio.run(scrape_with_playwright(url))
+            if result:
+                return result
+            else:
+                # Playwright başarısız, hata mesajı ile ürün döndür
+                return {
+                    "id": str(uuid.uuid4()),
+                    "url": url,
+                    "name": "Bot koruması - Veri çekilemedi",
+                    "price": "Fiyat bulunamadı",
+                    "image": None,
+                    "brand": brand,
+                    "sizes": []
+                }
         except Exception as e:
             print(f"[HATA] Playwright başarısız: {e}")
-            return None
+            # Hata durumunda da ürün döndür
+            return {
+                "id": str(uuid.uuid4()),
+                "url": url,
+                "name": "Bot koruması - Hata oluştu",
+                "price": "Fiyat bulunamadı",
+                "image": None,
+                "brand": brand,
+                "sizes": []
+            }
     else:
         print(f"[DEBUG] Normal site, requests kullanılıyor")
-        return scrape_with_requests(url)
+        result = scrape_with_requests(url)
+        if result:
+            return result
+        else:
+            # Requests başarısız, hata mesajı ile ürün döndür
+            return {
+                "id": str(uuid.uuid4()),
+                "url": url,
+                "name": "Veri çekilemedi",
+                "price": "Fiyat bulunamadı",
+                "image": None,
+                "brand": brand,
+                "sizes": []
+            }
 
 @app.route("/", methods=["GET", "POST"])
 def index():
