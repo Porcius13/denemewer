@@ -42,7 +42,8 @@ BOT_PROTECTED_SITES = [
     "bershka.com",
     "zara.com",
     "stradivarius.com",
-    "pullandbear.com"
+    "pullandbear.com",
+    "mango.com"
 ]
 
 def get_random_user_agent():
@@ -149,6 +150,14 @@ async def scrape_with_playwright(url):
                         'h1[data-test="product-title"]',
                         'h1', '[class*="title"]', '[class*="name"]'
                     ]
+                elif "mango.com" in url:
+                    title_selectors = [
+                        'h1',
+                        '[class*="product-title"]',
+                        '[class*="product-name"]',
+                        '[class*="title"]',
+                        '[class*="name"]'
+                    ]
                 else:
                     title_selectors = ['h1', '[class*="title"]', '[class*="name"]']
                 
@@ -198,6 +207,15 @@ async def scrape_with_playwright(url):
                         'img[class*="image"]',
                         'img'
                     ]
+                elif "mango.com" in url:
+                    img_selectors = [
+                        'img[class*="product"]',
+                        'img[class*="image"]',
+                        'img[alt*="elbise"]',
+                        'img[alt*="gömlek"]',
+                        'img[alt*="pantolon"]',
+                        'img'
+                    ]
                 else:
                     img_selectors = ['img']
                 
@@ -242,6 +260,16 @@ async def scrape_with_playwright(url):
                         'span[class*="amount"]',
                         '[class*="price"]',
                         '[class*="amount"]'
+                    ]
+                elif "mango.com" in url:
+                    price_selectors = [
+                        '[class*="price"]',
+                        '[class*="amount"]',
+                        '[class*="fiyat"]',
+                        'span[class*="price"]',
+                        'span[class*="amount"]',
+                        'div[class*="price"]',
+                        'div[class*="amount"]'
                     ]
                 else:
                     price_selectors = ['[class*="price"]', '[class*="amount"]']
