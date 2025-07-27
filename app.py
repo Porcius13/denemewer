@@ -1,12 +1,16 @@
 import uuid
-import asyncio
 import re
-import traceback
-import os
+import requests
+from bs4 import BeautifulSoup
 from flask import Flask, render_template, request, redirect, url_for
-from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
+from urllib.parse import urljoin, urlparse
+import random
+import time
+import json
+import os
 
 app = Flask(__name__)
+app.config['DEBUG'] = False  # CSP hatasını önlemek için
 products = []
 
 BRANDS = [
@@ -32,77 +36,187 @@ BRANDS = [
     ("mavi.com", "Mavi"),
 ]
 
-async def scrape_product(url):
+def get_random_user_agent():
+    user_agents = [
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15",
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/121.0",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:109.0) Gecko/20100101 Firefox/121.0"
+    ]
+    return random.choice(user_agents)
+
+def extract_from_json_ld(soup):
+    """JSON-LD structured data'dan ürün bilgilerini çek"""
+    try:
+        scripts = soup.find_all('script', type='application/ld+json')
+        for script in scripts:
+            try:
+                data = json.loads(script.string)
+                if isinstance(data, dict):
+                    if data.get('@type') == 'Product':
+                        return {
+                            'name': data.get('name', ''),
+                            'price': data.get('offers', {}).get('price', ''),
+                            'image': data.get('image', '')
+                        }
+            except:
+                continue
+    except:
+        pass
+    return None
+
+def extract_from_meta_tags(soup):
+    """Meta tag'lerden ürün bilgilerini çek"""
+    try:
+        title = ''
+        price = ''
+        image = ''
+        
+        # Title meta tags
+        title_meta = soup.find('meta', property='og:title') or soup.find('meta', attrs={'name': 'title'})
+        if title_meta:
+            title = title_meta.get('content', '')
+        
+        # Price meta tags
+        price_meta = soup.find('meta', property='product:price:amount') or soup.find('meta', attrs={'name': 'price'})
+        if price_meta:
+            price = price_meta.get('content', '')
+        
+        # Image meta tags
+        image_meta = soup.find('meta', property='og:image') or soup.find('meta', attrs={'name': 'image'})
+        if image_meta:
+            image = image_meta.get('content', '')
+        
+        return {'name': title, 'price': price, 'image': image}
+    except:
+        return None
+
+def scrape_product(url):
     print(f"[DEBUG] Scraping başlıyor: {url}")
     
     # Marka tespiti
     brand = "Bilinmiyor"
     try:
-        for domain, brand_name in BRANDS:
-            if domain in url:
+        parsed_url = urlparse(url)
+        domain = parsed_url.netloc.lower()
+        for brand_domain, brand_name in BRANDS:
+            if brand_domain in domain:
                 brand = brand_name
                 break
     except:
         pass
     
-    try:
-        async with async_playwright() as p:
-            # Browser'ı başlat - Free tier için optimize edilmiş
-            browser = await p.webkit.launch(
-                headless=True,  # Free tier'da headless zorunlu
-                args=[
-                    '--disable-dev-shm-usage',
-                    '--no-sandbox',
-                    '--disable-gpu',
-                    '--disable-images',  # Görsel yükleme kapalı (memory tasarrufu)
-                    '--disable-javascript',  # JS kapalı (hız için)
-                    '--disable-plugins',
-                    '--disable-extensions',
-                    '--disable-background-timer-throttling',
-                    '--disable-backgrounding-occluded-windows',
-                    '--disable-renderer-backgrounding',
-                    '--disable-features=TranslateUI',
-                    '--disable-ipc-flooding-protection',
-                    '--disable-web-security',
-                    '--disable-features=VizDisplayCompositor',
-                    '--memory-pressure-off',
-                    '--max_old_space_size=256',  # Memory limiti düşük
-                    '--single-process',  # Tek process (memory tasarrufu)
-                    '--no-zygote',
-                    '--disable-setuid-sandbox',
-                ]
-            )
+    # Çoklu deneme stratejisi
+    for attempt in range(3):
+        try:
+            print(f"[DEBUG] Deneme {attempt + 1}/3")
             
+            # Farklı header setleri
+            header_sets = [
+                {
+                    "User-Agent": get_random_user_agent(),
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8",
+                    "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+                    "Accept-Encoding": "gzip, deflate, br",
+                    "Connection": "keep-alive",
+                    "Upgrade-Insecure-Requests": "1",
+                    "Sec-Fetch-Dest": "document",
+                    "Sec-Fetch-Mode": "navigate",
+                    "Sec-Fetch-Site": "none",
+                    "Sec-Fetch-User": "?1",
+                    "Cache-Control": "max-age=0",
+                    "DNT": "1",
+                    "Referer": "https://www.google.com/",
+                },
+                {
+                    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15",
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                    "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
+                    "Accept-Encoding": "gzip, deflate",
+                    "Connection": "keep-alive",
+                    "Referer": "https://www.google.com/",
+                },
+                {
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/121.0",
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+                    "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
+                    "Accept-Encoding": "gzip, deflate",
+                    "Connection": "keep-alive",
+                    "Upgrade-Insecure-Requests": "1",
+                }
+            ]
+            
+            headers = header_sets[attempt]
+            
+            # Önce ana sayfaya git
             try:
-                # Context oluştur - Minimal ayarlar
-                context = await browser.new_context(
-                    user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                    viewport={'width': 1280, 'height': 720},  # Daha küçük viewport
-                    extra_http_headers={
-                        'Accept-Language': 'tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7',
-                        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-                        'Referer': 'https://www.google.com/',
-                        'Connection': 'keep-alive',
-                        'Upgrade-Insecure-Requests': '1',
+                base_url = f"{parsed_url.scheme}://{parsed_url.netloc}"
+                base_response = requests.get(base_url, headers=headers, timeout=10)
+                time.sleep(1)
+            except:
+                pass
+            
+            # Ürün sayfasına git
+            response = requests.get(url, headers=headers, timeout=20)
+            
+            if response.status_code == 200:
+                soup = BeautifulSoup(response.content, 'html.parser')
+                
+                # 1. JSON-LD'dan çek
+                json_data = extract_from_json_ld(soup)
+                if json_data and json_data.get('name'):
+                    title = json_data['name'].upper()
+                    price = json_data.get('price', 'Fiyat bulunamadı')
+                    image = json_data.get('image', '')
+                    print(f"[DEBUG] JSON-LD'dan çekildi: {title}")
+                    return {
+                        "id": str(uuid.uuid4()),
+                        "url": url,
+                        "name": title,
+                        "price": price,
+                        "image": image,
+                        "brand": brand,
+                        "sizes": []
                     }
-                )
                 
-                # Sayfa oluştur
-                page = await context.new_page()
+                # 2. Meta tag'lerden çek
+                meta_data = extract_from_meta_tags(soup)
+                if meta_data and meta_data.get('name'):
+                    title = meta_data['name'].upper()
+                    price = meta_data.get('price', 'Fiyat bulunamadı')
+                    image = meta_data.get('image', '')
+                    print(f"[DEBUG] Meta tag'lerden çekildi: {title}")
+                    return {
+                        "id": str(uuid.uuid4()),
+                        "url": url,
+                        "name": title,
+                        "price": price,
+                        "image": image,
+                        "brand": brand,
+                        "sizes": []
+                    }
                 
-                # Ürün sayfasına git - Daha kısa timeout
-                await page.goto(url, wait_until="domcontentloaded", timeout=15000)
-                await page.wait_for_timeout(1000)  # Daha kısa bekleme
-                
-                # Başlık çek - Basitleştirilmiş
+                # 3. HTML'den manuel çek
                 title = None
                 try:
-                    title_element = await page.query_selector('h1') or await page.query_selector('title')
-                    if title_element:
-                        title = await title_element.text_content()
+                    # H1 etiketlerini dene
+                    h1_tags = soup.find_all('h1')
+                    for h1 in h1_tags:
+                        if h1.get_text().strip():
+                            title = h1.get_text().strip()
+                            break
                     
-                    if title and title.strip():
-                        title = title.strip().upper()
+                    # H1 bulunamazsa title etiketini kullan
+                    if not title:
+                        title_tag = soup.find('title')
+                        if title_tag:
+                            title = title_tag.get_text().strip()
+                    
+                    if title:
+                        title = title.upper()
                         title = re.sub(r'[^\w\s\-\.]', '', title)
                         title = re.sub(r'\s+', ' ', title).strip()
                     else:
@@ -112,21 +226,32 @@ async def scrape_product(url):
                     print(f"[HATA] Başlık çekilemedi: {e}")
                     title = "Başlık bulunamadı"
 
-                # Görsel çek - Basitleştirilmiş
+                # Görsel
                 image = None
                 try:
-                    img_element = await page.query_selector('img[src*=".jpg"], img[src*=".jpeg"], img[src*=".webp"], img[src*=".png"]')
-                    if img_element:
-                        image = await img_element.get_attribute('src')
+                    img_tags = soup.find_all('img')
+                    for img in img_tags:
+                        src = img.get('src') or img.get('data-src') or img.get('data-lazy-src')
+                        if src:
+                            if src.startswith('//'):
+                                src = 'https:' + src
+                            elif src.startswith('/'):
+                                src = urljoin(url, src)
+                            elif not src.startswith('http'):
+                                src = urljoin(url, src)
                             
+                            if any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                image = src
+                                break
+                                
                 except Exception as e:
                     print(f"[HATA] Görsel çekilemedi: {e}")
                     image = None
 
-                # Fiyat çek - Basitleştirilmiş
+                # Fiyat
                 price = None
                 try:
-                    page_text = await page.text_content()
+                    page_text = soup.get_text()
                     price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
                     match = price_pattern.search(page_text)
                     if match:
@@ -138,10 +263,7 @@ async def scrape_product(url):
                     print(f"[HATA] Fiyat çekilemedi: {e}")
                     price = "Fiyat bulunamadı"
 
-                print(f"[DEBUG] Çekilen başlık: {title}")
-                print(f"[DEBUG] Çekilen fiyat: {price}")
-                print(f"[DEBUG] Çekilen marka: {brand}")
-                
+                print(f"[DEBUG] HTML'den çekildi: {title}")
                 return {
                     "id": str(uuid.uuid4()),
                     "url": url,
@@ -151,47 +273,40 @@ async def scrape_product(url):
                     "brand": brand,
                     "sizes": []
                 }
+            
+            elif response.status_code == 403:
+                print(f"[DEBUG] 403 hatası - deneme {attempt + 1}")
+                time.sleep(2)
+                continue
+            else:
+                print(f"[DEBUG] HTTP {response.status_code} hatası")
+                break
                 
-            finally:
-                await browser.close()
-                
-    except Exception as e:
-        print(f"[HATA] Scraping başarısız: {e}")
-        traceback.print_exc()
-        return {
-            "id": str(uuid.uuid4()),
-            "url": url,
-            "name": "Scraping hatası",
-            "price": "Fiyat bulunamadı",
-            "image": None,
-            "brand": brand,
-            "sizes": []
-        }
+        except Exception as e:
+            print(f"[HATA] Deneme {attempt + 1} başarısız: {e}")
+            time.sleep(2)
+            continue
+    
+    # Tüm denemeler başarısız
+    print(f"[HATA] Tüm denemeler başarısız: {url}")
+    return {
+        "id": str(uuid.uuid4()),
+        "url": url,
+        "name": "Erişim engellendi",
+        "price": "Fiyat bulunamadı",
+        "image": None,
+        "brand": brand,
+        "sizes": []
+    }
 
 @app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "POST":
         product_url = request.form.get("product_url")
         if product_url:
-            try:
-                # Async fonksiyonu çalıştır - Timeout ile
-                product = asyncio.wait_for(scrape_product(product_url), timeout=30)
-                if product:
-                    products.append(product)
-            except asyncio.TimeoutError:
-                print("[HATA] Scraping timeout - Free tier limiti")
-                products.append({
-                    "id": str(uuid.uuid4()),
-                    "url": product_url,
-                    "name": "Timeout - Ücretsiz plan limiti",
-                    "price": "Fiyat bulunamadı",
-                    "image": None,
-                    "brand": "Bilinmiyor",
-                    "sizes": []
-                })
-            except Exception as e:
-                print(f"[HATA] Ürün eklenirken hata: {e}")
-                traceback.print_exc()
+            product = scrape_product(product_url)
+            if product:
+                products.append(product)
         return redirect(url_for("index"))
     return render_template("index.html", products=products)
 
