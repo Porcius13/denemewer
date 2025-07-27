@@ -196,10 +196,43 @@ def index():
     if request.method == "POST":
         product_url = request.form.get("product_url")
         if product_url:
-            product = asyncio.run(scrape_product(product_url))
-            if product:
-                products.append(product)
+            print(f"[DEBUG] URL alındı: {product_url}")
+            try:
+                product = asyncio.run(scrape_product(product_url))
+                print(f"[DEBUG] Scraping sonucu: {product}")
+                if product:
+                    products.append(product)
+                    print(f"[DEBUG] Ürün eklendi. Toplam ürün sayısı: {len(products)}")
+                else:
+                    print(f"[HATA] Ürün None döndü!")
+                    # Hata durumunda da basit bir ürün ekle
+                    products.append({
+                        "id": str(uuid.uuid4()),
+                        "url": product_url,
+                        "name": "Veri çekilemedi",
+                        "price": "Fiyat bulunamadı",
+                        "image": None,
+                        "brand": "Bilinmiyor",
+                        "sizes": []
+                    })
+                    print(f"[DEBUG] Hata ürünü eklendi. Toplam ürün sayısı: {len(products)}")
+            except Exception as e:
+                print(f"[HATA] Scraping sırasında hata: {e}")
+                import traceback
+                traceback.print_exc()
+                # Hata durumunda da basit bir ürün ekle
+                products.append({
+                    "id": str(uuid.uuid4()),
+                    "url": product_url,
+                    "name": "Hata oluştu",
+                    "price": "Fiyat bulunamadı",
+                    "image": None,
+                    "brand": "Bilinmiyor",
+                    "sizes": []
+                })
         return redirect(url_for("index"))
+    
+    print(f"[DEBUG] Ana sayfa yüklendi. Toplam ürün sayısı: {len(products)}")
     return render_template("index.html", products=products)
 
 @app.route("/delete/<id>", methods=["POST"])
