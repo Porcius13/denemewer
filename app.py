@@ -52,6 +52,9 @@ async def scrape_product(url):
                     '--disable-renderer-backgrounding',
                     '--disable-features=TranslateUI',
                     '--disable-ipc-flooding-protection',
+                    '--disable-blink-features=AutomationControlled',
+                    '--disable-web-security',
+                    '--disable-features=VizDisplayCompositor',
                 ]
             )
             
@@ -64,12 +67,20 @@ async def scrape_product(url):
                     'Accept-Encoding': 'gzip, deflate, br',
                     'Cache-Control': 'no-cache',
                     'Pragma': 'no-cache',
+                    'Sec-Ch-Ua': '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"',
+                    'Sec-Ch-Ua-Mobile': '?0',
+                    'Sec-Ch-Ua-Platform': '"Windows"',
+                    'Sec-Fetch-Dest': 'document',
+                    'Sec-Fetch-Mode': 'navigate',
+                    'Sec-Fetch-Site': 'none',
+                    'Sec-Fetch-User': '?1',
+                    'Upgrade-Insecure-Requests': '1',
                 }
             )
             
             page = await context.new_page()
             
-            # Bot korumasını atlat
+            # Daha güçlü bot korumasını atlat
             await page.add_init_script("""
                 Object.defineProperty(navigator, 'webdriver', {
                     get: () => undefined,
@@ -80,18 +91,82 @@ async def scrape_product(url):
                 Object.defineProperty(navigator, 'languages', {
                     get: () => ['tr-TR', 'tr', 'en-US', 'en'],
                 });
+                Object.defineProperty(navigator, 'permissions', {
+                    get: () => ({
+                        query: async () => ({ state: 'granted' })
+                    }),
+                });
+                Object.defineProperty(navigator, 'platform', {
+                    get: () => 'Win32',
+                });
+                Object.defineProperty(navigator, 'hardwareConcurrency', {
+                    get: () => 8,
+                });
+                Object.defineProperty(navigator, 'deviceMemory', {
+                    get: () => 8,
+                });
+                Object.defineProperty(navigator, 'maxTouchPoints', {
+                    get: () => 0,
+                });
+                Object.defineProperty(navigator, 'cookieEnabled', {
+                    get: () => true,
+                });
+                Object.defineProperty(navigator, 'doNotTrack', {
+                    get: () => null,
+                });
+                Object.defineProperty(navigator, 'onLine', {
+                    get: () => true,
+                });
+                Object.defineProperty(navigator, 'productSub', {
+                    get: () => '20030107',
+                });
+                Object.defineProperty(navigator, 'vendor', {
+                    get: () => 'Google Inc.',
+                });
+                Object.defineProperty(navigator, 'vendorSub', {
+                    get: () => '',
+                });
+                Object.defineProperty(navigator, 'userAgentData', {
+                    get: () => ({
+                        brands: [
+                            { brand: 'Google Chrome', version: '120' },
+                            { brand: 'Chromium', version: '120' },
+                            { brand: 'Not=A?Brand', version: '8' }
+                        ],
+                        mobile: false,
+                        platform: 'Windows'
+                    }),
+                });
             """)
             
             try:
                 # Önce ana sayfaya git
                 parsed_url = urlparse(url)
                 base_url = f"{parsed_url.scheme}://{parsed_url.netloc}"
+                print(f"[DEBUG] Ana sayfa kontrol ediliyor: {base_url}")
                 await page.goto(base_url, wait_until="domcontentloaded", timeout=15000)
-                await page.wait_for_timeout(2000)
+                await page.wait_for_timeout(3000)
                 
                 # Ürün sayfasına git
+                print(f"[DEBUG] Ürün sayfasına gidiliyor: {url}")
                 await page.goto(url, wait_until="networkidle", timeout=30000)
-                await page.wait_for_timeout(3000)
+                await page.wait_for_timeout(5000)
+                
+                # Access Denied kontrolü
+                page_title = await page.title()
+                page_content = await page.text_content('body')
+                
+                if "access denied" in page_title.lower() or "access denied" in page_content.lower():
+                    print(f"[HATA] Access Denied sayfası tespit edildi!")
+                    return {
+                        "id": str(uuid.uuid4()),
+                        "url": url,
+                        "name": "Bot koruması - Erişim engellendi",
+                        "price": "Fiyat bulunamadı",
+                        "image": None,
+                        "brand": "Zara",
+                        "sizes": []
+                    }
                 
             except Exception as e:
                 print(f"[HATA] Sayfa yüklenemedi: {e}")
