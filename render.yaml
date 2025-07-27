@@ -1,12 +1,9 @@
 services:
   - type: web
     name: kataloggia
-    env: docker
-    plan: free
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    autoDeploy: true
-    healthCheckPath: /
-    buildFilter:
-      paths:
-        - '**/*'
+    env: python
+    buildCommand: pip install -r requirements.txt && playwright install webkit
+    startCommand: python app.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.9.16
