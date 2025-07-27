@@ -1,17 +1,12 @@
 import uuid
-import re
-import requests
-from bs4 import BeautifulSoup
-from flask import Flask, render_template, request, redirect, url_for
-from urllib.parse import urljoin, urlparse
-import random
-import time
-import json
 import asyncio
+import re
+from flask import Flask, render_template, request, redirect, url_for
 from playwright.async_api import async_playwright
+from urllib.parse import urlparse
 
 app = Flask(__name__)
-app.config['DEBUG'] = False  # CSP hatasını önlemek için
+app.config['DEBUG'] = False
 products = []
 
 BRANDS = [
@@ -37,36 +32,8 @@ BRANDS = [
     ("mavi.com", "Mavi"),
 ]
 
-# Bot koruması olan siteler
-BOT_PROTECTED_SITES = [
-    "bershka.com",
-    "zara.com",
-    "stradivarius.com",
-    "pullandbear.com",
-    "mango.com"
-]
-
-def get_random_user_agent():
-    user_agents = [
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36",
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15",
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/121.0",
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:109.0) Gecko/20100101 Firefox/121.0"
-    ]
-    return random.choice(user_agents)
-
-def is_bot_protected(url):
-    """URL'nin bot koruması olan bir site olup olmadığını kontrol et"""
-    parsed_url = urlparse(url)
-    domain = parsed_url.netloc.lower()
-    return any(site in domain for site in BOT_PROTECTED_SITES)
-
-async def scrape_with_playwright(url):
-    """Bot koruması olan siteler için Playwright kullan"""
-    print(f"[DEBUG] Playwright ile scraping: {url}")
+async def scrape_product(url):
+    print(f"[DEBUG] Scraping başlıyor: {url}")
     browser = None
     try:
         async with async_playwright() as p:
@@ -128,176 +95,65 @@ async def scrape_with_playwright(url):
                 
             except Exception as e:
                 print(f"[HATA] Sayfa yüklenemedi: {e}")
-                return None
 
-            # Başlık
+            # Başlık - Basit yaklaşım
             title = None
             try:
-                # Siteye özel selector'lar
-                if "bershka.com" in url:
-                    title_selectors = [
-                        'h1[data-testid="product-detail-name"]',
-                        'h1[data-qa="product-name"]',
-                        'h1[data-qa="product-title"]',
-                        'h1[data-test="product-title"]',
-                        'h1', '[class*="title"]', '[class*="name"]'
-                    ]
-                elif "zara.com" in url:
-                    title_selectors = [
-                        'h1[data-testid="product-detail-name"]',
-                        'h1[data-qa="product-name"]',
-                        'h1[data-qa="product-title"]',
-                        'h1[data-test="product-title"]',
-                        'h1', '[class*="title"]', '[class*="name"]'
-                    ]
-                elif "mango.com" in url:
-                    title_selectors = [
-                        'h1',
-                        '[class*="product-title"]',
-                        '[class*="product-name"]',
-                        '[class*="title"]',
-                        '[class*="name"]'
-                    ]
-                else:
-                    title_selectors = ['h1', '[class*="title"]', '[class*="name"]']
+                # H1 etiketlerini dene
+                h1_elements = await page.locator('h1').all()
+                for h1 in h1_elements:
+                    text = await h1.text_content()
+                    if text and len(text.strip()) > 3:
+                        title = text.strip()
+                        break
                 
-                for sel in title_selectors:
-                    try:
-                        elements = await page.locator(sel).all()
-                        for element in elements:
-                            text = await element.text_content()
-                            if text and len(text.strip()) > 3:
-                                title = text.strip()
-                                break
-                        if title:
-                            break
-                    except:
-                        continue
-                
+                # H1 bulunamazsa title etiketini kullan
                 if not title:
                     title = await page.title()
                 
                 if title:
                     title = title.upper()
+                    # Temizle
                     title = re.sub(r'[^\w\s\-\.]', '', title)
                     title = re.sub(r'\s+', ' ', title).strip()
-                else:
-                    title = "Başlık bulunamadı"
                     
             except Exception as e:
                 print(f"[HATA] Başlık çekilemedi: {e}")
                 title = "Başlık bulunamadı"
 
-            # Görsel
+            # Görsel - Basit yaklaşım
             image = None
             try:
-                if "bershka.com" in url:
-                    img_selectors = [
-                        'img[data-testid="product-detail-image"]',
-                        'img[data-qa="product-image"]',
-                        'img[class*="product"]',
-                        'img[class*="image"]',
-                        'img'
-                    ]
-                elif "zara.com" in url:
-                    img_selectors = [
-                        'img[data-testid="product-detail-image"]',
-                        'img[data-qa="product-image"]',
-                        'img[class*="product"]',
-                        'img[class*="image"]',
-                        'img'
-                    ]
-                elif "mango.com" in url:
-                    img_selectors = [
-                        'img[class*="product"]',
-                        'img[class*="image"]',
-                        'img[alt*="elbise"]',
-                        'img[alt*="gömlek"]',
-                        'img[alt*="pantolon"]',
-                        'img'
-                    ]
-                else:
-                    img_selectors = ['img']
-                
-                for sel in img_selectors:
-                    try:
-                        img_elements = await page.locator(sel).all()
-                        for img in img_elements:
-                            src = await img.get_attribute('src')
-                            if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
-                                if src.startswith('//'):
-                                    src = 'https:' + src
-                                elif src.startswith('/'):
-                                    src = urljoin(url, src)
-                                image = src
-                                break
-                        if image:
-                            break
-                    except:
-                        continue
+                # İlk geçerli img etiketini bul
+                img_elements = await page.locator('img').all()
+                for img in img_elements:
+                    src = await img.get_attribute('src')
+                    if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                        if src.startswith('//'):
+                            src = 'https:' + src
+                        elif src.startswith('/'):
+                            base_url = '/'.join(url.split('/')[:3])
+                            src = base_url + src
+                        image = src
+                        break
                         
             except Exception as e:
                 print(f"[HATA] Görsel çekilemedi: {e}")
                 image = None
 
-            # Fiyat
+            # Fiyat - Basit yaklaşım
             price = None
             try:
-                if "bershka.com" in url:
-                    price_selectors = [
-                        'span[data-testid="product-detail-price"]',
-                        'span[data-qa="product-price"]',
-                        'span[class*="price"]',
-                        'span[class*="amount"]',
-                        '[class*="price"]',
-                        '[class*="amount"]'
-                    ]
-                elif "zara.com" in url:
-                    price_selectors = [
-                        'span[data-testid="product-detail-price"]',
-                        'span[data-qa="product-price"]',
-                        'span[class*="price"]',
-                        'span[class*="amount"]',
-                        '[class*="price"]',
-                        '[class*="amount"]'
-                    ]
-                elif "mango.com" in url:
-                    price_selectors = [
-                        '[class*="price"]',
-                        '[class*="amount"]',
-                        '[class*="fiyat"]',
-                        'span[class*="price"]',
-                        'span[class*="amount"]',
-                        'div[class*="price"]',
-                        'div[class*="amount"]'
-                    ]
-                else:
-                    price_selectors = ['[class*="price"]', '[class*="amount"]']
-                
-                for sel in price_selectors:
-                    try:
-                        elements = await page.locator(sel).all()
-                        for element in elements:
-                            text = await element.text_content()
-                            if text and ('₺' in text or 'TL' in text):
-                                price = text.strip()
-                                break
-                        if price:
-                            break
-                    except:
-                        continue
-                
-                if not price:
-                    # Regex ile tüm sayfada ara
-                    page_text = await page.text_content('body')
-                    price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                    match = price_pattern.search(page_text)
-                    if match:
-                        price = match.group(1)
+                # Tüm metni al ve fiyat ara
+                page_text = await page.text_content('body')
+                price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                match = price_pattern.search(page_text)
+                if match:
+                    price = match.group(1)
                     
             except Exception as e:
                 print(f"[HATA] Fiyat çekilemedi: {e}")
-                price = "Fiyat bulunamadı"
+                price = None
                 
             if not price:
                 price = "Fiyat bulunamadı"
@@ -305,16 +161,18 @@ async def scrape_with_playwright(url):
             # Marka
             brand = "Bilinmiyor"
             try:
-                parsed_url = urlparse(url)
-                domain = parsed_url.netloc.lower()
-                for brand_domain, brand_name in BRANDS:
-                    if brand_domain in domain:
-                        brand = brand_name
+                for domain, bname in BRANDS:
+                    if domain in url:
+                        brand = bname
                         break
             except Exception as e:
                 print(f"[HATA] Marka çekilemedi: {e}")
 
-            print(f"[DEBUG] Playwright scraping başarılı: {url}")
+            print(f"[DEBUG] Scraping başarılı: {url}")
+            print(f"[DEBUG] Başlık: {title}")
+            print(f"[DEBUG] Fiyat: {price}")
+            print(f"[DEBUG] Marka: {brand}")
+            
             return {
                 "id": str(uuid.uuid4()),
                 "url": url,
@@ -324,246 +182,21 @@ async def scrape_with_playwright(url):
                 "brand": brand,
                 "sizes": []
             }
-            
     except Exception as e:
         import traceback
-        print(f"[HATA] Playwright genel hata: {e}")
+        print(f"[HATA] Genel hata: {e}")
         traceback.print_exc()
         return None
     finally:
         if browser:
             await browser.close()
 
-def scrape_with_requests(url):
-    """Normal siteler için requests kullan"""
-    print(f"[DEBUG] Requests ile scraping: {url}")
-    
-    # Marka tespiti
-    brand = "Bilinmiyor"
-    try:
-        parsed_url = urlparse(url)
-        domain = parsed_url.netloc.lower()
-        for brand_domain, brand_name in BRANDS:
-            if brand_domain in domain:
-                brand = brand_name
-                break
-    except:
-        pass
-    
-    # Çoklu deneme stratejisi
-    for attempt in range(3):
-        try:
-            print(f"[DEBUG] Deneme {attempt + 1}/3")
-            
-            # Farklı header setleri
-            header_sets = [
-                {
-                    "User-Agent": get_random_user_agent(),
-                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8",
-                    "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
-                    "Accept-Encoding": "gzip, deflate, br",
-                    "Connection": "keep-alive",
-                    "Upgrade-Insecure-Requests": "1",
-                    "Sec-Fetch-Dest": "document",
-                    "Sec-Fetch-Mode": "navigate",
-                    "Sec-Fetch-Site": "none",
-                    "Sec-Fetch-User": "?1",
-                    "Cache-Control": "max-age=0",
-                    "DNT": "1",
-                    "Referer": "https://www.google.com/",
-                },
-                {
-                    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15",
-                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                    "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
-                    "Accept-Encoding": "gzip, deflate",
-                    "Connection": "keep-alive",
-                    "Referer": "https://www.google.com/",
-                },
-                {
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/121.0",
-                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
-                    "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
-                    "Accept-Encoding": "gzip, deflate",
-                    "Connection": "keep-alive",
-                    "Upgrade-Insecure-Requests": "1",
-                }
-            ]
-            
-            headers = header_sets[attempt]
-            
-            # Önce ana sayfaya git
-            try:
-                base_url = f"{parsed_url.scheme}://{parsed_url.netloc}"
-                base_response = requests.get(base_url, headers=headers, timeout=10)
-                time.sleep(1)
-            except:
-                pass
-            
-            # Ürün sayfasına git
-            response = requests.get(url, headers=headers, timeout=20)
-            
-            if response.status_code == 200:
-                soup = BeautifulSoup(response.content, 'html.parser')
-                
-                # Başlık
-                title = None
-                try:
-                    h1_tags = soup.find_all('h1')
-                    for h1 in h1_tags:
-                        if h1.get_text().strip():
-                            title = h1.get_text().strip()
-                            break
-                    
-                    if not title:
-                        title_tag = soup.find('title')
-                        if title_tag:
-                            title = title_tag.get_text().strip()
-                    
-                    if title:
-                        title = title.upper()
-                        title = re.sub(r'[^\w\s\-\.]', '', title)
-                        title = re.sub(r'\s+', ' ', title).strip()
-                    else:
-                        title = "Başlık bulunamadı"
-                        
-                except Exception as e:
-                    print(f"[HATA] Başlık çekilemedi: {e}")
-                    title = "Başlık bulunamadı"
-
-                # Görsel
-                image = None
-                try:
-                    img_tags = soup.find_all('img')
-                    for img in img_tags:
-                        src = img.get('src') or img.get('data-src') or img.get('data-lazy-src')
-                        if src:
-                            if src.startswith('//'):
-                                src = 'https:' + src
-                            elif src.startswith('/'):
-                                src = urljoin(url, src)
-                            elif not src.startswith('http'):
-                                src = urljoin(url, src)
-                            
-                            if any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
-                                image = src
-                                break
-                                
-                except Exception as e:
-                    print(f"[HATA] Görsel çekilemedi: {e}")
-                    image = None
-
-                # Fiyat
-                price = None
-                try:
-                    page_text = soup.get_text()
-                    price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                    match = price_pattern.search(page_text)
-                    if match:
-                        price = match.group(1)
-                    else:
-                        price = "Fiyat bulunamadı"
-                            
-                except Exception as e:
-                    print(f"[HATA] Fiyat çekilemedi: {e}")
-                    price = "Fiyat bulunamadı"
-
-                print(f"[DEBUG] Requests scraping başarılı: {url}")
-                return {
-                    "id": str(uuid.uuid4()),
-                    "url": url,
-                    "name": title.strip() if title else "İsim bulunamadı",
-                    "price": price,
-                    "image": image,
-                    "brand": brand,
-                    "sizes": []
-                }
-            
-            elif response.status_code == 403:
-                print(f"[DEBUG] 403 hatası - deneme {attempt + 1}")
-                time.sleep(2)
-                continue
-            else:
-                print(f"[DEBUG] HTTP {response.status_code} hatası")
-                break
-                
-        except Exception as e:
-            print(f"[HATA] Deneme {attempt + 1} başarısız: {e}")
-            time.sleep(2)
-            continue
-    
-    # Tüm denemeler başarısız
-    print(f"[HATA] Requests ile tüm denemeler başarısız: {url}")
-    return None
-
-def scrape_product(url):
-    print(f"[DEBUG] Scraping başlıyor: {url}")
-    
-    # Marka tespiti
-    brand = "Bilinmiyor"
-    try:
-        parsed_url = urlparse(url)
-        domain = parsed_url.netloc.lower()
-        for brand_domain, brand_name in BRANDS:
-            if brand_domain in domain:
-                brand = brand_name
-                break
-    except:
-        pass
-    
-    # Bot koruması kontrolü
-    if is_bot_protected(url):
-        print(f"[DEBUG] Bot koruması tespit edildi, Playwright kullanılıyor")
-        try:
-            result = asyncio.run(scrape_with_playwright(url))
-            if result:
-                return result
-            else:
-                # Playwright başarısız, hata mesajı ile ürün döndür
-                return {
-                    "id": str(uuid.uuid4()),
-                    "url": url,
-                    "name": "Bot koruması - Veri çekilemedi",
-                    "price": "Fiyat bulunamadı",
-                    "image": None,
-                    "brand": brand,
-                    "sizes": []
-                }
-        except Exception as e:
-            print(f"[HATA] Playwright başarısız: {e}")
-            # Hata durumunda da ürün döndür
-            return {
-                "id": str(uuid.uuid4()),
-                "url": url,
-                "name": "Bot koruması - Hata oluştu",
-                "price": "Fiyat bulunamadı",
-                "image": None,
-                "brand": brand,
-                "sizes": []
-            }
-    else:
-        print(f"[DEBUG] Normal site, requests kullanılıyor")
-        result = scrape_with_requests(url)
-        if result:
-            return result
-        else:
-            # Requests başarısız, hata mesajı ile ürün döndür
-            return {
-                "id": str(uuid.uuid4()),
-                "url": url,
-                "name": "Veri çekilemedi",
-                "price": "Fiyat bulunamadı",
-                "image": None,
-                "brand": brand,
-                "sizes": []
-            }
-
 @app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "POST":
         product_url = request.form.get("product_url")
         if product_url:
-            product = scrape_product(product_url)
+            product = asyncio.run(scrape_product(product_url))
             if product:
                 products.append(product)
         return redirect(url_for("index"))
