@@ -244,10 +244,7 @@ def scrape_product(url):
                     print(f"[DEBUG] Mango Headers: {dict(response.headers)}")
                     print(f"[DEBUG] Mango URL: {url}")
                     print(f"[DEBUG] Mango Request Headers: {dict(session.headers)}")
-            else:
-                print(f"[DEBUG] HTTP {response.status_code} - URL: {url}")
-                print(f"[DEBUG] Response Headers: {dict(response.headers)}")
-                print(f"[DEBUG] Request Headers: {dict(session.headers)}")
+                
                 soup = BeautifulSoup(response.content, 'html.parser')
                 
                 # 1. JSON-LD'dan çek
@@ -423,20 +420,23 @@ def scrape_product(url):
                     "sizes": []
                 }
             
-            elif response.status_code == 403:
-                print(f"[DEBUG] 403 hatası - deneme {attempt + 1}")
-                # HTML'i dosyaya kaydet (debug için)
-                try:
-                    with open(f"debug_hm_{attempt}.html", "w", encoding="utf-8") as f:
-                        f.write(response.text)
-                    print(f"[DEBUG] HTML dosyaya kaydedildi: debug_hm_{attempt}.html")
-                except:
-                    pass
-                time.sleep(2)
-                continue
-            else:
-                print(f"[DEBUG] HTTP {response.status_code} hatası")
-                break
+        elif response.status_code == 403:
+            print(f"[DEBUG] 403 hatası - deneme {attempt + 1}")
+            # HTML'i dosyaya kaydet (debug için)
+            try:
+                with open(f"debug_hm_{attempt}.html", "w", encoding="utf-8") as f:
+                    f.write(response.text)
+                print(f"[DEBUG] HTML dosyaya kaydedildi: debug_hm_{attempt}.html")
+            except:
+                pass
+            time.sleep(2)
+            continue
+        else:
+            print(f"[DEBUG] HTTP {response.status_code} - URL: {url}")
+            print(f"[DEBUG] Response Headers: {dict(response.headers)}")
+            print(f"[DEBUG] Request Headers: {dict(session.headers)}")
+            print(f"[DEBUG] HTTP {response.status_code} hatası")
+            break
                 
         except Exception as e:
             print(f"[HATA] Deneme {attempt + 1} başarısız: {e}")
