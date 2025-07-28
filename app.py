@@ -1,6 +1,7 @@
 from flask import Flask, render_template_string, request, redirect, url_for
 import uuid
 import asyncio
+import os
 from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
 import re
 
@@ -36,7 +37,7 @@ async def scrape_product(url):
     
     try:
         async with async_playwright() as p:
-            browser = await p.chromium.launch(headless=False)
+            browser = await p.chromium.launch(headless=True)
             page = await browser.new_page()
             
             # Daha kapsamlı headers
@@ -491,4 +492,4 @@ TEMPLATE = '''<!DOCTYPE html>
 </html>'''
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

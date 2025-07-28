@@ -2,6 +2,6 @@ services:
   - type: web
     name: kataloggia
     env: python
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt && playwright install chromium
     startCommand: python app.py
     plan: free
