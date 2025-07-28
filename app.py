@@ -279,8 +279,20 @@ def scrape_product(url):
                 # 3. HTML'den manuel çek
                 title = None
                 try:
+                    # H&M için özel parsing
+                    if "hm.com" in url:
+                        # H&M'de ürün adı genelde h1 veya data-testid ile gelir
+                        product_name = soup.find('h1', {'data-testid': 'product-name'})
+                        if not product_name:
+                            product_name = soup.find('h1', class_='product-name')
+                        if not product_name:
+                            product_name = soup.find('h1')
+                        if product_name:
+                            title = product_name.get_text().strip()
+                            print(f"[DEBUG] H&M ürün adı bulundu: {title}")
+                    
                     # Mango için özel parsing
-                    if "mango.com" in url:
+                    elif "mango.com" in url:
                         # Mango'da ürün adı genelde data-testid ile gelir
                         product_name = soup.find('h1', {'data-testid': 'product-name'})
                         if product_name:
@@ -291,7 +303,7 @@ def scrape_product(url):
                             if product_name:
                                 title = product_name.get_text().strip()
                     
-                    # H1 etiketlerini dene
+                    # Genel H1 etiketlerini dene
                     if not title:
                         h1_tags = soup.find_all('h1')
                         for h1 in h1_tags:
@@ -319,20 +331,36 @@ def scrape_product(url):
                 # Görsel
                 image = None
                 try:
-                    img_tags = soup.find_all('img')
-                    for img in img_tags:
-                        src = img.get('src') or img.get('data-src') or img.get('data-lazy-src')
-                        if src:
-                            if src.startswith('//'):
-                                src = 'https:' + src
-                            elif src.startswith('/'):
-                                src = urljoin(url, src)
-                            elif not src.startswith('http'):
-                                src = urljoin(url, src)
-                            
-                            if any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                    # H&M için özel resim parsing
+                    if "hm.com" in url:
+                        img_tags = soup.find_all('img')
+                        for img in img_tags:
+                            src = img.get('src') or img.get('data-src') or img.get('data-lazy-src')
+                            if src and 'image.hm.com' in src:
+                                # H&M resim URL'sini temizle (en yüksek kalite)
+                                if '?imwidth=' in src:
+                                    # En yüksek kaliteyi al (2160)
+                                    src = src.split('?')[0] + '?imwidth=2160'
                                 image = src
+                                print(f"[DEBUG] H&M resim bulundu: {image}")
                                 break
+                    
+                    # Genel resim parsing
+                    if not image:
+                        img_tags = soup.find_all('img')
+                        for img in img_tags:
+                            src = img.get('src') or img.get('data-src') or img.get('data-lazy-src')
+                            if src:
+                                if src.startswith('//'):
+                                    src = 'https:' + src
+                                elif src.startswith('/'):
+                                    src = urljoin(url, src)
+                                elif not src.startswith('http'):
+                                    src = urljoin(url, src)
+                                
+                                if any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                    image = src
+                                    break
                                 
                 except Exception as e:
                     print(f"[HATA] Görsel çekilemedi: {e}")
@@ -341,13 +369,36 @@ def scrape_product(url):
                 # Fiyat
                 price = None
                 try:
-                    page_text = soup.get_text()
-                    price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                    match = price_pattern.search(page_text)
-                    if match:
-                        price = match.group(1)
+                    # H&M için özel fiyat parsing
+                    if "hm.com" in url:
+                        # H&M'de fiyat genelde data-testid ile gelir
+                        price_element = soup.find('span', {'data-testid': 'price'})
+                        if not price_element:
+                            price_element = soup.find('span', class_='price')
+                        if not price_element:
+                            price_element = soup.find('div', {'data-testid': 'price'})
+                        
+                        if price_element:
+                            price = price_element.get_text().strip()
+                            print(f"[DEBUG] H&M fiyat bulundu: {price}")
+                        else:
+                            # Genel fiyat arama
+                            page_text = soup.get_text()
+                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                            match = price_pattern.search(page_text)
+                            if match:
+                                price = match.group(1)
+                            else:
+                                price = "Fiyat bulunamadı"
                     else:
-                        price = "Fiyat bulunamadı"
+                        # Genel fiyat parsing
+                        page_text = soup.get_text()
+                        price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                        match = price_pattern.search(page_text)
+                        if match:
+                            price = match.group(1)
+                        else:
+                            price = "Fiyat bulunamadı"
                             
                 except Exception as e:
                     print(f"[HATA] Fiyat çekilemedi: {e}")
