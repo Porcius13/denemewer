@@ -209,7 +209,20 @@ def scrape_product(url):
             # Ürün sayfasına git
             response = session.get(url, timeout=20)
             
+            # Debug: HTML içeriğini kaydet
             if response.status_code == 200:
+                print(f"[DEBUG] HTML içeriği uzunluğu: {len(response.content)}")
+                print(f"[DEBUG] İlk 500 karakter: {response.content[:500]}")
+                
+                # H&M için özel debug
+                if "hm.com" in url:
+                    print(f"[DEBUG] H&M sayfası - Status: {response.status_code}")
+                    print(f"[DEBUG] H&M Headers: {dict(response.headers)}")
+                
+                # Mango için özel debug
+                if "mango.com" in url:
+                    print(f"[DEBUG] Mango sayfası - Status: {response.status_code}")
+                    print(f"[DEBUG] Mango Headers: {dict(response.headers)}")
                 soup = BeautifulSoup(response.content, 'html.parser')
                 
                 # 1. JSON-LD'dan çek
