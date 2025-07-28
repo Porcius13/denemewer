@@ -235,11 +235,19 @@ def scrape_product(url):
                 if "hm.com" in url:
                     print(f"[DEBUG] H&M sayfası - Status: {response.status_code}")
                     print(f"[DEBUG] H&M Headers: {dict(response.headers)}")
+                    print(f"[DEBUG] H&M URL: {url}")
+                    print(f"[DEBUG] H&M Request Headers: {dict(session.headers)}")
                 
                 # Mango için özel debug
                 if "mango.com" in url:
                     print(f"[DEBUG] Mango sayfası - Status: {response.status_code}")
                     print(f"[DEBUG] Mango Headers: {dict(response.headers)}")
+                    print(f"[DEBUG] Mango URL: {url}")
+                    print(f"[DEBUG] Mango Request Headers: {dict(session.headers)}")
+            else:
+                print(f"[DEBUG] HTTP {response.status_code} - URL: {url}")
+                print(f"[DEBUG] Response Headers: {dict(response.headers)}")
+                print(f"[DEBUG] Request Headers: {dict(session.headers)}")
                 soup = BeautifulSoup(response.content, 'html.parser')
                 
                 # 1. JSON-LD'dan çek
@@ -417,6 +425,13 @@ def scrape_product(url):
             
             elif response.status_code == 403:
                 print(f"[DEBUG] 403 hatası - deneme {attempt + 1}")
+                # HTML'i dosyaya kaydet (debug için)
+                try:
+                    with open(f"debug_hm_{attempt}.html", "w", encoding="utf-8") as f:
+                        f.write(response.text)
+                    print(f"[DEBUG] HTML dosyaya kaydedildi: debug_hm_{attempt}.html")
+                except:
+                    pass
                 time.sleep(2)
                 continue
             else:
@@ -425,6 +440,9 @@ def scrape_product(url):
                 
         except Exception as e:
             print(f"[HATA] Deneme {attempt + 1} başarısız: {e}")
+            print(f"[HATA] Exception type: {type(e).__name__}")
+            import traceback
+            print(f"[HATA] Traceback: {traceback.format_exc()}")
             time.sleep(2)
             continue
     
@@ -465,6 +483,21 @@ def method_not_allowed(e):
 @app.route("/health")
 def health():
     return {"status": "ok", "products_count": len(products)}
+
+# Debug endpoint - son logları göster
+@app.route("/debug")
+def debug():
+    import os
+    debug_files = []
+    for file in os.listdir("."):
+        if file.startswith("debug_") and file.endswith(".html"):
+            debug_files.append(file)
+    
+    return {
+        "status": "debug",
+        "debug_files": debug_files,
+        "products_count": len(products)
+    }
 
 if __name__ == "__main__":
     # Render için port ayarı
