@@ -112,6 +112,13 @@ def scrape_product(url):
     except:
         pass
     
+    # Session oluştur
+    session = requests.Session()
+    
+    # Cookie handling
+    session.cookies.set("country", "TR", domain=".zara.com")
+    session.cookies.set("language", "tr", domain=".zara.com")
+    
     # Çoklu deneme stratejisi
     for attempt in range(3):
         try:
@@ -132,7 +139,7 @@ def scrape_product(url):
                     "Sec-Fetch-User": "?1",
                     "Cache-Control": "max-age=0",
                     "DNT": "1",
-                    "Referer": "https://www.google.com/",
+                    "Referer": "https://www.google.com/search?q=zara+tr",
                 },
                 {
                     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15",
@@ -140,7 +147,7 @@ def scrape_product(url):
                     "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
                     "Accept-Encoding": "gzip, deflate",
                     "Connection": "keep-alive",
-                    "Referer": "https://www.google.com/",
+                    "Referer": "https://www.google.com/search?q=zara+tr",
                 },
                 {
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/121.0",
@@ -154,16 +161,19 @@ def scrape_product(url):
             
             headers = header_sets[attempt]
             
+            # Session'a header'ları ekle
+            session.headers.update(headers)
+            
             # Önce ana sayfaya git
             try:
                 base_url = f"{parsed_url.scheme}://{parsed_url.netloc}"
-                base_response = requests.get(base_url, headers=headers, timeout=10)
-                time.sleep(3)  # Daha uzun bekleme
+                base_response = session.get(base_url, timeout=10)
+                time.sleep(5)  # Daha uzun bekleme
             except:
                 pass
             
             # Ürün sayfasına git
-            response = requests.get(url, headers=headers, timeout=20)
+            response = session.get(url, timeout=20)
             
             if response.status_code == 200:
                 soup = BeautifulSoup(response.content, 'html.parser')
