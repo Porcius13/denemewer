@@ -419,8 +419,17 @@ def scrape_product(url):
                     "brand": brand,
                     "sizes": []
                 }
-            
-        elif response.status_code == 403:
+                
+        except Exception as e:
+            print(f"[HATA] Deneme {attempt + 1} başarısız: {e}")
+            print(f"[HATA] Exception type: {type(e).__name__}")
+            import traceback
+            print(f"[HATA] Traceback: {traceback.format_exc()}")
+            time.sleep(2)
+            continue
+        
+        # Response status kontrolü (try bloğunun dışında)
+        if response.status_code == 403:
             print(f"[DEBUG] 403 hatası - deneme {attempt + 1}")
             # HTML'i dosyaya kaydet (debug için)
             try:
@@ -431,20 +440,12 @@ def scrape_product(url):
                 pass
             time.sleep(2)
             continue
-        else:
+        elif response.status_code != 200:
             print(f"[DEBUG] HTTP {response.status_code} - URL: {url}")
             print(f"[DEBUG] Response Headers: {dict(response.headers)}")
             print(f"[DEBUG] Request Headers: {dict(session.headers)}")
             print(f"[DEBUG] HTTP {response.status_code} hatası")
             break
-                
-        except Exception as e:
-            print(f"[HATA] Deneme {attempt + 1} başarısız: {e}")
-            print(f"[HATA] Exception type: {type(e).__name__}")
-            import traceback
-            print(f"[HATA] Traceback: {traceback.format_exc()}")
-            time.sleep(2)
-            continue
     
     # Tüm denemeler başarısız
     print(f"[HATA] Tüm denemeler başarısız: {url}")
