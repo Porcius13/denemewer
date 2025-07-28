@@ -47,7 +47,11 @@ def get_random_user_agent():
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:109.0) Gecko/20100101 Firefox/121.0",
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36 Edg/121.0.0.0",
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 OPR/106.0.0.0",
-        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1.2 Mobile/15E148 Safari/604.1"
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1.2 Mobile/15E148 Safari/604.1",
+        # H&M için özel user agent'lar
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36"
     ]
     return random.choice(user_agents)
 
@@ -120,8 +124,11 @@ def scrape_product(url):
         session.cookies.set("country", "TR", domain=".zara.com")
         session.cookies.set("language", "tr", domain=".zara.com")
     elif "hm.com" in url:
+        # H&M için daha fazla cookie
         session.cookies.set("country", "TR", domain=".hm.com")
         session.cookies.set("language", "tr", domain=".hm.com")
+        session.cookies.set("currency", "TRY", domain=".hm.com")
+        session.cookies.set("store", "TR", domain=".hm.com")
     elif "mango.com" in url:
         session.cookies.set("country", "TR", domain=".mango.com")
         session.cookies.set("language", "tr", domain=".mango.com")
@@ -190,10 +197,20 @@ def scrape_product(url):
                     "Sec-Fetch-User": "?1",
                     "Upgrade-Insecure-Requests": "1",
                     "Referer": referer,
+                },
+                # H&M için mobile header
+                {
+                    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1.2 Mobile/15E148 Safari/604.1",
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                    "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
+                    "Accept-Encoding": "gzip, deflate",
+                    "Connection": "keep-alive",
+                    "Referer": referer,
                 }
             ]
             
-            headers = header_sets[attempt]
+            # Header setini seç (modulo ile döngüsel)
+            headers = header_sets[attempt % len(header_sets)]
             
             # Session'a header'ları ekle
             session.headers.update(headers)
