@@ -115,14 +115,31 @@ def scrape_product(url):
     # Session oluştur
     session = requests.Session()
     
-    # Cookie handling
-    session.cookies.set("country", "TR", domain=".zara.com")
-    session.cookies.set("language", "tr", domain=".zara.com")
+    # Cookie handling - site specific
+    if "zara.com" in url:
+        session.cookies.set("country", "TR", domain=".zara.com")
+        session.cookies.set("language", "tr", domain=".zara.com")
+    elif "hm.com" in url:
+        session.cookies.set("country", "TR", domain=".hm.com")
+        session.cookies.set("language", "tr", domain=".hm.com")
+    elif "mango.com" in url:
+        session.cookies.set("country", "TR", domain=".mango.com")
+        session.cookies.set("language", "tr", domain=".mango.com")
     
     # Çoklu deneme stratejisi
-    for attempt in range(3):
+    for attempt in range(5):  # 3'ten 5'e çıkarıldı
         try:
-            print(f"[DEBUG] Deneme {attempt + 1}/3")
+            print(f"[DEBUG] Deneme {attempt + 1}/5")
+            
+            # Site-specific referer belirle
+            if "zara.com" in url:
+                referer = "https://www.google.com/search?q=zara+tr"
+            elif "hm.com" in url:
+                referer = "https://www.google.com/search?q=hm+tr"
+            elif "mango.com" in url:
+                referer = "https://www.google.com/search?q=mango+tr"
+            else:
+                referer = "https://www.google.com/"
             
             # Farklı header setleri
             header_sets = [
@@ -139,7 +156,7 @@ def scrape_product(url):
                     "Sec-Fetch-User": "?1",
                     "Cache-Control": "max-age=0",
                     "DNT": "1",
-                    "Referer": "https://www.google.com/search?q=zara+tr",
+                    "Referer": referer,
                 },
                 {
                     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15",
@@ -147,7 +164,7 @@ def scrape_product(url):
                     "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
                     "Accept-Encoding": "gzip, deflate",
                     "Connection": "keep-alive",
-                    "Referer": "https://www.google.com/search?q=zara+tr",
+                    "Referer": referer,
                 },
                 {
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/121.0",
@@ -156,6 +173,23 @@ def scrape_product(url):
                     "Accept-Encoding": "gzip, deflate",
                     "Connection": "keep-alive",
                     "Upgrade-Insecure-Requests": "1",
+                },
+                # H&M için özel header
+                {
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+                    "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+                    "Accept-Encoding": "gzip, deflate, br",
+                    "Connection": "keep-alive",
+                    "Sec-Ch-Ua": '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"',
+                    "Sec-Ch-Ua-Mobile": "?0",
+                    "Sec-Ch-Ua-Platform": '"Windows"',
+                    "Sec-Fetch-Dest": "document",
+                    "Sec-Fetch-Mode": "navigate",
+                    "Sec-Fetch-Site": "none",
+                    "Sec-Fetch-User": "?1",
+                    "Upgrade-Insecure-Requests": "1",
+                    "Referer": referer,
                 }
             ]
             
@@ -215,12 +249,25 @@ def scrape_product(url):
                 # 3. HTML'den manuel çek
                 title = None
                 try:
+                    # Mango için özel parsing
+                    if "mango.com" in url:
+                        # Mango'da ürün adı genelde data-testid ile gelir
+                        product_name = soup.find('h1', {'data-testid': 'product-name'})
+                        if product_name:
+                            title = product_name.get_text().strip()
+                        else:
+                            # Alternatif: class ile arama
+                            product_name = soup.find('h1', class_='product-name')
+                            if product_name:
+                                title = product_name.get_text().strip()
+                    
                     # H1 etiketlerini dene
-                    h1_tags = soup.find_all('h1')
-                    for h1 in h1_tags:
-                        if h1.get_text().strip():
-                            title = h1.get_text().strip()
-                            break
+                    if not title:
+                        h1_tags = soup.find_all('h1')
+                        for h1 in h1_tags:
+                            if h1.get_text().strip():
+                                title = h1.get_text().strip()
+                                break
                     
                     # H1 bulunamazsa title etiketini kullan
                     if not title:
