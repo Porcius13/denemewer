@@ -111,14 +111,14 @@ async def scrape_product(url):
     
     # Render'da headless mode kullan
     headless = True
-    if os.environ.get('RENDER'):
+    if os.environ.get('RENDER') or os.environ.get('PORT'):
         headless = True
     
     try:
         async with async_playwright() as p:
             # Browser'ı başlat - Production ayarları
             browser = await p.chromium.launch(
-                headless=headless,  # Render'da headless olmalı
+                headless=True,  # Her zaman headless kullan
                 args=[
                     '--disable-dev-shm-usage',
                     '--no-sandbox',
@@ -145,6 +145,13 @@ async def scrape_product(url):
                     '--disable-component-update',
                     '--disable-domain-reliability',
                     '--disable-features=AudioServiceOutOfProcess',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-accelerated-2d-canvas',
+                    '--no-first-run',
+                    '--no-zygote',
+                    '--single-process',
+                    '--disable-background-networking',
                 ]
             )
             

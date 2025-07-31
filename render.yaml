@@ -2,11 +2,18 @@ services:
   - type: web
     name: kataloggia
     env: python
-    buildCommand: pip install -r requirements.txt && playwright install chromium
-    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --timeout 120
+    buildCommand: |
+      pip install -r requirements.txt
+      playwright install chromium
+      playwright install-deps chromium
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --timeout 300
     plan: free
     envVars:
       - key: PYTHON_VERSION
         value: 3.9.16
       - key: RENDER
         value: true
+      - key: DISPLAY
+        value: ":99"
+      - key: PLAYWRIGHT_BROWSERS_PATH
+        value: "/opt/playwright"
