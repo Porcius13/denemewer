@@ -525,20 +525,25 @@ def index():
         if product_url:
             try:
                 print(f"[BAŞLATILIYOR] Ürün çekme: {product_url}")
+                # Kullanıcı feedback'i için daha uzun bekleme
+                import time
+                time.sleep(1.5)  # 1.5 saniye bekleme
+                
                 # Async fonksiyonu çalıştır
                 product = asyncio.run(scrape_product(product_url))
                 if product:
                     products.append(product)
                     save_products(products)  # Ürünleri kaydet
                     print(f"[BAŞARILI] Ürün eklendi: {product['name']}")
-                    # Kısa bir bekleme ekle (kullanıcı feedback'i için)
-                    import time
-                    time.sleep(0.5)
+                    # Başarı sonrası kısa bekleme
+                    time.sleep(0.8)
                 else:
                     print(f"[HATA] Ürün çekilemedi: {product_url}")
+                    time.sleep(0.5)
             except Exception as e:
                 print(f"[HATA] Ürün eklenirken hata: {e}")
                 traceback.print_exc()
+                time.sleep(0.5)
         
         elif bulk_urls:
             # Toplu URL ekleme
@@ -557,21 +562,19 @@ def index():
                     else:
                         print(f"[HATA] {i}/{len(urls)} çekilemedi: {url}")
                     
-                    # Her 3 üründe bir kısa bekleme
-                    if i % 3 == 0:
-                        import time
-                        time.sleep(0.3)
+                    # Her ürün arasında bekleme
+                    time.sleep(1.0)
                         
                 except Exception as e:
                     print(f"[HATA] Toplu ekleme hatası ({url}): {e}")
                     traceback.print_exc()
+                    time.sleep(0.5)
             
             if added_count > 0:
                 save_products(products)  # Ürünleri kaydet
                 print(f"[BAŞARILI] {added_count}/{len(urls)} ürün eklendi")
-                # Toplu ekleme sonrası kısa bekleme
-                import time
-                time.sleep(0.8)
+                # Toplu ekleme sonrası bekleme
+                time.sleep(1.2)
         
         return redirect(url_for("index"))
     
