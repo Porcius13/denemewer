@@ -273,42 +273,57 @@ async def scrape_product(url):
                     print(f"[HATA] Başlık çekilemedi: {e}")
                     title = "Başlık bulunamadı"
 
-                # Görsel çek - Boyner'deki başarılı yaklaşım
+                # Görsel çek - Gelişmiş yaklaşım
                 image = None
                 try:
-                    img_selectors = [
+                    # Önce ürün görseli için özel selector'ları dene
+                    product_img_selectors = [
                         'img[data-testid="product-detail-image"]',
-                        'img.image-viewer-image',
-                        'img.product-gallery-image',
-                        'img.product-image',
-                        'img.main-image',
-                        'img[src*=".jpg"]',
-                        'img[src*=".jpeg"]',
-                        'img[src*=".webp"]',
-                        'img[src*=".png"]'
+                        'img[data-testid="product-image"]',
+                        'img.product-detail-image',
+                        'img.product-main-image',
+                        'img.main-product-image',
+                        'img[class*="product"][class*="image"]',
+                        'img[class*="main"][class*="image"]',
+                        'img[class*="detail"][class*="image"]',
+                        'img[alt*="ürün"]',
+                        'img[alt*="product"]',
+                        'img[alt*="main"]',
+                        'img[alt*="detail"]'
                     ]
                     
-                    for selector in img_selectors:
+                    # Ürün görseli için özel arama
+                    for selector in product_img_selectors:
                         try:
                             img_elements = await page.query_selector_all(selector)
                             for img in img_elements:
                                 src = await img.get_attribute('src')
                                 srcset = await img.get_attribute('srcset')
+                                alt = await img.get_attribute('alt') or ''
                                 
-                                # src'yi kontrol et
-                                if src:
-                                    if any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
-                                        image = src
-                                        break
+                                # Ürün görseli olup olmadığını kontrol et
+                                if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                    # Logo, icon gibi küçük görselleri filtrele
+                                    if not any(skip in src.lower() for skip in ['logo', 'icon', 'banner', 'header', 'footer']):
+                                        # Boyut kontrolü (çok küçük görselleri filtrele)
+                                        try:
+                                            size = await img.bounding_box()
+                                            if size and size['width'] > 100 and size['height'] > 100:
+                                                image = src
+                                                break
+                                        except:
+                                            image = src
+                                            break
                                 
-                                # srcset'i kontrol et
+                                # srcset kontrolü
                                 if srcset and not image:
                                     srcset_urls = srcset.split(',')
                                     for srcset_url in srcset_urls:
                                         url_part = srcset_url.strip().split(' ')[0]
                                         if any(ext in url_part.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
-                                            image = url_part
-                                            break
+                                            if not any(skip in url_part.lower() for skip in ['logo', 'icon', 'banner']):
+                                                image = url_part
+                                                break
                                 
                                 if image:
                                     break
@@ -318,13 +333,106 @@ async def scrape_product(url):
                         except:
                             continue
                     
-                    # Regex fallback - Boyner'deki başarılı yaklaşım
+                    # Eğer ürün görseli bulunamadıysa, genel görsel arama
+                    if not image:
+                        general_img_selectors = [
+                            'img[src*=".jpg"]',
+                            'img[src*=".jpeg"]',
+                            'img[src*=".webp"]',
+                            'img[src*=".png"]'
+                        ]
+                        
+                        for selector in general_img_selectors:
+                            try:
+                                img_elements = await page.query_selector_all(selector)
+                                for img in img_elements:
+                                    src = await img.get_attribute('src')
+                                    
+                                    if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                        # Filtreleme
+                                        if not any(skip in src.lower() for skip in ['logo', 'icon', 'banner', 'header', 'footer', 'ad', 'ads']):
+                                            # Boyut kontrolü
+                                            try:
+                                                size = await img.bounding_box()
+                                                if size and size['width'] > 150 and size['height'] > 150:
+                                                    image = src
+                                                    break
+                                            except:
+                                                image = src
+                                                break
+                                
+                                if image:
+                                    break
+                            except:
+                                continue
+                    
+                    # Site-spesifik görsel çekme
+                    if not image:
+                        if "zara.com" in url:
+                            # Zara için özel selector'lar
+                            zara_selectors = [
+                                'img[data-testid="product-detail-image"]',
+                                'img[class*="product-image"]',
+                                'img[class*="main-image"]',
+                                'img[src*="zara"]'
+                            ]
+                            for selector in zara_selectors:
+                                try:
+                                    img = await page.query_selector(selector)
+                                    if img:
+                                        src = await img.get_attribute('src')
+                                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                            image = src
+                                            break
+                                except:
+                                    continue
+                        
+                        elif "mango.com" in url:
+                            # Mango için özel selector'lar
+                            mango_selectors = [
+                                'img[data-testid="product-image"]',
+                                'img[class*="product"]',
+                                'img[src*="mango"]'
+                            ]
+                            for selector in mango_selectors:
+                                try:
+                                    img = await page.query_selector(selector)
+                                    if img:
+                                        src = await img.get_attribute('src')
+                                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                            image = src
+                                            break
+                                except:
+                                    continue
+                        
+                        elif "bershka.com" in url:
+                            # Bershka için özel selector'lar
+                            bershka_selectors = [
+                                'img[data-testid="product-image"]',
+                                'img[class*="product"]',
+                                'img[src*="bershka"]'
+                            ]
+                            for selector in bershka_selectors:
+                                try:
+                                    img = await page.query_selector(selector)
+                                    if img:
+                                        src = await img.get_attribute('src')
+                                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                            image = src
+                                            break
+                                except:
+                                    continue
+                    
+                    # Son çare: Regex ile arama
                     if not image:
                         page_content = await page.content()
                         img_pattern = re.compile(r'src=["\']([^"\']*\.(?:jpg|jpeg|webp|png)[^"\']*)["\']')
-                        match = img_pattern.search(page_content)
-                        if match:
-                            image = match.group(1)
+                        matches = img_pattern.findall(page_content)
+                        
+                        for match in matches:
+                            if not any(skip in match.lower() for skip in ['logo', 'icon', 'banner', 'header', 'footer', 'ad', 'ads']):
+                                image = match
+                                break
                             
                 except Exception as e:
                     print(f"[HATA] Görsel çekilemedi: {e}")
@@ -382,6 +490,7 @@ async def scrape_product(url):
                 print(f"[DEBUG] Çekilen başlık: {title}")
                 print(f"[DEBUG] Çekilen fiyat: {price}")
                 print(f"[DEBUG] Çekilen marka: {brand}")
+                print(f"[DEBUG] Çekilen görsel: {image}")
                 
                 return {
                     "id": str(uuid.uuid4()),
