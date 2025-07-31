@@ -3,10 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <title>Ürün Kataloğu</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
     <style>
         * {
             margin: 0;
@@ -71,11 +75,14 @@
             padding: 16px 20px; 
             border: 1px solid rgba(255,255,255,0.1); 
             border-radius: 12px; 
-            font-size: 1em;
+            font-size: 16px; /* Mobil için minimum font boyutu */
             background: rgba(255,255,255,0.05);
             color: #ffffff;
             transition: all 0.3s ease;
             backdrop-filter: blur(10px);
+            -webkit-appearance: none; /* iOS Safari için */
+            -moz-appearance: none;
+            appearance: none;
         }
         
         input[type=url]:focus {
@@ -94,7 +101,7 @@
             padding: 16px 20px;
             border: 1px solid rgba(255,255,255,0.1);
             border-radius: 12px;
-            font-size: 1em;
+            font-size: 16px; /* Mobil için minimum font boyutu */
             background: rgba(255,255,255,0.05);
             color: #ffffff;
             resize: vertical;
@@ -102,6 +109,9 @@
             transition: all 0.3s ease;
             backdrop-filter: blur(10px);
             font-family: inherit;
+            -webkit-appearance: none; /* iOS Safari için */
+            -moz-appearance: none;
+            appearance: none;
         }
         
         textarea:focus {
@@ -351,7 +361,86 @@
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
+        
+        /* Mobil için ek optimizasyonlar */
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            input[type=url], textarea {
+                font-size: 16px !important;
+                padding: 14px 16px;
+            }
+            
+            button {
+                padding: 14px 24px;
+                font-size: 16px;
+            }
+            
+            .card-content {
+                padding: 15px;
+            }
+            
+            .card .name {
+                font-size: 1em;
+            }
+            
+            .card .price {
+                font-size: 1.1em;
+            }
+        }
     </style>
+    
+    <script>
+        // Mobil URL yapıştırma desteği
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlInput = document.querySelector('input[name="product_url"]');
+            const bulkTextarea = document.querySelector('textarea[name="bulk_urls"]');
+            
+            // URL input için yapıştırma desteği
+            if (urlInput) {
+                urlInput.addEventListener('paste', function(e) {
+                    setTimeout(() => {
+                        this.focus();
+                        this.select();
+                    }, 100);
+                });
+                
+                // Mobil için touch events
+                urlInput.addEventListener('touchstart', function() {
+                    this.focus();
+                });
+            }
+            
+            // Bulk textarea için yapıştırma desteği
+            if (bulkTextarea) {
+                bulkTextarea.addEventListener('paste', function(e) {
+                    setTimeout(() => {
+                        this.focus();
+                    }, 100);
+                });
+                
+                // Mobil için touch events
+                bulkTextarea.addEventListener('touchstart', function() {
+                    this.focus();
+                });
+            }
+            
+            // Form submit optimizasyonu
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    const submitBtn = this.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '⏳ İşleniyor...';
+                    }
+                });
+            });
+        });
+    </script>
 </head>
 <body>
     <div class="container">
@@ -362,7 +451,7 @@
             <div class="form-section">
                 <label class="form-label">Tek Ürün Ekleme</label>
                 <form method="post" autocomplete="off">
-                    <input type="url" name="product_url" placeholder="Ürün URL'si girin (örn: https://www.zara.com/tr/...)" required>
+                    <input type="url" name="product_url" placeholder="Ürün URL'si girin (örn: https://www.zara.com/tr/...)" required autocomplete="url" inputmode="url">
                     <button type="submit" style="margin-top: 12px;">➕ Ürün Ekle</button>
                 </form>
             </div>
@@ -371,7 +460,7 @@
             <div class="form-section">
                 <label class="form-label">Toplu Ürün Ekleme</label>
                 <form method="post" autocomplete="off">
-                    <textarea name="bulk_urls" placeholder="Her satıra bir URL yazın&#10;Örnek:&#10;https://www.zara.com/tr/kadin/elbiseler-c106&#10;https://www.mango.com/tr/kadin/elbiseler&#10;https://www.bershka.com/tr/kadin/elbiseler"></textarea>
+                    <textarea name="bulk_urls" placeholder="Her satıra bir URL yazın&#10;Örnek:&#10;https://www.zara.com/tr/kadin/elbiseler-c106&#10;https://www.mango.com/tr/kadin/elbiseler&#10;https://www.bershka.com/tr/kadin/elbiseler" inputmode="text"></textarea>
                     <button type="submit" class="bulk-button" style="margin-top: 12px;">📦 Toplu Ekle</button>
                 </form>
             </div>
