@@ -691,7 +691,7 @@
                     if (submitBtn) {
                         // Buton durumunu güncelle
                         submitBtn.disabled = true;
-                        submitBtn.innerHTML = '⚡ İşleniyor...';
+                        submitBtn.innerHTML = '⚡ Favit İşliyor...';
                         submitBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
                         
                         // Input'ları devre dışı bırak
@@ -706,47 +706,73 @@
                                 <div class="progress-fill"></div>
                             </div>
                             <div class="progress-text">🔄 Ürün bilgileri çekiliyor...</div>
+                            <div class="progress-details">Favit hızlı modda çalışıyor</div>
                         `;
                         progressDiv.style.cssText = `
                             position: fixed;
                             top: 20px;
                             right: 20px;
-                            background: rgba(0,0,0,0.9);
+                            background: rgba(0,0,0,0.95);
                             color: white;
-                            padding: 15px;
-                            border-radius: 10px;
+                            padding: 20px;
+                            border-radius: 15px;
                             z-index: 1000;
-                            min-width: 250px;
-                            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+                            min-width: 280px;
+                            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+                            border: 1px solid rgba(255,255,255,0.1);
                         `;
                         
                         const progressFill = progressDiv.querySelector('.progress-fill');
+                        const progressText = progressDiv.querySelector('.progress-text');
+                        const progressDetails = progressDiv.querySelector('.progress-details');
+                        
                         progressFill.style.cssText = `
                             width: 0%;
-                            height: 4px;
+                            height: 6px;
                             background: linear-gradient(90deg, #667eea, #764ba2);
-                            border-radius: 2px;
+                            border-radius: 3px;
                             transition: width 0.3s ease;
+                            margin-bottom: 10px;
+                        `;
+                        
+                        progressDetails.style.cssText = `
+                            font-size: 12px;
+                            color: #a1a1aa;
+                            margin-top: 8px;
                         `;
                         
                         document.body.appendChild(progressDiv);
                         
-                        // Progress animasyonu
+                        // Progress animasyonu - Daha gerçekçi
                         let progress = 0;
                         const progressInterval = setInterval(() => {
-                            progress += Math.random() * 15;
-                            if (progress > 90) progress = 90;
+                            progress += Math.random() * 8 + 2; // 2-10 arası artış
+                            if (progress > 85) progress = 85;
                             progressFill.style.width = progress + '%';
-                        }, 200);
+                            
+                            // Progress mesajlarını güncelle
+                            if (progress < 30) {
+                                progressText.innerHTML = '🔍 Ürün sayfası analiz ediliyor...';
+                            } else if (progress < 60) {
+                                progressText.innerHTML = '📸 Ürün görseli çekiliyor...';
+                            } else if (progress < 85) {
+                                progressText.innerHTML = '💰 Fiyat bilgisi alınıyor...';
+                            } else {
+                                progressText.innerHTML = '✅ Ürün kataloğa ekleniyor...';
+                            }
+                        }, 150);
                         
-                        // Form submit sonrası temizlik
+                        // Form submit sonrası temizlik - Daha uzun süre
                         setTimeout(() => {
                             clearInterval(progressInterval);
                             progressFill.style.width = '100%';
+                            progressText.innerHTML = '🎉 Başarıyla eklendi!';
+                            progressDetails.innerHTML = 'Favit kataloğunuz güncellendi';
+                            
                             setTimeout(() => {
                                 document.body.removeChild(progressDiv);
-                            }, 500);
-                        }, 3000); // 3 saniye sonra temizle
+                            }, 1000); // 1 saniye daha göster
+                        }, 4000); // 4 saniye sonra temizle
                     }
                 });
             });
