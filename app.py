@@ -3,11 +3,36 @@ import asyncio
 import re
 import traceback
 import os
-from flask import Flask, render_template, request, redirect, url_for, jsonify
+import json
+from flask import Flask, render_template, request, redirect, url_for, jsonify, session
 from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
 
 app = Flask(__name__)
-products = []
+app.secret_key = 'kataloggia-secret-key-2025'
+
+# Ürünleri dosyada saklayalım
+PRODUCTS_FILE = 'products.json'
+
+def load_products():
+    """Ürünleri dosyadan yükle"""
+    try:
+        if os.path.exists(PRODUCTS_FILE):
+            with open(PRODUCTS_FILE, 'r', encoding='utf-8') as f:
+                return json.load(f)
+    except Exception as e:
+        print(f"[HATA] Ürünler yüklenirken hata: {e}")
+    return []
+
+def save_products(products_list):
+    """Ürünleri dosyaya kaydet"""
+    try:
+        with open(PRODUCTS_FILE, 'w', encoding='utf-8') as f:
+            json.dump(products_list, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"[HATA] Ürünler kaydedilirken hata: {e}")
+
+# Başlangıçta ürünleri yükle
+products = load_products()
 
 BRANDS = [
     ("koton.com", "Koton"),
@@ -520,6 +545,8 @@ async def scrape_product(url):
 
 @app.route("/", methods=["GET", "POST"])
 def index():
+    global products
+    
     if request.method == "POST":
         product_url = request.form.get("product_url")
         bulk_urls = request.form.get("bulk_urls")
@@ -530,6 +557,8 @@ def index():
                 product = asyncio.run(scrape_product(product_url))
                 if product:
                     products.append(product)
+                    save_products(products)  # Ürünleri kaydet
+                    print(f"[BAŞARILI] Ürün eklendi: {product['name']}")
             except Exception as e:
                 print(f"[HATA] Ürün eklenirken hata: {e}")
                 traceback.print_exc()
@@ -537,22 +566,35 @@ def index():
         elif bulk_urls:
             # Toplu URL ekleme
             urls = [url.strip() for url in bulk_urls.split('\n') if url.strip()]
+            added_count = 0
             for url in urls:
                 try:
                     product = asyncio.run(scrape_product(url))
                     if product:
                         products.append(product)
+                        added_count += 1
                 except Exception as e:
                     print(f"[HATA] Toplu ekleme hatası ({url}): {e}")
                     traceback.print_exc()
+            
+            if added_count > 0:
+                save_products(products)  # Ürünleri kaydet
+                print(f"[BAŞARILI] {added_count} ürün eklendi")
         
         return redirect(url_for("index"))
+    
     return render_template("index.html", products=products)
 
 @app.route("/delete/<id>", methods=["POST"])
 def delete_product(id):
     global products
+    original_count = len(products)
     products = [p for p in products if p.get("id") != id]
+    
+    if len(products) < original_count:
+        save_products(products)  # Ürünleri kaydet
+        print(f"[BAŞARILI] Ürün silindi: {id}")
+    
     return redirect(url_for("index"))
 
 @app.route("/api/scrape", methods=["POST"])
@@ -585,6 +627,7 @@ def api_clear():
     """API endpoint for clearing all products"""
     global products
     products = []
+    save_products(products)  # Boş listeyi kaydet
     return jsonify({"success": True, "message": "Tüm ürünler silindi"})
 
 @app.errorhandler(405)

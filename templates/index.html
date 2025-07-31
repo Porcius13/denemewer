@@ -8,183 +8,405 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <style>
-        body { font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; background: #111; margin: 0; }
-        .container { max-width: 1200px; margin: 40px auto; background: #eae6e1; border-radius: 0; box-shadow: none; padding: 0; }
-        h1 { text-align: center; font-size: 2.3em; font-weight: 800; letter-spacing: 1px; margin: 36px 0 32px 0; }
-        form { display: flex; gap: 12px; margin: 0 auto 20px auto; max-width: 700px; }
-        input[type=url] { flex: 1; padding: 14px; border: 1.5px solid #d0d6e1; border-radius: 8px; font-size: 1.1em; }
-        button { padding: 14px 28px; border: none; background: #222; color: #fff; border-radius: 8px; font-size: 1.1em; font-weight: 600; cursor: pointer; transition: background 0.2s; }
-        button:hover { background: #444; }
-        .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 48px 36px; justify-content: center; padding: 0 24px 48px 24px; }
-        .card {
-            background: #23272f;
-            border-radius: 12px;
-            box-shadow: 0 4px 24px #0006;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            position: relative;
-            min-height: 420px;
-            padding: 0 0 0 0;
-            overflow: hidden;
-        }
-        .card .name, .card .brand, .card .price {
-            color: #fff;
-            width: 100%;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            white-space: normal;
+        * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
-        .card .brand {
-            color: #b0b8c1;
+        
+        body { 
+            font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; 
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            margin: 0; 
+            min-height: 100vh;
+            color: #e8e8e8;
         }
-        .card .price {
-            color: #6ee7b7;
+        
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            padding: 20px;
+            background: transparent;
         }
+        
+        h1 { 
+            text-align: center; 
+            font-size: 2.5em; 
+            font-weight: 300; 
+            letter-spacing: 2px; 
+            margin: 40px 0 50px 0;
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+        
+        .form-container {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        
+        .form-section {
+            margin-bottom: 25px;
+        }
+        
+        .form-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #b8b8b8;
+            font-size: 0.9em;
+            letter-spacing: 0.5px;
+        }
+        
+        input[type=url] { 
+            width: 100%;
+            padding: 16px 20px; 
+            border: 1px solid rgba(255,255,255,0.1); 
+            border-radius: 12px; 
+            font-size: 1em;
+            background: rgba(255,255,255,0.05);
+            color: #ffffff;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        input[type=url]:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+            background: rgba(255,255,255,0.08);
+        }
+        
+        input[type=url]::placeholder {
+            color: #888;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 16px 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            font-size: 1em;
+            background: rgba(255,255,255,0.05);
+            color: #ffffff;
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-family: inherit;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+            background: rgba(255,255,255,0.08);
+        }
+        
+        textarea::placeholder {
+            color: #888;
+        }
+        
+        button { 
+            padding: 16px 32px; 
+            border: none; 
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: #fff; 
+            border-radius: 12px; 
+            font-size: 1em; 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(99,102,241,0.3);
+        }
+        
+        button:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99,102,241,0.4);
+        }
+        
+        .bulk-button {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 15px rgba(16,185,129,0.3);
+        }
+        
+        .bulk-button:hover {
+            box-shadow: 0 8px 25px rgba(16,185,129,0.4);
+        }
+        
+        .products { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); 
+            gap: 30px; 
+            justify-content: center; 
+            padding: 0;
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            width: 100%;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            border-color: rgba(255,255,255,0.2);
+        }
+        
         .imgbox {
             width: 100%;
-            height: 320px;
-            background: #f3f3f3;
+            height: 350px;
+            background: rgba(255,255,255,0.02);
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 0;
-            border-bottom: 2px solid #eae6e1;
+            border-radius: 20px 20px 0 0;
+            overflow: hidden;
+            position: relative;
         }
+        
         .card img {
-            max-width: 95%;
-            max-height: 95%;
-            object-fit: contain;
-            background: #eee;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
         }
+        
+        .card:hover img {
+            transform: scale(1.05);
+        }
+        
         .card .noimg {
             width: 100%;
             height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #b00;
-            font-size: 1.05em;
+            color: #ef4444;
+            font-size: 1.1em;
             font-weight: 500;
+            background: rgba(239,68,68,0.1);
+            border: 2px dashed rgba(239,68,68,0.3);
         }
+        
         .card-content {
             width: 100%;
-            padding: 22px 18px 18px 18px;
+            padding: 20px;
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
+            gap: 10px;
+            background: rgba(255,255,255,0.02);
+            border-top: 1px solid rgba(255,255,255,0.05);
         }
+        
         .card .name {
-            font-weight: 700;
-            font-size: 1.13em;
-            margin-bottom: 8px;
-            text-align: left;
-            color: #f7e9b0;
-            letter-spacing: 0.2px;
-            text-transform: uppercase;
-            font-family: 'Montserrat', Arial, sans-serif;
+            font-weight: 600;
+            font-size: 1.1em;
+            color: #ffffff;
+            line-height: 1.3;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-align: center;
         }
+        
         .card .brand {
-            font-size: 0.98em;
-            color: #888;
-            margin-bottom: 10px;
-            text-align: left;
+            font-size: 0.85em;
+            color: #a1a1aa;
             font-weight: 500;
-            letter-spacing: 0.1em;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            text-align: center;
         }
+        
         .card .price {
-            color: #1a8917;
-            font-size: 1.18em;
-            font-weight: 800;
-            margin-bottom: 18px;
-            text-align: left;
-            letter-spacing: 0.12em;
+            color: #10b981;
+            font-size: 1.2em;
+            font-weight: 700;
+            margin: 8px 0;
+            letter-spacing: 0.5px;
+            text-align: center;
         }
+        
         .card .actions {
-            margin-top: 8px;
+            margin-top: 12px;
             width: 100%;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
         }
+        
         .card .actions a {
-            background: #fff;
-            color: #0077cc;
+            background: rgba(255,255,255,0.1);
+            color: #6366f1;
             text-decoration: none;
-            font-size: 1.05em;
-            border-radius: 7px;
-            padding: 7px 18px;
-            font-weight: 700;
-            border: 1.5px solid #e3f0ff;
-            transition: background 0.18s, color 0.18s;
+            font-size: 0.9em;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
         }
+        
         .card .actions a:hover {
-            background: #0077cc;
-            color: #fff;
+            background: #6366f1;
+            color: #ffffff;
+            transform: translateY(-1px);
         }
-        .card form { margin: 0; }
+        
+        .card form { 
+            margin: 0; 
+        }
+        
         .card button {
-            background: #e74c3c;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
             color: #fff;
             border: none;
-            border-radius: 7px;
-            padding: 7px 18px;
-            font-size: 1.05em;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.9em;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.18s;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(239,68,68,0.3);
         }
+        
         .card button:hover {
-            background: #c0392b;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(239,68,68,0.4);
         }
-        @media (max-width: 900px) {
-            .products { grid-template-columns: 1fr; }
-            .container { padding: 0; }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+            font-size: 1.1em;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 15px;
+            color: #a1a1aa;
+            font-weight: 400;
+        }
+        
+        @media (max-width: 768px) {
+            .container { 
+                padding: 15px; 
+            }
+            
+            .products { 
+                grid-template-columns: 1fr; 
+                gap: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+                margin: 30px 0 40px 0;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+            
+            .card-content {
+                padding: 20px;
+            }
+        }
+        
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #6366f1;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Ürün Kataloğu</h1>
+        <h1>🛍️ Ürün Kataloğu</h1>
         
-        <!-- Tek URL Ekleme -->
-        <form method="post" autocomplete="off" style="margin-bottom: 20px;">
-            <input type="url" name="product_url" placeholder="Ürün URL'si (örn. Koton, LTB, Colin's, Defacto, Boyner, Superstep, Çatı Uniform...)" required>
-            <button type="submit">Ekle</button>
-        </form>
+        <div class="form-container">
+            <!-- Tek URL Ekleme -->
+            <div class="form-section">
+                <label class="form-label">Tek Ürün Ekleme</label>
+                <form method="post" autocomplete="off">
+                    <input type="url" name="product_url" placeholder="Ürün URL'si girin (örn: https://www.zara.com/tr/...)" required>
+                    <button type="submit" style="margin-top: 12px;">➕ Ürün Ekle</button>
+                </form>
+            </div>
+            
+            <!-- Toplu URL Ekleme -->
+            <div class="form-section">
+                <label class="form-label">Toplu Ürün Ekleme</label>
+                <form method="post" autocomplete="off">
+                    <textarea name="bulk_urls" placeholder="Her satıra bir URL yazın&#10;Örnek:&#10;https://www.zara.com/tr/kadin/elbiseler-c106&#10;https://www.mango.com/tr/kadin/elbiseler&#10;https://www.bershka.com/tr/kadin/elbiseler"></textarea>
+                    <button type="submit" class="bulk-button" style="margin-top: 12px;">📦 Toplu Ekle</button>
+                </form>
+            </div>
+        </div>
         
-        <!-- Toplu URL Ekleme -->
-        <form method="post" autocomplete="off" style="margin-bottom: 40px;">
-            <textarea name="bulk_urls" placeholder="Toplu URL ekleme&#10;Her satıra bir URL yazın&#10;Örnek:&#10;https://www.zara.com/tr/...&#10;https://www.mango.com/tr/...&#10;https://www.bershka.com/tr/..." rows="5" style="width: 100%; padding: 14px; border: 1.5px solid #d0d6e1; border-radius: 8px; font-size: 1.1em; margin-bottom: 12px; resize: vertical;"></textarea>
-            <button type="submit" style="background: #27ae60;">Toplu Ekle</button>
-        </form>
         <div class="products">
-            {% for p in products %}
-            <div class="card">
-                <div class="imgbox">
-                {% if p.image %}
-                    <img src="{{ p.image|replace('&amp;', '&') }}" alt="Görsel">
-                {% else %}
-                    <div class="noimg">Görsel bulunamadı</div>
-            {% endif %}
-                </div>
-                <div class="card-content">
-                    <div class="name">{{ p.name }}</div>
-                    <div class="brand">{{ p.brand }}</div>
-                    <div class="price">{{ p.price }}</div>
-                    <div class="actions">
-                        <a href="{{ p.url }}" target="_blank">LİNK</a>
-                        <form method="post" action="{{ url_for('delete_product', id=p.id) }}" style="display:inline;">
-                            <button type="submit">Sil</button>
-                        </form>
+            {% if products %}
+                {% for p in products %}
+                <div class="card">
+                    <div class="imgbox">
+                    {% if p.image %}
+                        <img src="{{ p.image|replace('&amp;', '&') }}" alt="{{ p.name }}" loading="lazy">
+                    {% else %}
+                        <div class="noimg">📷 Görsel bulunamadı</div>
+                    {% endif %}
+                    </div>
+                    <div class="card-content">
+                        <div class="name">{{ p.name }}</div>
+                        <div class="brand">{{ p.brand }}</div>
+                        <div class="price">{{ p.price }}</div>
+                        <div class="actions">
+                            <a href="{{ p.url }}" target="_blank" rel="noopener">🔗 Görüntüle</a>
+                            <form method="post" action="{{ url_for('delete_product', id=p.id) }}" style="display:inline;">
+                                <button type="submit">🗑️ Sil</button>
+                            </form>
+                        </div>
                     </div>
                 </div>
-            </div>
-            {% endfor %}
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <h3>📦 Henüz ürün eklenmemiş</h3>
+                    <p>Yukarıdaki formu kullanarak ilk ürününüzü ekleyin</p>
+                </div>
+            {% endif %}
         </div>
     </div>
 </body>
