@@ -145,7 +145,7 @@ async def scrape_product(url):
     try:
         print(f"[DEBUG] Browser başlatılıyor...")
         async with async_playwright() as p:
-            # Browser'ı başlat - Hızlandırılmış ayarlar
+            # Browser'ı başlat - Güvenilir ayarlar
             browser = await p.chromium.launch(
                 headless=True,  # Her zaman headless kullan
                 args=[
@@ -181,7 +181,7 @@ async def scrape_product(url):
             
             try:
                 print(f"[DEBUG] Context oluşturuluyor...")
-                # Context oluştur - Hızlandırılmış ayarlar
+                # Context oluştur - Güvenilir ayarlar
                 context = await browser.new_context(
                     user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
                     viewport={'width': 1920, 'height': 1080},
@@ -210,7 +210,7 @@ async def scrape_product(url):
                 page = await context.new_page()
                 
                 print(f"[DEBUG] Sayfa yükleniyor: {url}")
-                # Bot korumasını aşmak için stealth script'ler - Hızlandırılmış
+                # Bot korumasını aşmak için stealth script'ler
                 await page.add_init_script("""
                     Object.defineProperty(navigator, 'webdriver', {
                         get: () => undefined,
@@ -231,44 +231,44 @@ async def scrape_product(url):
                     };
                 """)
                 
-                # Hızlandırılmış navigation - Sadece gerekli siteler için
+                # Site-specific navigation - Güvenilir ayarlar
                 try:
                     if "mango.com" in url:
                         print(f"[DEBUG] Mango site-specific navigation...")
-                        await page.goto("https://shop.mango.com/tr", wait_until="domcontentloaded", timeout=10000)
-                        await page.wait_for_timeout(1000)  # Azaltıldı
+                        await page.goto("https://shop.mango.com/tr", wait_until="domcontentloaded", timeout=15000)
+                        await page.wait_for_timeout(3000)
                     elif "zara.com" in url:
                         print(f"[DEBUG] Zara site-specific navigation...")
-                        await page.goto("https://www.zara.com/tr/", wait_until="domcontentloaded", timeout=10000)
-                        await page.wait_for_timeout(1000)  # Azaltıldı
+                        await page.goto("https://www.zara.com/tr/", wait_until="domcontentloaded", timeout=15000)
+                        await page.wait_for_timeout(3000)
                     elif "bershka.com" in url:
                         print(f"[DEBUG] Bershka site-specific navigation...")
-                        await page.goto("https://www.bershka.com/tr/", wait_until="domcontentloaded", timeout=10000)
-                        await page.wait_for_timeout(1000)  # Azaltıldı
+                        await page.goto("https://www.bershka.com/tr/", wait_until="domcontentloaded", timeout=15000)
+                        await page.wait_for_timeout(3000)
                     elif "boyner.com.tr" in url:
                         print(f"[DEBUG] Boyner site-specific navigation...")
-                        await page.goto("https://www.boyner.com.tr/", wait_until="domcontentloaded", timeout=10000)
-                        await page.wait_for_timeout(1000)  # Azaltıldı
+                        await page.goto("https://www.boyner.com.tr/", wait_until="domcontentloaded", timeout=15000)
+                        await page.wait_for_timeout(3000)
                 except:
                     pass
                 
-                # Ürün sayfasına git - Hızlandırılmış timeout
+                # Ürün sayfasına git - Güvenilir timeout
                 print(f"[DEBUG] Ürün sayfasına gidiliyor...")
-                await page.goto(url, wait_until="domcontentloaded", timeout=30000)  # 60s -> 30s
-                await page.wait_for_timeout(2000)  # 5s -> 2s
+                await page.goto(url, wait_until="domcontentloaded", timeout=60000)  # 60s timeout
+                await page.wait_for_timeout(5000)  # 5s bekleme
                 
-                # Sayfanın tam yüklenmesini bekle - Hızlandırılmış
+                # Sayfanın tam yüklenmesini bekle
                 try:
                     print(f"[DEBUG] Sayfa yüklenmesi bekleniyor...")
-                    await page.wait_for_load_state("networkidle", timeout=10000)  # 20s -> 10s
+                    await page.wait_for_load_state("networkidle", timeout=20000)  # 20s timeout
                 except:
                     pass
                 
-                # Ek bekleme - Hızlandırılmış süre
-                await page.wait_for_timeout(1000)  # 3s -> 1s
+                # Ek bekleme
+                await page.wait_for_timeout(3000)  # 3s bekleme
                 
                 print(f"[DEBUG] Başlık çekiliyor...")
-                # Başlık çek - Hızlandırılmış selectors
+                # Başlık çek
                 title = None
                 try:
                     title_selectors = [
@@ -307,10 +307,10 @@ async def scrape_product(url):
                     title = "Başlık bulunamadı"
 
                 print(f"[DEBUG] Görsel çekiliyor...")
-                # Görsel çek - Hızlandırılmış yaklaşım
+                # Görsel çek
                 image = None
                 try:
-                    # Önce ürün görseli için özel selector'ları dene - Hızlandırılmış
+                    # Önce ürün görseli için özel selector'ları dene
                     product_img_selectors = [
                         'img[data-testid="product-detail-image"]',
                         'img[data-testid="product-image"]',
@@ -326,7 +326,7 @@ async def scrape_product(url):
                         'img[alt*="detail"]'
                     ]
                     
-                    # Ürün görseli için özel arama - Hızlandırılmış
+                    # Ürün görseli için özel arama
                     for selector in product_img_selectors:
                         try:
                             img_elements = await page.query_selector_all(selector)
@@ -339,10 +339,10 @@ async def scrape_product(url):
                                 if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
                                     # Logo, icon gibi küçük görselleri filtrele
                                     if not any(skip in src.lower() for skip in ['logo', 'icon', 'banner', 'header', 'footer', 'ad', 'ads']):
-                                        # Boyut kontrolü (çok küçük görselleri filtrele) - Hızlandırılmış
+                                        # Boyut kontrolü
                                         try:
                                             size = await img.bounding_box()
-                                            if size and size['width'] > 100 and size['height'] > 150:  # 100 -> 150
+                                            if size and size['width'] > 100 and size['height'] > 150:
                                                 image = src
                                                 break
                                         except:
@@ -368,7 +368,7 @@ async def scrape_product(url):
                         except Exception as e:
                             continue
                     
-                    # Site-specific image selectors - Hızlandırılmış
+                    # Site-specific image selectors
                     if not image:
                         site_specific_selectors = {
                             "zara.com": [
@@ -411,7 +411,7 @@ async def scrape_product(url):
                                         continue
                                 break
                     
-                    # Regex fallback - Hızlandırılmış
+                    # Regex fallback
                     if not image:
                         try:
                             page_content = await page.content()
@@ -441,7 +441,7 @@ async def scrape_product(url):
                     image = "https://via.placeholder.com/400x400?text=Görsel+Bulunamadı"
 
                 print(f"[DEBUG] Fiyat çekiliyor...")
-                # Fiyat çek - Hızlandırılmış
+                # Fiyat çek
                 price = None
                 try:
                     price_selectors = [
@@ -468,7 +468,7 @@ async def scrape_product(url):
                             if price_element:
                                 price_text = await price_element.text_content()
                                 if price_text:
-                                    # Fiyat temizleme - Hızlandırılmış
+                                    # Fiyat temizleme
                                     price = re.sub(r'[^\d\s,\.]', '', price_text).strip()
                                     if price:
                                         break
@@ -525,9 +525,9 @@ def index():
         if product_url:
             try:
                 print(f"[BAŞLATILIYOR] Ürün çekme: {product_url}")
-                # Kullanıcı feedback'i için daha uzun bekleme
+                # Kullanıcı feedback'i için bekleme
                 import time
-                time.sleep(1.5)  # 1.5 saniye bekleme
+                time.sleep(2.0)  # 2 saniye bekleme
                 
                 # Async fonksiyonu çalıştır
                 product = asyncio.run(scrape_product(product_url))
@@ -535,8 +535,8 @@ def index():
                     products.append(product)
                     save_products(products)  # Ürünleri kaydet
                     print(f"[BAŞARILI] Ürün eklendi: {product['name']}")
-                    # Başarı sonrası kısa bekleme
-                    time.sleep(0.8)
+                    # Başarı sonrası bekleme
+                    time.sleep(1.0)
                 else:
                     print(f"[HATA] Ürün çekilemedi: {product_url}")
                     time.sleep(0.5)
@@ -563,18 +563,18 @@ def index():
                         print(f"[HATA] {i}/{len(urls)} çekilemedi: {url}")
                     
                     # Her ürün arasında bekleme
-                    time.sleep(1.0)
+                    time.sleep(2.0)
                         
                 except Exception as e:
                     print(f"[HATA] Toplu ekleme hatası ({url}): {e}")
                     traceback.print_exc()
-                    time.sleep(0.5)
+                    time.sleep(1.0)
             
             if added_count > 0:
                 save_products(products)  # Ürünleri kaydet
                 print(f"[BAŞARILI] {added_count}/{len(urls)} ürün eklendi")
                 # Toplu ekleme sonrası bekleme
-                time.sleep(1.2)
+                time.sleep(1.5)
         
         return redirect(url_for("index"))
     

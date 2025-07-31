@@ -691,7 +691,7 @@
                     if (submitBtn) {
                         // Buton durumunu güncelle
                         submitBtn.disabled = true;
-                        submitBtn.innerHTML = '⚡ Ürün Çekiliyor...';
+                        submitBtn.innerHTML = '⏳ İşleniyor...';
                         submitBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
                         
                         // Input'ları devre dışı bırak
@@ -743,26 +743,26 @@
                         
                         document.body.appendChild(progressDiv);
                         
-                        // Progress animasyonu - Daha gerçekçi ve uzun
+                        // Progress animasyonu - Güvenilir mod
                         let progress = 0;
                         const progressInterval = setInterval(() => {
-                            progress += Math.random() * 5 + 1; // 1-6 arası artış (daha yavaş)
-                            if (progress > 80) progress = 80;
+                            progress += Math.random() * 3 + 1; // 1-4 arası artış (yavaş ve güvenilir)
+                            if (progress > 75) progress = 75;
                             progressFill.style.width = progress + '%';
                             
                             // Progress mesajlarını güncelle
-                            if (progress < 25) {
+                            if (progress < 20) {
                                 progressText.innerHTML = '🔍 Ürün sayfası analiz ediliyor...';
-                            } else if (progress < 50) {
+                            } else if (progress < 40) {
                                 progressText.innerHTML = '📸 Ürün görseli çekiliyor...';
-                            } else if (progress < 75) {
+                            } else if (progress < 60) {
                                 progressText.innerHTML = '💰 Fiyat bilgisi alınıyor...';
                             } else {
                                 progressText.innerHTML = '✅ Ürün kataloğa ekleniyor...';
                             }
-                        }, 300); // 300ms aralık (daha yavaş)
+                        }, 500); // 500ms aralık (yavaş ve güvenilir)
                         
-                        // Form submit sonrası temizlik - Daha uzun süre
+                        // Form submit sonrası temizlik - Güvenilir süre
                         setTimeout(() => {
                             clearInterval(progressInterval);
                             progressFill.style.width = '100%';
@@ -771,8 +771,8 @@
                             
                             setTimeout(() => {
                                 document.body.removeChild(progressDiv);
-                            }, 2000); // 2 saniye daha göster
-                        }, 6000); // 6 saniye sonra temizle
+                            }, 3000); // 3 saniye daha göster
+                        }, 8000); // 8 saniye sonra temizle
                     }
                 });
             });
