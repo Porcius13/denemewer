@@ -4,11 +4,14 @@
     <meta charset="UTF-8">
     <title>Ürün Kataloğu</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <style>
         body { font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; background: #111; margin: 0; }
         .container { max-width: 1200px; margin: 40px auto; background: #eae6e1; border-radius: 0; box-shadow: none; padding: 0; }
         h1 { text-align: center; font-size: 2.3em; font-weight: 800; letter-spacing: 1px; margin: 36px 0 32px 0; }
-        form { display: flex; gap: 12px; margin: 0 auto 40px auto; max-width: 700px; }
+        form { display: flex; gap: 12px; margin: 0 auto 20px auto; max-width: 700px; }
         input[type=url] { flex: 1; padding: 14px; border: 1.5px solid #d0d6e1; border-radius: 8px; font-size: 1.1em; }
         button { padding: 14px 28px; border: none; background: #222; color: #fff; border-radius: 8px; font-size: 1.1em; font-weight: 600; cursor: pointer; transition: background 0.2s; }
         button:hover { background: #444; }
@@ -147,10 +150,18 @@
 <body>
     <div class="container">
         <h1>Ürün Kataloğu</h1>
-        <form method="post" autocomplete="off">
+        
+        <!-- Tek URL Ekleme -->
+        <form method="post" autocomplete="off" style="margin-bottom: 20px;">
             <input type="url" name="product_url" placeholder="Ürün URL'si (örn. Koton, LTB, Colin's, Defacto, Boyner, Superstep, Çatı Uniform...)" required>
-        <button type="submit">Ekle</button>
-    </form>
+            <button type="submit">Ekle</button>
+        </form>
+        
+        <!-- Toplu URL Ekleme -->
+        <form method="post" autocomplete="off" style="margin-bottom: 40px;">
+            <textarea name="bulk_urls" placeholder="Toplu URL ekleme&#10;Her satıra bir URL yazın&#10;Örnek:&#10;https://www.zara.com/tr/...&#10;https://www.mango.com/tr/...&#10;https://www.bershka.com/tr/..." rows="5" style="width: 100%; padding: 14px; border: 1.5px solid #d0d6e1; border-radius: 8px; font-size: 1.1em; margin-bottom: 12px; resize: vertical;"></textarea>
+            <button type="submit" style="background: #27ae60;">Toplu Ekle</button>
+        </form>
         <div class="products">
             {% for p in products %}
             <div class="card">

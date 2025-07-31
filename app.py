@@ -1,9 +1,10 @@
-from flask import Flask, render_template_string, request, redirect, url_for
 import uuid
 import asyncio
-import os
-from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
 import re
+import traceback
+import os
+from flask import Flask, render_template, request, redirect, url_for, jsonify
+from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
 
 app = Flask(__name__)
 products = []
@@ -29,223 +30,403 @@ BRANDS = [
     ("nike.com", "Nike"),
     ("penti.com", "Penti"),
     ("mavi.com", "Mavi"),
+    ("kigili.com", "Kigili"),
+    ("jackjones.com", "Jack & Jones"),
+    ("selected.com", "Selected"),
+    ("vakko.com", "Vakko"),
+    ("beymen.com", "Beymen"),
+    ("net-a-porter.com", "Net-a-Porter"),
+    ("farfetch.com", "Farfetch"),
+    ("asos.com", "ASOS"),
+    ("zalando.com", "Zalando"),
+    ("uniqlo.com", "Uniqlo"),
+    ("gap.com", "Gap"),
+    ("oldnavy.com", "Old Navy"),
+    ("bananarepublic.com", "Banana Republic"),
+    ("tommyhilfiger.com", "Tommy Hilfiger"),
+    ("calvinklein.com", "Calvin Klein"),
+    ("levis.com", "Levi's"),
+    ("wrangler.com", "Wrangler"),
+    ("diesel.com", "Diesel"),
+    ("guess.com", "Guess"),
+    ("esprit.com", "Esprit"),
+    ("benetton.com", "Benetton"),
+    ("sandro.com", "Sandro"),
+    ("maje.com", "Maje"),
+    ("claudiepierlot.com", "Claudie Pierlot"),
+    ("comptoir-des-cotonniers.com", "Comptoir des Cotonniers"),
+    ("promod.com", "Promod"),
+    ("jennyfer.com", "Jennyfer"),
+    ("pimkie.com", "Pimkie"),
+    ("etam.com", "Etam"),
+    ("cache-cache.com", "Cache Cache"),
+    ("devred.com", "Devred"),
+    ("camaieu.com", "Camaieu"),
+    ("kiabi.com", "Kiabi"),
+    ("camaieu.com", "Camaieu"),
+    ("devred.com", "Devred"),
+    ("cache-cache.com", "Cache Cache"),
+    ("etam.com", "Etam"),
+    ("pimkie.com", "Pimkie"),
+    ("jennyfer.com", "Jennyfer"),
+    ("promod.com", "Promod"),
+    ("comptoir-des-cotonniers.com", "Comptoir des Cotonniers"),
+    ("maje.com", "Maje"),
+    ("sandro.com", "Sandro"),
+    ("benetton.com", "Benetton"),
+    ("esprit.com", "Esprit"),
+    ("guess.com", "Guess"),
+    ("diesel.com", "Diesel"),
+    ("wrangler.com", "Wrangler"),
+    ("levis.com", "Levi's"),
+    ("calvinklein.com", "Calvin Klein"),
+    ("tommyhilfiger.com", "Tommy Hilfiger"),
+    ("bananarepublic.com", "Banana Republic"),
+    ("oldnavy.com", "Old Navy"),
+    ("gap.com", "Gap"),
+    ("uniqlo.com", "Uniqlo"),
+    ("zalando.com", "Zalando"),
+    ("asos.com", "ASOS"),
+    ("farfetch.com", "Farfetch"),
+    ("net-a-porter.com", "Net-a-Porter"),
+    ("beymen.com", "Beymen"),
+    ("vakko.com", "Vakko"),
+    ("selected.com", "Selected"),
+    ("jackjones.com", "Jack & Jones"),
+    ("kigili.com", "Kigili"),
 ]
 
 async def scrape_product(url):
-    print(f"[DEBUG] Scraping başlıyor: {url}", flush=True)
-    browser = None
+    print(f"[DEBUG] Scraping başlıyor: {url}")
+    
+    # Marka tespiti
+    brand = "Bilinmiyor"
+    try:
+        for domain, brand_name in BRANDS:
+            if domain in url:
+                brand = brand_name
+                break
+    except:
+        pass
     
     try:
         async with async_playwright() as p:
-            browser = await p.chromium.launch(headless=True)
-            page = await browser.new_page()
-            
-            # Daha kapsamlı headers
-            await page.set_extra_http_headers({
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8",
-                "Referer": "https://www.google.com/",
-                "Connection": "keep-alive",
-                "Upgrade-Insecure-Requests": "1",
-                "Sec-Fetch-Dest": "document",
-                "Sec-Fetch-Mode": "navigate",
-                "Sec-Fetch-Site": "none",
-                "Sec-Fetch-User": "?1",
-                "Cache-Control": "max-age=0",
-                "DNT": "1"
-            })
-            
-            # Marka tespiti
-            brand = "Bilinmiyor"
-            for brand_domain, brand_name in BRANDS:
-                if brand_domain in url.lower():
-                    brand = brand_name
-                    break
-            
-            try:
-                # Önce ana sayfaya git
-                base_url = url.split('/')[0] + '//' + url.split('/')[2]
-                await page.goto(base_url, wait_until="domcontentloaded", timeout=15000)
-                await page.wait_for_timeout(1000)
-                
-                # Sonra ürün sayfasına git
-                await page.goto(url, wait_until="networkidle", timeout=20000)
-                await page.wait_for_timeout(2000)
-                
-            except PlaywrightTimeoutError as e:
-                print(f"[HATA] Timeout: {e}")
-                await page.goto(url, wait_until="domcontentloaded", timeout=30000)
-            except Exception as e:
-                print(f"[HATA] Sayfa yükleme: {e}")
-                return {"error": f"Sayfa yüklenemedi: {str(e)}", "url": url}
-            
-            # Başlık çekme
-            title = None
-            try:
-                # Farklı başlık seçicileri
-                title_selectors = [
-                    'h1[data-testid="product-detail-name"]',
-                    'h1.product-name',
-                    'h1.product-title',
-                    'h1.title',
-                    'h1',
-                    'title'
+            # Browser'ı başlat - Boyner'de çalışan ayarlar
+            browser = await p.chromium.launch(
+                headless=False,  # Görünür browser - Boyner'de çalışıyor
+                args=[
+                    '--disable-dev-shm-usage',
+                    '--no-sandbox',
+                    '--disable-gpu',
+                    '--disable-plugins',
+                    '--disable-extensions',
+                    '--disable-background-timer-throttling',
+                    '--disable-backgrounding-occluded-windows',
+                    '--disable-renderer-backgrounding',
+                    '--disable-features=TranslateUI',
+                    '--disable-ipc-flooding-protection',
+                    '--disable-web-security',
+                    '--disable-features=VizDisplayCompositor',
+                    '--disable-default-apps',
+                    '--disable-sync',
+                    '--disable-translate',
+                    '--hide-scrollbars',
+                    '--mute-audio',
+                    '--no-default-browser-check',
+                    '--no-pings',
+                    '--disable-prompt-on-repost',
+                    '--disable-hang-monitor',
+                    '--disable-client-side-phishing-detection',
+                    '--disable-component-update',
+                    '--disable-domain-reliability',
+                    '--disable-features=AudioServiceOutOfProcess',
                 ]
+            )
+            
+            try:
+                # Context oluştur - Boyner'de çalışan ayarlar
+                context = await browser.new_context(
+                    user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                    viewport={'width': 1920, 'height': 1080},
+                    locale='tr-TR',
+                    timezone_id='Europe/Istanbul',
+                    extra_http_headers={
+                        'Accept-Language': 'tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7',
+                        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8',
+                        'Accept-Encoding': 'gzip, deflate, br',
+                        'Referer': 'https://www.google.com/',
+                        'Connection': 'keep-alive',
+                        'Upgrade-Insecure-Requests': '1',
+                        'Sec-Fetch-Dest': 'document',
+                        'Sec-Fetch-Mode': 'navigate',
+                        'Sec-Fetch-Site': 'none',
+                        'Sec-Fetch-User': '?1',
+                        'Cache-Control': 'max-age=0',
+                        'DNT': '1',
+                        'Sec-Ch-Ua': '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"',
+                        'Sec-Ch-Ua-Mobile': '?0',
+                        'Sec-Ch-Ua-Platform': '"Windows"',
+                    }
+                )
                 
-                for selector in title_selectors:
-                    try:
-                        if selector == 'title':
-                            title = await page.title()
-                        else:
-                            title_element = await page.locator(selector).first
-                            title = await title_element.text_content()
-                        
-                        if title and title.strip():
-                            title = title.strip().upper()
-                            title = re.sub(r'[^\w\s\-\.]', '', title)
-                            title = re.sub(r'\s+', ' ', title).strip()
-                            break
-                    except:
-                        continue
+                # Sayfa oluştur
+                page = await context.new_page()
                 
-                if not title or not title.strip():
-                    title = "Başlık bulunamadı"
+                # Bot korumasını aşmak için stealth script'ler - Boyner'de çalışan
+                await page.add_init_script("""
+                    Object.defineProperty(navigator, 'webdriver', {
+                        get: () => undefined,
+                    });
+                    Object.defineProperty(navigator, 'plugins', {
+                        get: () => [1, 2, 3, 4, 5],
+                    });
+                    Object.defineProperty(navigator, 'languages', {
+                        get: () => ['tr-TR', 'tr', 'en-US', 'en'],
+                    });
+                    Object.defineProperty(navigator, 'permissions', {
+                        get: () => ({
+                            query: async () => ({ state: 'granted' })
+                        }),
+                    });
+                    window.chrome = {
+                        runtime: {},
+                    };
+                """)
+                
+                # Site-specific navigation - Boyner'deki başarılı yaklaşım
+                try:
+                    if "mango.com" in url:
+                        await page.goto("https://shop.mango.com/tr", wait_until="domcontentloaded", timeout=15000)
+                        await page.wait_for_timeout(3000)
+                    elif "zara.com" in url:
+                        await page.goto("https://www.zara.com/tr/", wait_until="domcontentloaded", timeout=15000)
+                        await page.wait_for_timeout(3000)
+                    elif "bershka.com" in url:
+                        await page.goto("https://www.bershka.com/tr/", wait_until="domcontentloaded", timeout=15000)
+                        await page.wait_for_timeout(3000)
+                    elif "boyner.com.tr" in url:
+                        await page.goto("https://www.boyner.com.tr/", wait_until="domcontentloaded", timeout=15000)
+                        await page.wait_for_timeout(3000)
+                except:
+                    pass
+                
+                # Ürün sayfasına git - Boyner'deki başarılı timeout
+                await page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                await page.wait_for_timeout(5000)
+                
+                # Sayfanın tam yüklenmesini bekle - Boyner'deki başarılı yaklaşım
+                try:
+                    await page.wait_for_load_state("networkidle", timeout=20000)
+                except:
+                    pass
+                
+                # Ek bekleme - Boyner'deki başarılı süre
+                await page.wait_for_timeout(3000)
+                
+                # Başlık çek - Boyner'deki başarılı selectors
+                title = None
+                try:
+                    title_selectors = [
+                        'h1[data-testid="product-detail-name"]',
+                        'h1.product-name',
+                        'h1.product-title',
+                        'h1.title',
+                        'h1',
+                        'title'
+                    ]
                     
-            except Exception as e:
-                print(f"[HATA] Başlık çekilemedi: {e}")
-                title = "Başlık bulunamadı"
-            
-            # Görsel çekme
-            image = None
-            try:
-                # Farklı görsel seçicileri
-                image_selectors = [
-                    'img[data-testid="product-detail-image"]',
-                    'img.product-image',
-                    'img.product-gallery-image',
-                    'img.main-image',
-                    'img[src*=".jpg"]',
-                    'img[src*=".jpeg"]',
-                    'img[src*=".webp"]',
-                    'img[src*=".png"]'
-                ]
-                
-                for selector in image_selectors:
-                    try:
-                        await page.wait_for_selector(selector, timeout=10000)
-                        img_element = await page.locator(selector).first
-                        image = await img_element.get_attribute('src')
-                        
-                        if image:
-                            if image.startswith('//'):
-                                image = 'https:' + image
-                            elif image.startswith('/'):
-                                image = url.split('/')[0] + '//' + url.split('/')[2] + image
-                            break
-                    except:
-                        continue
-                
-                # Eğer hala görsel bulunamadıysa, tüm img etiketlerini tara
-                if not image:
-                    img_elements = await page.locator('img').all()
-                    for img in img_elements:
+                    for selector in title_selectors:
                         try:
-                            src = await img.get_attribute('src')
-                            if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
-                                if src.startswith('//'):
-                                    image = 'https:' + src
-                                elif src.startswith('/'):
-                                    image = url.split('/')[0] + '//' + url.split('/')[2] + src
-                                else:
-                                    image = src
+                            if selector == 'title':
+                                title_element = await page.query_selector('title')
+                                if title_element:
+                                    title = await title_element.text_content()
+                            else:
+                                title_element = await page.query_selector(selector)
+                                if title_element:
+                                    title = await title_element.text_content()
+                            
+                            if title and title.strip():
+                                title = title.strip().upper()
+                                title = re.sub(r'[^\w\s\-\.]', '', title)
+                                title = re.sub(r'\s+', ' ', title).strip()
                                 break
                         except:
                             continue
-                            
-            except Exception as e:
-                print(f"[HATA] Görsel çekilemedi: {e}")
-                image = None
-            
-            # Fiyat çekme
-            price = None
-            try:
-                # Farklı fiyat seçicileri
-                price_selectors = [
-                    'span[data-testid="product-price-amount"]',
-                    'span.price',
-                    'span.product-price',
-                    'span.sale-price',
-                    'span.current-price',
-                    '.price',
-                    '.product-price',
-                    '.sale-price',
-                    '.current-price'
-                ]
-                
-                for selector in price_selectors:
-                    try:
-                        price_elements = await page.locator(selector).all()
-                        for price_element in price_elements:
-                            price_text = await price_element.text_content()
-                            if price_text and ('₺' in price_text or 'TL' in price_text):
-                                price = price_text.strip()
-                                break
-                        if price:
-                            break
-                    except:
-                        continue
-                
-                # Eğer hala fiyat bulunamadıysa, tüm sayfa metninde ara
-                if not price:
-                    page_content = await page.content()
-                    price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                    match = price_pattern.search(page_content)
-                    if match:
-                        price = match.group(1)
-                
-                if not price:
-                    price = "Fiyat bulunamadı"
                     
-            except Exception as e:
-                print(f"[HATA] Fiyat çekilemedi: {e}")
-                price = "Fiyat bulunamadı"
-            
-            print(f"[DEBUG] Scraping başarılı: {url}", flush=True)
-            return {
-                "id": str(uuid.uuid4()),
-                "url": url,
-                "name": title,
-                "price": price,
-                "image": image,
-                "brand": brand,
-                "sizes": []
-            }
-            
+                    if not title:
+                        title = "Başlık bulunamadı"
+                        
+                except Exception as e:
+                    print(f"[HATA] Başlık çekilemedi: {e}")
+                    title = "Başlık bulunamadı"
+
+                # Görsel çek - Boyner'deki başarılı yaklaşım
+                image = None
+                try:
+                    img_selectors = [
+                        'img[data-testid="product-detail-image"]',
+                        'img.image-viewer-image',
+                        'img.product-gallery-image',
+                        'img.product-image',
+                        'img.main-image',
+                        'img[src*=".jpg"]',
+                        'img[src*=".jpeg"]',
+                        'img[src*=".webp"]',
+                        'img[src*=".png"]'
+                    ]
+                    
+                    for selector in img_selectors:
+                        try:
+                            img_elements = await page.query_selector_all(selector)
+                            for img in img_elements:
+                                src = await img.get_attribute('src')
+                                srcset = await img.get_attribute('srcset')
+                                
+                                # src'yi kontrol et
+                                if src:
+                                    if any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                        image = src
+                                        break
+                                
+                                # srcset'i kontrol et
+                                if srcset and not image:
+                                    srcset_urls = srcset.split(',')
+                                    for srcset_url in srcset_urls:
+                                        url_part = srcset_url.strip().split(' ')[0]
+                                        if any(ext in url_part.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                            image = url_part
+                                            break
+                                
+                                if image:
+                                    break
+                            
+                            if image:
+                                break
+                        except:
+                            continue
+                    
+                    # Regex fallback - Boyner'deki başarılı yaklaşım
+                    if not image:
+                        page_content = await page.content()
+                        img_pattern = re.compile(r'src=["\']([^"\']*\.(?:jpg|jpeg|webp|png)[^"\']*)["\']')
+                        match = img_pattern.search(page_content)
+                        if match:
+                            image = match.group(1)
+                            
+                except Exception as e:
+                    print(f"[HATA] Görsel çekilemedi: {e}")
+                    image = None
+
+                # Fiyat çek - Boyner'deki başarılı yaklaşım
+                price = None
+                try:
+                    price_selectors = [
+                        '.product-sale',
+                        '.product-price',
+                        '.price',
+                        'span.price',
+                        'div.price',
+                        'p.price',
+                        '[data-testid="product-price"]',
+                        '[class*="price"]',
+                        'span',
+                        'div',
+                        'p'
+                    ]
+                    
+                    for selector in price_selectors:
+                        try:
+                            price_elements = await page.query_selector_all(selector)
+                            for element in price_elements:
+                                text = await element.text_content()
+                                if text and ('₺' in text or 'TL' in text):
+                                    # Fiyat regex'i - Boyner'deki başarılı pattern
+                                    price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                    match = price_pattern.search(text)
+                                    if match:
+                                        price = match.group(1)
+                                        break
+                            
+                            if price:
+                                break
+                        except:
+                            continue
+                    
+                    # Regex fallback - Boyner'deki başarılı yaklaşım
+                    if not price:
+                        page_text = await page.text_content()
+                        price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                        match = price_pattern.search(page_text)
+                        if match:
+                            price = match.group(1)
+                        else:
+                            price = "Fiyat bulunamadı"
+                            
+                except Exception as e:
+                    print(f"[HATA] Fiyat çekilemedi: {e}")
+                    price = "Fiyat bulunamadı"
+
+                print(f"[DEBUG] Çekilen başlık: {title}")
+                print(f"[DEBUG] Çekilen fiyat: {price}")
+                print(f"[DEBUG] Çekilen marka: {brand}")
+                
+                return {
+                    "id": str(uuid.uuid4()),
+                    "url": url,
+                    "name": title.strip() if title else "İsim bulunamadı",
+                    "price": price,
+                    "image": image,
+                    "brand": brand,
+                    "sizes": []
+                }
+                
+            finally:
+                await browser.close()
+
     except Exception as e:
-        print(f"[HATA] Genel hata: {e}")
-        return {"error": f"Hata: {str(e)}", "url": url}
-    finally:
-        if browser:
-            await browser.close()
+        print(f"[HATA] Scraping başarısız: {e}")
+        traceback.print_exc()
+        return {
+            "id": str(uuid.uuid4()),
+            "url": url,
+            "name": "Scraping hatası",
+            "price": "Fiyat bulunamadı",
+            "image": None,
+            "brand": brand,
+            "sizes": []
+        }
 
 @app.route("/", methods=["GET", "POST"])
 def index():
-    error = None
     if request.method == "POST":
         product_url = request.form.get("product_url")
+        bulk_urls = request.form.get("bulk_urls")
+        
         if product_url:
             try:
+                # Async fonksiyonu çalıştır
                 product = asyncio.run(scrape_product(product_url))
-                if product and "error" not in product:
+                if product:
                     products.append(product)
-                elif product and "error" in product:
-                    error = product["error"]
             except Exception as e:
-                error = f"Ürün eklenirken hata oluştu: {str(e)}"
+                print(f"[HATA] Ürün eklenirken hata: {e}")
+                traceback.print_exc()
+        
+        elif bulk_urls:
+            # Toplu URL ekleme
+            urls = [url.strip() for url in bulk_urls.split('\n') if url.strip()]
+            for url in urls:
+                try:
+                    product = asyncio.run(scrape_product(url))
+                    if product:
+                        products.append(product)
+                except Exception as e:
+                    print(f"[HATA] Toplu ekleme hatası ({url}): {e}")
+                    traceback.print_exc()
+        
         return redirect(url_for("index"))
-    
-    return render_template_string(TEMPLATE, products=products, error=error)
+    return render_template("index.html", products=products)
 
 @app.route("/delete/<id>", methods=["POST"])
 def delete_product(id):
@@ -253,243 +434,42 @@ def delete_product(id):
     products = [p for p in products if p.get("id") != id]
     return redirect(url_for("index"))
 
+@app.route("/api/scrape", methods=["POST"])
+def api_scrape():
+    """API endpoint for scraping products"""
+    try:
+        data = request.get_json()
+        if not data or 'url' not in data:
+            return jsonify({"error": "URL gerekli"}), 400
+        
+        url = data['url']
+        product = asyncio.run(scrape_product(url))
+        
+        if product:
+            products.append(product)
+            return jsonify({"success": True, "product": product}), 200
+        else:
+            return jsonify({"error": "Ürün çekilemedi"}), 400
+            
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/products", methods=["GET"])
+def api_products():
+    """API endpoint for getting all products"""
+    return jsonify({"products": products})
+
+@app.route("/api/clear", methods=["POST"])
+def api_clear():
+    """API endpoint for clearing all products"""
+    global products
+    products = []
+    return jsonify({"success": True, "message": "Tüm ürünler silindi"})
+
 @app.errorhandler(405)
 def method_not_allowed(e):
     return redirect(url_for("index"))
 
-TEMPLATE = '''<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <title>Kataloggia - Ürün Toplayıcı</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style>
-        body { 
-            font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; 
-            background: #111; 
-            margin: 0; 
-        }
-        .container { 
-            max-width: 1200px; 
-            margin: 40px auto; 
-            background: #eae6e1; 
-            border-radius: 0; 
-            box-shadow: none; 
-            padding: 0; 
-        }
-        h1 { 
-            text-align: center; 
-            font-size: 2.3em; 
-            font-weight: 800; 
-            letter-spacing: 1px; 
-            margin: 36px 0 32px 0; 
-        }
-        form { 
-            display: flex; 
-            gap: 12px; 
-            margin: 0 auto 40px auto; 
-            max-width: 700px; 
-        }
-        input[type=url] { 
-            flex: 1; 
-            padding: 14px; 
-            border: 1.5px solid #d0d6e1; 
-            border-radius: 8px; 
-            font-size: 1.1em; 
-        }
-        button { 
-            padding: 14px 28px; 
-            border: none; 
-            background: #222; 
-            color: #fff; 
-            border-radius: 8px; 
-            font-size: 1.1em; 
-            font-weight: 600; 
-            cursor: pointer; 
-            transition: background 0.2s; 
-        }
-        button:hover { 
-            background: #444; 
-        }
-        .products { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); 
-            gap: 48px 36px; 
-            justify-content: center; 
-            padding: 0 24px 48px 24px; 
-        }
-        .card {
-            background: #23272f;
-            border-radius: 12px;
-            box-shadow: 0 4px 24px #0006;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            position: relative;
-            min-height: 420px;
-            padding: 0 0 0 0;
-            overflow: hidden;
-        }
-        .card .name, .card .brand, .card .price {
-            color: #fff;
-            width: 100%;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            white-space: normal;
-            box-sizing: border-box;
-        }
-        .card .brand {
-            color: #b0b8c1;
-        }
-        .card .price {
-            color: #6ee7b7;
-        }
-        .imgbox {
-            width: 100%;
-            height: 320px;
-            background: #f3f3f3;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 0;
-            border-bottom: 2px solid #eae6e1;
-        }
-        .card img {
-            max-width: 95%;
-            max-height: 95%;
-            object-fit: contain;
-            background: #eee;
-        }
-        .card .noimg {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #b00;
-            font-size: 1.05em;
-            font-weight: 500;
-        }
-        .card-content {
-            width: 100%;
-            padding: 22px 18px 18px 18px;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-        }
-        .card .name {
-            font-weight: 700;
-            font-size: 1.13em;
-            margin-bottom: 8px;
-            text-align: left;
-            color: #f7e9b0;
-            letter-spacing: 0.2px;
-            text-transform: uppercase;
-            font-family: 'Montserrat', Arial, sans-serif;
-        }
-        .card .brand {
-            font-size: 0.98em;
-            color: #888;
-            margin-bottom: 10px;
-            text-align: left;
-            font-weight: 500;
-            letter-spacing: 0.1em;
-        }
-        .card .price {
-            color: #1a8917;
-            font-size: 1.18em;
-            font-weight: 800;
-            margin-bottom: 18px;
-            text-align: left;
-            letter-spacing: 0.12em;
-        }
-        .card .actions {
-            margin-top: 8px;
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .card .actions a {
-            background: #fff;
-            color: #0077cc;
-            text-decoration: none;
-            font-size: 1.05em;
-            border-radius: 7px;
-            padding: 7px 18px;
-            font-weight: 700;
-            border: 1.5px solid #e3f0ff;
-            transition: background 0.18s, color 0.18s;
-        }
-        .card .actions a:hover {
-            background: #0077cc;
-            color: #fff;
-        }
-        .card form { 
-            margin: 0; 
-        }
-        .card button {
-            background: #e74c3c;
-            color: #fff;
-            border: none;
-            border-radius: 7px;
-            padding: 7px 18px;
-            font-size: 1.05em;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.18s;
-        }
-        .card button:hover {
-            background: #c0392b;
-        }
-        @media (max-width: 900px) {
-            .products { 
-                grid-template-columns: 1fr; 
-            }
-            .container { 
-                padding: 0; 
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>Kataloggia</h1>
-        <form method="post" autocomplete="off">
-            <input type="url" name="product_url" placeholder="Ürün URL'si (örn. Zara, Mango, Bershka)" required>
-            <button type="submit">Ekle</button>
-        </form>
-        <div class="products">
-            {% for p in products %}
-            <div class="card">
-                <div class="imgbox">
-                    {% if p.image %}
-                        <img src="{{ p.image|replace('&amp;', '&') }}" alt="Görsel" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-                        <div class="noimg" style="display:none;">Görsel bulunamadı</div>
-                    {% else %}
-                        <div class="noimg">Görsel bulunamadı</div>
-                    {% endif %}
-                </div>
-                <div class="card-content">
-                    <div class="name">{{ p.name }}</div>
-                    <div class="brand">{{ p.brand }}</div>
-                    <div class="price">{{ p.price }}</div>
-                    <div class="actions">
-                        <a href="{{ p.url }}" target="_blank">Orijinal Link</a>
-                        <form method="post" action="{{ url_for('delete_product', id=p.id) }}" style="display:inline;">
-                            <button type="submit">Sil</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</body>
-</html>'''
-
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False, threaded=True)
