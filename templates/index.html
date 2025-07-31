@@ -743,26 +743,26 @@
                         
                         document.body.appendChild(progressDiv);
                         
-                        // Progress animasyonu - Güvenilir mod
+                        // Progress animasyonu - Çok yavaş ve güvenilir mod
                         let progress = 0;
                         const progressInterval = setInterval(() => {
-                            progress += Math.random() * 3 + 1; // 1-4 arası artış (yavaş ve güvenilir)
-                            if (progress > 75) progress = 75;
+                            progress += Math.random() * 2 + 0.5; // 0.5-2.5 arası artış (çok yavaş)
+                            if (progress > 70) progress = 70;
                             progressFill.style.width = progress + '%';
                             
                             // Progress mesajlarını güncelle
-                            if (progress < 20) {
+                            if (progress < 15) {
                                 progressText.innerHTML = '🔍 Ürün sayfası analiz ediliyor...';
-                            } else if (progress < 40) {
+                            } else if (progress < 35) {
                                 progressText.innerHTML = '📸 Ürün görseli çekiliyor...';
-                            } else if (progress < 60) {
+                            } else if (progress < 55) {
                                 progressText.innerHTML = '💰 Fiyat bilgisi alınıyor...';
                             } else {
                                 progressText.innerHTML = '✅ Ürün kataloğa ekleniyor...';
                             }
-                        }, 500); // 500ms aralık (yavaş ve güvenilir)
+                        }, 800); // 800ms aralık (çok yavaş)
                         
-                        // Form submit sonrası temizlik - Güvenilir süre
+                        // Form submit sonrası temizlik - Çok uzun süre
                         setTimeout(() => {
                             clearInterval(progressInterval);
                             progressFill.style.width = '100%';
@@ -771,8 +771,8 @@
                             
                             setTimeout(() => {
                                 document.body.removeChild(progressDiv);
-                            }, 3000); // 3 saniye daha göster
-                        }, 8000); // 8 saniye sonra temizle
+                            }, 5000); // 5 saniye daha göster
+                        }, 15000); // 15 saniye sonra temizle
                     }
                 });
             });

@@ -236,36 +236,36 @@ async def scrape_product(url):
                     if "mango.com" in url:
                         print(f"[DEBUG] Mango site-specific navigation...")
                         await page.goto("https://shop.mango.com/tr", wait_until="domcontentloaded", timeout=15000)
-                        await page.wait_for_timeout(3000)
+                        await page.wait_for_timeout(5000)  # 5s bekleme
                     elif "zara.com" in url:
                         print(f"[DEBUG] Zara site-specific navigation...")
                         await page.goto("https://www.zara.com/tr/", wait_until="domcontentloaded", timeout=15000)
-                        await page.wait_for_timeout(3000)
+                        await page.wait_for_timeout(5000)  # 5s bekleme
                     elif "bershka.com" in url:
                         print(f"[DEBUG] Bershka site-specific navigation...")
                         await page.goto("https://www.bershka.com/tr/", wait_until="domcontentloaded", timeout=15000)
-                        await page.wait_for_timeout(3000)
+                        await page.wait_for_timeout(5000)  # 5s bekleme
                     elif "boyner.com.tr" in url:
                         print(f"[DEBUG] Boyner site-specific navigation...")
                         await page.goto("https://www.boyner.com.tr/", wait_until="domcontentloaded", timeout=15000)
-                        await page.wait_for_timeout(3000)
+                        await page.wait_for_timeout(5000)  # 5s bekleme
                 except:
                     pass
                 
                 # Ürün sayfasına git - Güvenilir timeout
                 print(f"[DEBUG] Ürün sayfasına gidiliyor...")
                 await page.goto(url, wait_until="domcontentloaded", timeout=60000)  # 60s timeout
-                await page.wait_for_timeout(5000)  # 5s bekleme
+                await page.wait_for_timeout(8000)  # 8s bekleme
                 
                 # Sayfanın tam yüklenmesini bekle
                 try:
                     print(f"[DEBUG] Sayfa yüklenmesi bekleniyor...")
-                    await page.wait_for_load_state("networkidle", timeout=20000)  # 20s timeout
+                    await page.wait_for_load_state("networkidle", timeout=30000)  # 30s timeout
                 except:
                     pass
                 
                 # Ek bekleme
-                await page.wait_for_timeout(3000)  # 3s bekleme
+                await page.wait_for_timeout(5000)  # 5s bekleme
                 
                 print(f"[DEBUG] Başlık çekiliyor...")
                 # Başlık çek
@@ -525,9 +525,9 @@ def index():
         if product_url:
             try:
                 print(f"[BAŞLATILIYOR] Ürün çekme: {product_url}")
-                # Kullanıcı feedback'i için bekleme
+                # Kullanıcı feedback'i için çok uzun bekleme
                 import time
-                time.sleep(2.0)  # 2 saniye bekleme
+                time.sleep(5.0)  # 5 saniye bekleme
                 
                 # Async fonksiyonu çalıştır
                 product = asyncio.run(scrape_product(product_url))
@@ -536,14 +536,14 @@ def index():
                     save_products(products)  # Ürünleri kaydet
                     print(f"[BAŞARILI] Ürün eklendi: {product['name']}")
                     # Başarı sonrası bekleme
-                    time.sleep(1.0)
+                    time.sleep(3.0)
                 else:
                     print(f"[HATA] Ürün çekilemedi: {product_url}")
-                    time.sleep(0.5)
+                    time.sleep(2.0)
             except Exception as e:
                 print(f"[HATA] Ürün eklenirken hata: {e}")
                 traceback.print_exc()
-                time.sleep(0.5)
+                time.sleep(2.0)
         
         elif bulk_urls:
             # Toplu URL ekleme
@@ -562,19 +562,19 @@ def index():
                     else:
                         print(f"[HATA] {i}/{len(urls)} çekilemedi: {url}")
                     
-                    # Her ürün arasında bekleme
-                    time.sleep(2.0)
+                    # Her ürün arasında çok uzun bekleme
+                    time.sleep(5.0)
                         
                 except Exception as e:
                     print(f"[HATA] Toplu ekleme hatası ({url}): {e}")
                     traceback.print_exc()
-                    time.sleep(1.0)
+                    time.sleep(3.0)
             
             if added_count > 0:
                 save_products(products)  # Ürünleri kaydet
                 print(f"[BAŞARILI] {added_count}/{len(urls)} ürün eklendi")
                 # Toplu ekleme sonrası bekleme
-                time.sleep(1.5)
+                time.sleep(4.0)
         
         return redirect(url_for("index"))
     
