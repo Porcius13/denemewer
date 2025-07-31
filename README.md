@@ -1,8 +1,8 @@
-# E-Ticaret Ürün Kataloğu
+# Favit - E-Ticaret Ürün Kataloğu
 
-Bu proje, farklı e-ticaret sitelerinden ürün bilgilerini (başlık, fiyat, görsel, marka) otomatik olarak çekip web arayüzünde listeleyen bir sistemdir.
+Favit, farklı e-ticaret sitelerinden ürün bilgilerini (başlık, fiyat, görsel, marka) otomatik olarak çekip web arayüzünde listeleyen modern bir ürün kataloğu sistemidir.
 
-## 🚀 Özellikler
+## ⭐ Özellikler
 
 ### Desteklenen Markalar
 - **Türk Markaları**: Koton, LTB Jeans, Colin's, Defacto, Boyner, Superstep, Çatı Uniform, Mavi, Penti, Kigili
@@ -23,10 +23,11 @@ Bu proje, farklı e-ticaret sitelerinden ürün bilgilerini (başlık, fiyat, g�
 ### Web Arayüzü Özellikleri
 - 🎨 Modern ve responsive tasarım
 - 📱 Mobil uyumlu
-- ➕ Tek URL ekleme
+- ➕ Kompakt URL ekleme
 - 📝 Toplu URL ekleme (her satıra bir URL)
 - 🗑️ Ürün silme
 - 🔗 Orijinal ürün sayfasına link
+- ⚡ Hızlandırılmış işlem
 
 ### API Endpoints
 - `POST /api/scrape` - Ürün çekme

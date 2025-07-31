@@ -1,112 +1,71 @@
-# 🚀 Hızlı Başlangıç Rehberi
+# Favit - Hızlı Başlangıç
 
-## ⚡ **5 Dakikada Çalıştırma**
+## 🚀 Favit Nedir?
 
-### **1. Gereksinimler:**
-- Python 3.8+
-- Git
+**Favit**, e-ticaret sitelerinden ürün bilgilerini otomatik olarak çekip kişisel kataloğunuzda toplayan modern bir web uygulamasıdır.
 
-### **2. Kurulum:**
+## ⚡ Hızlı Kurulum
+
+### 1. Gereksinimler
 ```bash
-# Projeyi klonlayın
-git clone https://github.com/Porcius13/kataloggia.git
-cd kataloggia
+# Python 3.8+ gerekli
+python --version
+```
 
-# Bağımlılıkları yükleyin
+### 2. Bağımlılıkları Yükleyin
+```bash
 pip install -r requirements.txt
-
-# Playwright browser'larını yükleyin
 playwright install
 ```
 
-### **3. Çalıştırma:**
+### 3. Çalıştırın
 ```bash
 python app.py
 ```
 
-### **4. Tarayıcıda Açın:**
+### 4. Tarayıcıda Açın
 ```
 http://localhost:5000
 ```
 
----
+## 🎯 Hızlı Kullanım
 
-## 🎯 **Hızlı Test**
+### Tek Ürün Ekleme
+1. Ürün URL'sini kopyalayın
+2. Favit'te "Add" butonuna tıklayın
+3. Ürün otomatik olarak kataloğunuza eklenir
 
-### **Test URL'leri:**
-```
-https://www.zara.com/tr/kadin/elbiseler-c106
-https://www.mango.com/tr/kadin/elbiseler
-https://www.bershka.com/tr/kadin/elbiseler
-```
+### Toplu Ekleme
+1. Her satıra bir URL yazın
+2. "Toplu Ekle" butonuna tıklayın
+3. Tüm ürünler aynı anda eklenir
 
-### **API Test:**
+## 📱 Mobil Kullanım
+- Mobil cihazlarda URL yapıştırma desteği
+- Touch-friendly arayüz
+- Responsive tasarım
+
+## 🔧 API Kullanımı
 ```bash
-python example_usage.py
+# Ürün çekme
+curl -X POST http://localhost:5000/api/scrape \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://www.zara.com/tr/..."}'
+
+# Ürünleri listeleme
+curl http://localhost:5000/api/products
 ```
 
----
+## 🌐 Online Deployment
+1. GitHub'a push edin
+2. Render.com'da deploy edin
+3. Otomatik SSL alın
 
-## 🌐 **Online Deployment**
-
-### **Render.com (Önerilen):**
-1. GitHub repository'nizi bağlayın
-2. Otomatik deployment başlar
-3. 5-10 dakika sonra siteniz hazır
-
-### **Alternatif Platformlar:**
-- **Heroku**: `git push heroku main`
-- **Vercel**: `vercel --prod`
-- **Railway**: `railway up`
-
----
-
-## 📊 **Özellikler**
-
-### ✅ **Çalışan Özellikler:**
+## ⭐ Desteklenen Siteler
+- Zara, Mango, Bershka
+- H&M, LC Waikiki
+- Trendyol, Boyner
 - 50+ marka desteği
-- Akıllı görsel çekme
-- Modern web arayüzü
-- API desteği
-- Toplu URL ekleme
-
-### 🔧 **Teknik Detaylar:**
-- Flask backend
-- Playwright scraping
-- Responsive design
-- Headless browser
 
 ---
-
-## 🆘 **Sorun Giderme**
-
-### **Yaygın Sorunlar:**
-
-#### **1. Playwright Hatası:**
-```bash
-playwright install
-playwright install-deps
-```
-
-#### **2. Port Hatası:**
-```bash
-# Farklı port deneyin
-python app.py --port 5001
-```
-
-#### **3. Memory Hatası:**
-```bash
-# Daha az memory kullanın
-export PLAYWRIGHT_BROWSERS_PATH=/tmp/playwright
-```
-
----
-
-## 📞 **Destek**
-
-**GitHub Issues:** https://github.com/Porcius13/kataloggia/issues  
-**Dokümantasyon:** README.md
-
----
-
-*Bu rehber projenin hızlı kurulumu için hazırlanmıştır.* 
+**Favit** - Modern ürün kataloğu sistemi 

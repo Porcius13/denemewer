@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <title>Ürün Kataloğu</title>
+    <title>Favit - Ürün Kataloğu</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -391,6 +391,258 @@
                 font-size: 1.1em;
             }
         }
+        
+        /* Hızlandırılmış animasyonlar */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% {
+                background-position: -200px 0;
+            }
+            100% {
+                background-position: calc(200px + 100%) 0;
+            }
+        }
+        
+        /* Hızlı loading animasyonu */
+        .loading-shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200px 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        /* Hızlandırılmış buton animasyonları */
+        button {
+            transition: all 0.2s ease !important;
+        }
+        
+        button:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3) !important;
+        }
+        
+        button:active {
+            transform: translateY(0) !important;
+        }
+        
+        /* Hızlı card animasyonları */
+        .card {
+            animation: fadeInUp 0.4s ease-out;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        /* Hızlı form animasyonları */
+        .form-section {
+            animation: slideInRight 0.5s ease-out;
+        }
+        
+        input, textarea {
+            transition: all 0.2s ease;
+        }
+        
+        input:focus, textarea:focus {
+            transform: scale(1.02);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        }
+        
+        /* Progress indicator animasyonları */
+        .progress-indicator {
+            animation: fadeInUp 0.3s ease-out;
+        }
+        
+        .progress-fill {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Hızlı sayfa geçişleri */
+        .container {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        /* Hızlı loading states */
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid #6366f1;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Hızlı responsive animasyonlar */
+        @media (max-width: 768px) {
+            .card {
+                animation: fadeInUp 0.3s ease-out;
+            }
+            
+            .form-section {
+                animation: slideInRight 0.4s ease-out;
+            }
+        }
+
+        /* Favit Logo Tasarımı */
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .logo-icon {
+            font-size: 2.5em;
+            animation: pulse 2s infinite;
+        }
+        
+        .logo-text {
+            font-size: 3.2em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+        }
+        
+        .tagline {
+            font-size: 1.2em;
+            color: #a1a1aa;
+            font-weight: 400;
+            margin-top: 8px;
+            display: block;
+        }
+        
+        /* Kompakt Form Tasarımı */
+        .form-section.compact {
+            margin-bottom: 30px;
+        }
+        
+        .add-form {
+            margin: 0;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .input-group input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 16px;
+            padding: 12px 16px;
+            outline: none;
+            border-radius: 12px;
+        }
+        
+        .input-group input::placeholder {
+            color: #a1a1aa;
+        }
+        
+        .add-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            min-width: 80px;
+        }
+        
+        .add-btn:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+        
+        .add-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Responsive Logo */
+        @media (max-width: 768px) {
+            .logo-text {
+                font-size: 2.5em;
+            }
+            
+            .logo-icon {
+                font-size: 2em;
+            }
+            
+            .tagline {
+                font-size: 1em;
+            }
+            
+            .input-group {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .add-btn {
+                width: 100%;
+                padding: 14px 24px;
+            }
+        }
     </style>
     
     <script>
@@ -428,31 +680,110 @@
                 });
             }
             
-            // Form submit optimizasyonu
+            // Form submit optimizasyonu - Hızlandırılmış feedback
             const forms = document.querySelectorAll('form');
             forms.forEach(form => {
                 form.addEventListener('submit', function(e) {
                     const submitBtn = this.querySelector('button[type="submit"]');
+                    const urlInput = this.querySelector('input[name="product_url"]');
+                    const bulkTextarea = this.querySelector('textarea[name="bulk_urls"]');
+                    
                     if (submitBtn) {
+                        // Buton durumunu güncelle
                         submitBtn.disabled = true;
-                        submitBtn.innerHTML = '⏳ İşleniyor...';
+                        submitBtn.innerHTML = '⚡ İşleniyor...';
+                        submitBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                        
+                        // Input'ları devre dışı bırak
+                        if (urlInput) urlInput.disabled = true;
+                        if (bulkTextarea) bulkTextarea.disabled = true;
+                        
+                        // Progress göstergesi ekle
+                        const progressDiv = document.createElement('div');
+                        progressDiv.className = 'progress-indicator';
+                        progressDiv.innerHTML = `
+                            <div class="progress-bar">
+                                <div class="progress-fill"></div>
+                            </div>
+                            <div class="progress-text">🔄 Ürün bilgileri çekiliyor...</div>
+                        `;
+                        progressDiv.style.cssText = `
+                            position: fixed;
+                            top: 20px;
+                            right: 20px;
+                            background: rgba(0,0,0,0.9);
+                            color: white;
+                            padding: 15px;
+                            border-radius: 10px;
+                            z-index: 1000;
+                            min-width: 250px;
+                            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+                        `;
+                        
+                        const progressFill = progressDiv.querySelector('.progress-fill');
+                        progressFill.style.cssText = `
+                            width: 0%;
+                            height: 4px;
+                            background: linear-gradient(90deg, #667eea, #764ba2);
+                            border-radius: 2px;
+                            transition: width 0.3s ease;
+                        `;
+                        
+                        document.body.appendChild(progressDiv);
+                        
+                        // Progress animasyonu
+                        let progress = 0;
+                        const progressInterval = setInterval(() => {
+                            progress += Math.random() * 15;
+                            if (progress > 90) progress = 90;
+                            progressFill.style.width = progress + '%';
+                        }, 200);
+                        
+                        // Form submit sonrası temizlik
+                        setTimeout(() => {
+                            clearInterval(progressInterval);
+                            progressFill.style.width = '100%';
+                            setTimeout(() => {
+                                document.body.removeChild(progressDiv);
+                            }, 500);
+                        }, 3000); // 3 saniye sonra temizle
                     }
                 });
             });
+            
+            // Sayfa yüklendiğinde hızlı feedback
+            const container = document.querySelector('.container');
+            if (container) {
+                container.style.opacity = '0';
+                container.style.transform = 'translateY(20px)';
+                container.style.transition = 'all 0.5s ease';
+                
+                setTimeout(() => {
+                    container.style.opacity = '1';
+                    container.style.transform = 'translateY(0)';
+                }, 100);
+            }
         });
     </script>
 </head>
 <body>
     <div class="container">
-        <h1>🛍️ Ürün Kataloğu</h1>
+        <h1>
+            <span class="logo">
+                <span class="logo-icon">⭐</span>
+                <span class="logo-text">Favit</span>
+            </span>
+            <span class="tagline">Ürün Kataloğu</span>
+        </h1>
         
         <div class="form-container">
-            <!-- Tek URL Ekleme -->
-            <div class="form-section">
-                <label class="form-label">Tek Ürün Ekleme</label>
-                <form method="post" autocomplete="off">
-                    <input type="url" name="product_url" placeholder="Ürün URL'si girin (örn: https://www.zara.com/tr/...)" required autocomplete="url" inputmode="url">
-                    <button type="submit" style="margin-top: 12px;">➕ Ürün Ekle</button>
+            <!-- Tek URL Ekleme - Kompakt -->
+            <div class="form-section compact">
+                <form method="post" autocomplete="off" class="add-form">
+                    <div class="input-group">
+                        <input type="url" name="product_url" placeholder="Ürün URL'si girin..." required autocomplete="url" inputmode="url">
+                        <button type="submit" class="add-btn">Add</button>
+                    </div>
                 </form>
             </div>
             

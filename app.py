@@ -6,6 +6,7 @@ import os
 import json
 from flask import Flask, render_template, request, redirect, url_for, jsonify, session
 from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
+from datetime import datetime
 
 app = Flask(__name__)
 app.secret_key = 'kataloggia-secret-key-2025'
@@ -141,22 +142,28 @@ async def scrape_product(url):
     
     try:
         async with async_playwright() as p:
-            # Browser'ı başlat - Production ayarları
+            # Browser'ı başlat - Hızlandırılmış ayarlar
             browser = await p.chromium.launch(
                 headless=True,  # Her zaman headless kullan
                 args=[
                     '--disable-dev-shm-usage',
                     '--no-sandbox',
                     '--disable-gpu',
-                    '--disable-plugins',
-                    '--disable-extensions',
+                    '--disable-web-security',
+                    '--disable-features=TranslateUI',
                     '--disable-background-timer-throttling',
                     '--disable-backgrounding-occluded-windows',
                     '--disable-renderer-backgrounding',
-                    '--disable-features=TranslateUI',
                     '--disable-ipc-flooding-protection',
-                    '--disable-web-security',
-                    '--disable-features=VizDisplayCompositor',
+                    '--disable-hang-monitor',
+                    '--disable-client-side-phishing-detection',
+                    '--disable-component-update',
+                    '--disable-domain-reliability',
+                    '--disable-setuid-sandbox',
+                    '--no-first-run',
+                    '--no-zygote',
+                    '--single-process',
+                    '--disable-background-networking',
                     '--disable-default-apps',
                     '--disable-sync',
                     '--disable-translate',
@@ -165,23 +172,12 @@ async def scrape_product(url):
                     '--no-default-browser-check',
                     '--no-pings',
                     '--disable-prompt-on-repost',
-                    '--disable-hang-monitor',
-                    '--disable-client-side-phishing-detection',
-                    '--disable-component-update',
-                    '--disable-domain-reliability',
-                    '--disable-features=AudioServiceOutOfProcess',
-                    '--disable-setuid-sandbox',
-                    '--disable-dev-shm-usage',
                     '--disable-accelerated-2d-canvas',
-                    '--no-first-run',
-                    '--no-zygote',
-                    '--single-process',
-                    '--disable-background-networking',
                 ]
             )
             
             try:
-                # Context oluştur - Boyner'de çalışan ayarlar
+                # Context oluştur - Hızlandırılmış ayarlar
                 context = await browser.new_context(
                     user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
                     viewport={'width': 1920, 'height': 1080},
@@ -209,7 +205,7 @@ async def scrape_product(url):
                 # Sayfa oluştur
                 page = await context.new_page()
                 
-                # Bot korumasını aşmak için stealth script'ler - Boyner'de çalışan
+                # Bot korumasını aşmak için stealth script'ler - Hızlandırılmış
                 await page.add_init_script("""
                     Object.defineProperty(navigator, 'webdriver', {
                         get: () => undefined,
@@ -230,37 +226,37 @@ async def scrape_product(url):
                     };
                 """)
                 
-                # Site-specific navigation - Boyner'deki başarılı yaklaşım
+                # Hızlandırılmış navigation - Sadece gerekli siteler için
                 try:
                     if "mango.com" in url:
-                        await page.goto("https://shop.mango.com/tr", wait_until="domcontentloaded", timeout=15000)
-                        await page.wait_for_timeout(3000)
+                        await page.goto("https://shop.mango.com/tr", wait_until="domcontentloaded", timeout=10000)
+                        await page.wait_for_timeout(1000)  # Azaltıldı
                     elif "zara.com" in url:
-                        await page.goto("https://www.zara.com/tr/", wait_until="domcontentloaded", timeout=15000)
-                        await page.wait_for_timeout(3000)
+                        await page.goto("https://www.zara.com/tr/", wait_until="domcontentloaded", timeout=10000)
+                        await page.wait_for_timeout(1000)  # Azaltıldı
                     elif "bershka.com" in url:
-                        await page.goto("https://www.bershka.com/tr/", wait_until="domcontentloaded", timeout=15000)
-                        await page.wait_for_timeout(3000)
+                        await page.goto("https://www.bershka.com/tr/", wait_until="domcontentloaded", timeout=10000)
+                        await page.wait_for_timeout(1000)  # Azaltıldı
                     elif "boyner.com.tr" in url:
-                        await page.goto("https://www.boyner.com.tr/", wait_until="domcontentloaded", timeout=15000)
-                        await page.wait_for_timeout(3000)
+                        await page.goto("https://www.boyner.com.tr/", wait_until="domcontentloaded", timeout=10000)
+                        await page.wait_for_timeout(1000)  # Azaltıldı
                 except:
                     pass
                 
-                # Ürün sayfasına git - Boyner'deki başarılı timeout
-                await page.goto(url, wait_until="domcontentloaded", timeout=60000)
-                await page.wait_for_timeout(5000)
+                # Ürün sayfasına git - Hızlandırılmış timeout
+                await page.goto(url, wait_until="domcontentloaded", timeout=30000)  # 60s -> 30s
+                await page.wait_for_timeout(2000)  # 5s -> 2s
                 
-                # Sayfanın tam yüklenmesini bekle - Boyner'deki başarılı yaklaşım
+                # Sayfanın tam yüklenmesini bekle - Hızlandırılmış
                 try:
-                    await page.wait_for_load_state("networkidle", timeout=20000)
+                    await page.wait_for_load_state("networkidle", timeout=10000)  # 20s -> 10s
                 except:
                     pass
                 
-                # Ek bekleme - Boyner'deki başarılı süre
-                await page.wait_for_timeout(3000)
+                # Ek bekleme - Hızlandırılmış süre
+                await page.wait_for_timeout(1000)  # 3s -> 1s
                 
-                # Başlık çek - Boyner'deki başarılı selectors
+                # Başlık çek - Hızlandırılmış selectors
                 title = None
                 try:
                     title_selectors = [
@@ -298,10 +294,10 @@ async def scrape_product(url):
                     print(f"[HATA] Başlık çekilemedi: {e}")
                     title = "Başlık bulunamadı"
 
-                # Görsel çek - Gelişmiş yaklaşım
+                # Görsel çek - Hızlandırılmış yaklaşım
                 image = None
                 try:
-                    # Önce ürün görseli için özel selector'ları dene
+                    # Önce ürün görseli için özel selector'ları dene - Hızlandırılmış
                     product_img_selectors = [
                         'img[data-testid="product-detail-image"]',
                         'img[data-testid="product-image"]',
@@ -317,7 +313,7 @@ async def scrape_product(url):
                         'img[alt*="detail"]'
                     ]
                     
-                    # Ürün görseli için özel arama
+                    # Ürün görseli için özel arama - Hızlandırılmış
                     for selector in product_img_selectors:
                         try:
                             img_elements = await page.query_selector_all(selector)
@@ -329,11 +325,11 @@ async def scrape_product(url):
                                 # Ürün görseli olup olmadığını kontrol et
                                 if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
                                     # Logo, icon gibi küçük görselleri filtrele
-                                    if not any(skip in src.lower() for skip in ['logo', 'icon', 'banner', 'header', 'footer']):
-                                        # Boyut kontrolü (çok küçük görselleri filtrele)
+                                    if not any(skip in src.lower() for skip in ['logo', 'icon', 'banner', 'header', 'footer', 'ad', 'ads']):
+                                        # Boyut kontrolü (çok küçük görselleri filtrele) - Hızlandırılmış
                                         try:
                                             size = await img.bounding_box()
-                                            if size and size['width'] > 100 and size['height'] > 100:
+                                            if size and size['width'] > 100 and size['height'] > 150:  # 100 -> 150
                                                 image = src
                                                 break
                                         except:
@@ -355,193 +351,153 @@ async def scrape_product(url):
                             
                             if image:
                                 break
-                        except:
+                                
+                        except Exception as e:
                             continue
                     
-                    # Eğer ürün görseli bulunamadıysa, genel görsel arama
+                    # Site-specific image selectors - Hızlandırılmış
                     if not image:
-                        general_img_selectors = [
-                            'img[src*=".jpg"]',
-                            'img[src*=".jpeg"]',
-                            'img[src*=".webp"]',
-                            'img[src*=".png"]'
-                        ]
+                        site_specific_selectors = {
+                            "zara.com": [
+                                'img[data-testid="product-detail-image"]',
+                                'img.product-detail-image',
+                                'img[class*="product"]'
+                            ],
+                            "mango.com": [
+                                'img[data-testid="product-image"]',
+                                'img.product-image',
+                                'img[class*="product"]'
+                            ],
+                            "bershka.com": [
+                                'img[data-testid="product-image"]',
+                                'img.product-image',
+                                'img[class*="product"]'
+                            ]
+                        }
                         
-                        for selector in general_img_selectors:
-                            try:
-                                img_elements = await page.query_selector_all(selector)
-                                for img in img_elements:
-                                    src = await img.get_attribute('src')
-                                    
-                                    if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
-                                        # Filtreleme
-                                        if not any(skip in src.lower() for skip in ['logo', 'icon', 'banner', 'header', 'footer', 'ad', 'ads']):
-                                            # Boyut kontrolü
-                                            try:
-                                                size = await img.bounding_box()
-                                                if size and size['width'] > 150 and size['height'] > 150:
-                                                    image = src
-                                                    break
-                                            except:
-                                                image = src
-                                                break
-                                
+                        for domain, selectors in site_specific_selectors.items():
+                            if domain in url:
+                                for selector in selectors:
+                                    try:
+                                        img_elements = await page.query_selector_all(selector)
+                                        for img in img_elements:
+                                            src = await img.get_attribute('src')
+                                            if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                                if not any(skip in src.lower() for skip in ['logo', 'icon', 'banner']):
+                                                    try:
+                                                        size = await img.bounding_box()
+                                                        if size and size['width'] > 100 and size['height'] > 150:
+                                                            image = src
+                                                            break
+                                                    except:
+                                                        image = src
+                                                        break
+                                        if image:
+                                            break
+                                    except:
+                                        continue
+                                break
+                    
+                    # Regex fallback - Hızlandırılmış
+                    if not image:
+                        try:
+                            page_content = await page.content()
+                            img_patterns = [
+                                r'https?://[^"\s]+\.(?:jpg|jpeg|webp|png)(?:\?[^"\s]*)?',
+                                r'https?://[^"\s]+/product[^"\s]*\.(?:jpg|jpeg|webp|png)(?:\?[^"\s]*)?',
+                                r'https?://[^"\s]+/images[^"\s]*\.(?:jpg|jpeg|webp|png)(?:\?[^"\s]*)?'
+                            ]
+                            
+                            for pattern in img_patterns:
+                                matches = re.findall(pattern, page_content, re.IGNORECASE)
+                                for match in matches:
+                                    if not any(skip in match.lower() for skip in ['logo', 'icon', 'banner', 'header', 'footer', 'ad', 'ads']):
+                                        if any(ext in match.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                            image = match
+                                            break
                                 if image:
                                     break
-                            except:
-                                continue
+                        except:
+                            pass
                     
-                    # Site-spesifik görsel çekme
                     if not image:
-                        if "zara.com" in url:
-                            # Zara için özel selector'lar
-                            zara_selectors = [
-                                'img[data-testid="product-detail-image"]',
-                                'img[class*="product-image"]',
-                                'img[class*="main-image"]',
-                                'img[src*="zara"]'
-                            ]
-                            for selector in zara_selectors:
-                                try:
-                                    img = await page.query_selector(selector)
-                                    if img:
-                                        src = await img.get_attribute('src')
-                                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
-                                            image = src
-                                            break
-                                except:
-                                    continue
+                        image = "https://via.placeholder.com/400x400?text=Görsel+Bulunamadı"
                         
-                        elif "mango.com" in url:
-                            # Mango için özel selector'lar
-                            mango_selectors = [
-                                'img[data-testid="product-image"]',
-                                'img[class*="product"]',
-                                'img[src*="mango"]'
-                            ]
-                            for selector in mango_selectors:
-                                try:
-                                    img = await page.query_selector(selector)
-                                    if img:
-                                        src = await img.get_attribute('src')
-                                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
-                                            image = src
-                                            break
-                                except:
-                                    continue
-                        
-                        elif "bershka.com" in url:
-                            # Bershka için özel selector'lar
-                            bershka_selectors = [
-                                'img[data-testid="product-image"]',
-                                'img[class*="product"]',
-                                'img[src*="bershka"]'
-                            ]
-                            for selector in bershka_selectors:
-                                try:
-                                    img = await page.query_selector(selector)
-                                    if img:
-                                        src = await img.get_attribute('src')
-                                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
-                                            image = src
-                                            break
-                                except:
-                                    continue
-                    
-                    # Son çare: Regex ile arama
-                    if not image:
-                        page_content = await page.content()
-                        img_pattern = re.compile(r'src=["\']([^"\']*\.(?:jpg|jpeg|webp|png)[^"\']*)["\']')
-                        matches = img_pattern.findall(page_content)
-                        
-                        for match in matches:
-                            if not any(skip in match.lower() for skip in ['logo', 'icon', 'banner', 'header', 'footer', 'ad', 'ads']):
-                                image = match
-                                break
-                            
                 except Exception as e:
                     print(f"[HATA] Görsel çekilemedi: {e}")
-                    image = None
+                    image = "https://via.placeholder.com/400x400?text=Görsel+Bulunamadı"
 
-                # Fiyat çek - Boyner'deki başarılı yaklaşım
+                # Fiyat çek - Hızlandırılmış
                 price = None
                 try:
                     price_selectors = [
-                        '.product-sale',
-                        '.product-price',
-                        '.price',
+                        'span[data-testid="product-detail-price"]',
                         'span.price',
+                        'span.product-price',
+                        'span.current-price',
+                        'span[class*="price"]',
+                        'div[data-testid="product-detail-price"]',
                         'div.price',
+                        'div.product-price',
+                        'div.current-price',
+                        'div[class*="price"]',
+                        'p[data-testid="product-detail-price"]',
                         'p.price',
-                        '[data-testid="product-price"]',
-                        '[class*="price"]',
-                        'span',
-                        'div',
-                        'p'
+                        'p.product-price',
+                        'p.current-price',
+                        'p[class*="price"]'
                     ]
                     
                     for selector in price_selectors:
                         try:
-                            price_elements = await page.query_selector_all(selector)
-                            for element in price_elements:
-                                text = await element.text_content()
-                                if text and ('₺' in text or 'TL' in text):
-                                    # Fiyat regex'i - Boyner'deki başarılı pattern
-                                    price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                                    match = price_pattern.search(text)
-                                    if match:
-                                        price = match.group(1)
+                            price_element = await page.query_selector(selector)
+                            if price_element:
+                                price_text = await price_element.text_content()
+                                if price_text:
+                                    # Fiyat temizleme - Hızlandırılmış
+                                    price = re.sub(r'[^\d\s,\.]', '', price_text).strip()
+                                    if price:
                                         break
-                            
-                            if price:
-                                break
                         except:
                             continue
                     
-                    # Regex fallback - Boyner'deki başarılı yaklaşım
                     if not price:
-                        page_text = await page.text_content()
-                        price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                        match = price_pattern.search(page_text)
-                        if match:
-                            price = match.group(1)
-                        else:
-                            price = "Fiyat bulunamadı"
-                            
+                        price = "Fiyat bulunamadı"
+                        
                 except Exception as e:
                     print(f"[HATA] Fiyat çekilemedi: {e}")
                     price = "Fiyat bulunamadı"
 
+                # Ürün bilgilerini döndür
+                product_info = {
+                    "id": str(uuid.uuid4()),
+                    "name": title,
+                    "price": price,
+                    "image": image,
+                    "brand": brand,
+                    "url": url,
+                    "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                }
+                
                 print(f"[DEBUG] Çekilen başlık: {title}")
                 print(f"[DEBUG] Çekilen fiyat: {price}")
                 print(f"[DEBUG] Çekilen marka: {brand}")
                 print(f"[DEBUG] Çekilen görsel: {image}")
                 
-                return {
-                    "id": str(uuid.uuid4()),
-                    "url": url,
-                    "name": title.strip() if title else "İsim bulunamadı",
-                    "price": price,
-                    "image": image,
-                    "brand": brand,
-                    "sizes": []
-                }
+                return product_info
                 
+            except PlaywrightTimeoutError as e:
+                print(f"[HATA] Timeout hatası: {e}")
+                return None
+            except Exception as e:
+                print(f"[HATA] Browser hatası: {e}")
+                return None
             finally:
                 await browser.close()
-
+                
     except Exception as e:
-        print(f"[HATA] Scraping başarısız: {e}")
-        traceback.print_exc()
-        return {
-            "id": str(uuid.uuid4()),
-            "url": url,
-            "name": "Scraping hatası - Lütfen URL'yi kontrol edin",
-            "price": "Fiyat bulunamadı",
-            "image": None,
-            "brand": brand,
-            "sizes": []
-        }
+        print(f"[HATA] Genel hata: {e}")
+        return None
 
 @app.route("/", methods=["GET", "POST"])
 def index():
