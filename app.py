@@ -109,11 +109,16 @@ async def scrape_product(url):
     except:
         pass
     
+    # Render'da headless mode kullan
+    headless = True
+    if os.environ.get('RENDER'):
+        headless = True
+    
     try:
         async with async_playwright() as p:
-            # Browser'ı başlat - Boyner'de çalışan ayarlar
+            # Browser'ı başlat - Production ayarları
             browser = await p.chromium.launch(
-                headless=False,  # Görünür browser - Boyner'de çalışıyor
+                headless=headless,  # Render'da headless olmalı
                 args=[
                     '--disable-dev-shm-usage',
                     '--no-sandbox',
@@ -390,7 +395,7 @@ async def scrape_product(url):
         return {
             "id": str(uuid.uuid4()),
             "url": url,
-            "name": "Scraping hatası",
+            "name": "Scraping hatası - Lütfen URL'yi kontrol edin",
             "price": "Fiyat bulunamadı",
             "image": None,
             "brand": brand,
@@ -472,4 +477,5 @@ def method_not_allowed(e):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=False, threaded=True)
+    debug_mode = os.environ.get('FLASK_ENV') == 'development'
+    app.run(host="0.0.0.0", port=port, debug=debug_mode, threaded=True)
