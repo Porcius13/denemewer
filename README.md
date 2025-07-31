@@ -1,163 +1,261 @@
-# Favit - E-Ticaret Ürün Kataloğu
+# 🛍️ Kataloggia - Ürün Kataloğu
 
-Favit, farklı e-ticaret sitelerinden ürün bilgilerini (başlık, fiyat, görsel, marka) otomatik olarak çekip web arayüzünde listeleyen modern bir ürün kataloğu sistemidir.
+**Farklı e-ticaret sitelerinden ürün bilgilerini otomatik olarak çekip bir web arayüzünde listeleyen akıllı sistem.**
 
-## ⭐ Özellikler
+## ✨ Özellikler
 
-### Desteklenen Markalar
-- **Türk Markaları**: Koton, LTB Jeans, Colin's, Defacto, Boyner, Superstep, Çatı Uniform, Mavi, Penti, Kigili
-- **Uluslararası Markalar**: Zara, Bershka, Mango, Oysho, Stradivarius, Pull&Bear, H&M, LC Waikiki
-- **Spor Markaları**: Adidas, Nike
-- **E-ticaret Platformları**: Trendyol
-- **Lüks Markalar**: Vakko, Beymen, Net-a-Porter, Farfetch
-- **Global Markalar**: ASOS, Zalando, Uniqlo, Gap, Old Navy, Banana Republic, Tommy Hilfiger, Calvin Klein, Levi's, Wrangler, Diesel, Guess
-- **Fransız Markaları**: Esprit, Benetton, Sandro, Maje, Claudie Pierlot, Comptoir des Cotonniers, Promod, Jennyfer, Pimkie, Etam, Cache Cache, Devred, Camaieu, Kiabi
+### 🎯 **Temel Özellikler**
+- **Otomatik Scraping**: 50+ e-ticaret sitesinden ürün bilgileri
+- **Akıllı Görsel Çekme**: Gelişmiş algoritma ile doğru ürün görselleri
+- **Mobil Optimizasyon**: Mobil cihazlarda mükemmel deneyim
+- **Kalıcı Veri Saklama**: Ürünler JSON dosyasında saklanır
+- **Toplu URL Ekleme**: Birden fazla ürünü tek seferde ekleme
+- **API Desteği**: Programatik erişim için REST API
 
-### Çekilen Bilgiler
-- ✅ Ürün başlığı
-- ✅ Fiyat bilgisi
-- ✅ Ürün görseli
-- ✅ Marka bilgisi
-- ✅ Ürün URL'si
+### 📱 **Mobil Özellikler**
+- **Touch-Friendly**: Dokunmatik ekranlar için optimize
+- **URL Yapıştırma**: Mobil cihazlarda sorunsuz URL yapıştırma
+- **Responsive Design**: Tüm ekran boyutlarında mükemmel görünüm
+- **iOS/Android Uyumlu**: Her mobil platformda çalışır
 
-### Web Arayüzü Özellikleri
-- 🎨 Modern ve responsive tasarım
-- 📱 Mobil uyumlu
-- ➕ Kompakt URL ekleme
-- 📝 Toplu URL ekleme (her satıra bir URL)
-- 🗑️ Ürün silme
-- 🔗 Orijinal ürün sayfasına link
-- ⚡ Hızlandırılmış işlem
+### 🎨 **UI/UX Özellikleri**
+- **Elegant Dark Theme**: Modern ve şık tasarım
+- **Glassmorphism**: Cam efekti ile modern görünüm
+- **Hover Animations**: Etkileşimli animasyonlar
+- **Loading States**: İşlem sırasında görsel geri bildirim
 
-### API Endpoints
-- `POST /api/scrape` - Ürün çekme
-- `GET /api/products` - Tüm ürünleri listeleme
-- `POST /api/clear` - Tüm ürünleri silme
+## 🚀 Desteklenen Siteler
 
-## 🛠️ Kurulum
+### **Türkiye E-ticaret**
+- Zara, Mango, Bershka, Pull&Bear
+- H&M, LC Waikiki, Trendyol
+- Boyner, Beymen, Vakko
+- Koton, Defacto, Colin's
+- Mavi, Kigili, Jack & Jones
 
-### Gereksinimler
-- Python 3.8+
-- Playwright
-- Flask
+### **Uluslararası Markalar**
+- Adidas, Nike, Tommy Hilfiger
+- Calvin Klein, Levi's, Diesel
+- Gap, Uniqlo, ASOS, Zalando
+- Net-a-Porter, Farfetch
 
-### Adım 1: Bağımlılıkları Yükleyin
+### **Fransız Moda**
+- Sandro, Maje, Claudie Pierlot
+- Comptoir des Cotonniers
+- Promod, Jennyfer, Pimkie
+
+## 🛠️ Teknik Detaylar
+
+### **Backend Teknolojileri**
+- **Flask**: Python web framework
+- **Playwright**: Modern browser automation
+- **Async/Await**: Yüksek performanslı scraping
+- **JSON Storage**: Kalıcı veri saklama
+
+### **Frontend Teknolojileri**
+- **HTML5/CSS3**: Modern web standartları
+- **Vanilla JavaScript**: Hafif ve hızlı
+- **CSS Grid/Flexbox**: Responsive layout
+- **CSS Animations**: Smooth transitions
+
+### **Deployment**
+- **Render.com**: Ücretsiz hosting
+- **Gunicorn**: Production WSGI server
+- **Headless Browser**: Server-side rendering
+
+## 📦 Kurulum
+
+### **Gereksinimler**
 ```bash
+Python 3.9+
+Playwright
+Flask
+```
+
+### **Hızlı Kurulum**
+```bash
+# 1. Repository'yi klonlayın
+git clone https://github.com/Porcius13/kataloggia.git
+cd kataloggia
+
+# 2. Virtual environment oluşturun
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+# veya
+venv\Scripts\activate  # Windows
+
+# 3. Bağımlılıkları yükleyin
 pip install -r requirements.txt
-```
 
-### Adım 2: Playwright Browser'larını Yükleyin
-```bash
-playwright install
-```
+# 4. Playwright'ı kurun
+playwright install chromium
 
-### Adım 3: Uygulamayı Çalıştırın
-```bash
+# 5. Uygulamayı çalıştırın
 python app.py
 ```
 
-Uygulama http://localhost:5000 adresinde çalışacaktır.
-
-## 📖 Kullanım
-
-### Web Arayüzü
-1. Tarayıcınızda http://localhost:5000 adresine gidin
-2. Ürün URL'sini girin ve "Ekle" butonuna tıklayın
-3. Veya toplu ekleme için her satıra bir URL yazın
-
-### API Kullanımı
-
-#### Ürün Çekme
+### **Docker ile Kurulum**
 ```bash
-curl -X POST http://localhost:5000/api/scrape \
-  -H "Content-Type: application/json" \
-  -d '{"url": "https://www.zara.com/tr/..."}'
+# Dockerfile ile
+docker build -t kataloggia .
+docker run -p 5000:5000 kataloggia
 ```
 
-#### Tüm Ürünleri Listeleme
-```bash
-curl http://localhost:5000/api/products
+## 🌐 Kullanım
+
+### **Web Arayüzü**
+1. `http://localhost:5000` adresine gidin
+2. Ürün URL'sini girin veya toplu URL'ler ekleyin
+3. "Ürün Ekle" butonuna tıklayın
+4. Ürünler otomatik olarak çekilip listelenecek
+
+### **API Kullanımı**
+```python
+import requests
+
+# Ürün ekleme
+response = requests.post('http://localhost:5000/api/scrape', 
+    json={'url': 'https://www.zara.com/tr/...'})
+
+# Tüm ürünleri getirme
+products = requests.get('http://localhost:5000/api/products').json()
+
+# Tüm ürünleri silme
+requests.post('http://localhost:5000/api/clear')
 ```
 
-#### Tüm Ürünleri Silme
-```bash
-curl -X POST http://localhost:5000/api/clear
+### **Python Script Örneği**
+```python
+# example_usage.py dosyasını inceleyin
+python example_usage.py
 ```
-
-## 🔧 Teknik Detaylar
-
-### Kullanılan Teknolojiler
-- **Flask**: Web framework
-- **Playwright**: Modern web scraping
-- **Selenium**: Alternatif scraper
-- **BeautifulSoup4**: HTML parsing
-
-### Bot Koruması Aşma
-- Stealth script'ler
-- Gerçekçi user agent
-- Türkçe locale ayarları
-- Gelişmiş HTTP headers
-
-### Çoklu Selector Desteği
-Her site için farklı CSS selector'ları denenir:
-- Başlık: `h1`, `title`, `[data-testid="product-detail-name"]`
-- Fiyat: `.price`, `[class*="price"]`, regex pattern'ler
-- Görsel: `img[src*=".jpg"]`, `img[src*=".webp"]`
 
 ## 🚀 Deployment
 
-### Heroku
-```bash
-git push heroku main
-```
+### **Render.com (Önerilen)**
+1. GitHub repository'nizi Render'a bağlayın
+2. `render.yaml` dosyası otomatik olarak yapılandırmayı sağlar
+3. Deploy butonuna tıklayın
 
-### Docker
+### **Vercel**
 ```bash
-docker build -t ecommerce-scraper .
-docker run -p 5000:5000 ecommerce-scraper
-```
-
-### Vercel
-```bash
+# vercel.json dosyası ile
 vercel --prod
 ```
 
-## 📝 Örnek Kullanım
-
-### Desteklenen URL Formatları
-```
-https://www.zara.com/tr/...
-https://www.mango.com/tr/...
-https://www.bershka.com/tr/...
-https://www.boyner.com.tr/...
-https://www.koton.com/...
-https://www.trendyol.com/...
+### **Heroku**
+```bash
+# Procfile ile
+heroku create
+git push heroku main
 ```
 
-### Toplu Ekleme Örneği
-```
-https://www.zara.com/tr/kadin/elbiseler-c106
-https://www.mango.com/tr/kadin/elbiseler
-https://www.bershka.com/tr/kadin/elbiseler
-https://www.boyner.com.tr/kadin/elbiseler
+### **Railway**
+```bash
+# Railway CLI ile
+railway login
+railway init
+railway up
 ```
 
-## ⚠️ Yasal Uyarı
+## 🔧 Konfigürasyon
 
-Bu araç sadece eğitim ve kişisel kullanım amaçlıdır. Kullanım öncesi ilgili sitelerin kullanım şartlarını kontrol ediniz.
+### **Environment Variables**
+```bash
+PORT=5000                    # Port numarası
+FLASK_ENV=development        # Debug mode
+RENDER=true                  # Render.com deployment
+DISPLAY=:99                 # Headless display
+PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
+```
+
+### **Özelleştirme**
+- `BRANDS` listesini `app.py`'de düzenleyin
+- CSS stillerini `templates/index.html`'de değiştirin
+- Scraping selectors'ları `scrape_product` fonksiyonunda güncelleyin
+
+## 📊 API Endpoints
+
+| Endpoint | Method | Açıklama |
+|----------|--------|----------|
+| `/` | GET | Ana sayfa |
+| `/` | POST | Ürün ekleme |
+| `/delete/<id>` | POST | Ürün silme |
+| `/api/scrape` | POST | API ürün ekleme |
+| `/api/products` | GET | Tüm ürünleri getir |
+| `/api/clear` | POST | Tüm ürünleri sil |
+
+## 🐛 Sorun Giderme
+
+### **Yaygın Sorunlar**
+
+#### **1. Scraping Hatası**
+```bash
+# Debug mode'u açın
+export FLASK_ENV=development
+python app.py
+```
+
+#### **2. Mobil URL Yapıştırma**
+- Font boyutu 16px olarak ayarlandı
+- Touch events eklendi
+- iOS Safari uyumluluğu sağlandı
+
+#### **3. Görsel Çekme Sorunu**
+- Gelişmiş filtreleme algoritması
+- Site-specific selectors
+- Boyut kontrolü
+
+#### **4. Deployment Hatası**
+```bash
+# Render için headless mode
+export RENDER=true
+export DISPLAY=:99
+```
+
+## 🔮 Gelecek Özellikler
+
+### **Planlanan Geliştirmeler**
+- [ ] **Kullanıcı Hesapları**: Kişisel kataloglar
+- [ ] **Veritabanı Entegrasyonu**: PostgreSQL/MongoDB
+- [ ] **Kategori Sistemi**: Ürün kategorileri
+- [ ] **Filtreleme**: Fiyat, marka, kategori filtreleri
+- [ ] **Arama**: Ürün arama özelliği
+- [ ] **Export**: PDF/Excel export
+- [ ] **Notifications**: Fiyat değişikliği bildirimleri
+- [ ] **Analytics**: Kullanım istatistikleri
+
+### **Teknik İyileştirmeler**
+- [ ] **Caching**: Redis cache sistemi
+- [ ] **Rate Limiting**: API rate limiting
+- [ ] **Authentication**: JWT token sistemi
+- [ ] **WebSocket**: Real-time updates
+- [ ] **PWA**: Progressive Web App
 
 ## 🤝 Katkıda Bulunma
 
-1. Fork edin
+1. Fork yapın
 2. Feature branch oluşturun (`git checkout -b feature/amazing-feature`)
-3. Commit edin (`git commit -m 'Add amazing feature'`)
-4. Push edin (`git push origin feature/amazing-feature`)
+3. Commit yapın (`git commit -m 'Add amazing feature'`)
+4. Push yapın (`git push origin feature/amazing-feature`)
 5. Pull Request oluşturun
 
 ## 📄 Lisans
 
-Bu proje MIT lisansı altında lisanslanmıştır.
+Bu proje MIT lisansı altında lisanslanmıştır. Detaylar için `LICENSE` dosyasına bakın.
 
 ## 📞 İletişim
 
-Sorularınız için issue açabilir veya pull request gönderebilirsiniz.
+- **GitHub**: [@Porcius13](https://github.com/Porcius13)
+- **Repository**: [kataloggia](https://github.com/Porcius13/kataloggia)
+
+## 🙏 Teşekkürler
+
+- **Playwright**: Modern browser automation
+- **Flask**: Python web framework
+- **Render.com**: Ücretsiz hosting
+- **GitHub**: Version control ve hosting
+
+---
+
+**⭐ Bu projeyi beğendiyseniz yıldız vermeyi unutmayın!**
