@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <title>Ürün Kataloğu</title>
+    <title>Kataloggia - Ürün Kataloğu</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -19,179 +19,225 @@
         }
         
         body { 
-            font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; 
-            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
-            margin: 0; 
-            min-height: 100vh;
-            color: #e8e8e8;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+            background: #ffffff;
+            color: #000000;
+            line-height: 1.6;
         }
         
+        /* Header */
+        .header {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #000000;
+            text-decoration: none;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .search-btn, .user-btn, .cart-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+        
+        .search-btn:hover, .user-btn:hover, .cart-btn:hover {
+            background-color: #f5f5f5;
+        }
+        
+        /* Category Filters */
+        .category-filters {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 15px 20px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        
+        .filters-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .filter-btn {
+            background: #ffffff;
+            border: 1px solid #e5e5e5;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        
+        .filter-btn.active {
+            background: #000000;
+            color: #ffffff;
+            border-color: #000000;
+        }
+        
+        .filter-btn:hover {
+            background: #f5f5f5;
+        }
+        
+        .filter-btn.active:hover {
+            background: #000000;
+        }
+        
+        /* Container */
         .container { 
             max-width: 1400px; 
             margin: 0 auto; 
             padding: 20px;
-            background: transparent;
         }
         
-        h1 { 
-            text-align: center; 
-            font-size: 2.5em; 
-            font-weight: 300; 
-            letter-spacing: 2px; 
-            margin: 40px 0 50px 0;
-            color: #ffffff;
-            text-shadow: 0 0 20px rgba(255,255,255,0.1);
-        }
-        
-        .form-container {
-            background: rgba(255,255,255,0.03);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 20px;
+        /* Form Section */
+        .form-section {
+            background: #ffffff;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
             padding: 30px;
             margin-bottom: 40px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
         
-        .form-section {
-            margin-bottom: 25px;
+        .form-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #000000;
         }
         
-        .form-section:last-child {
-            margin-bottom: 0;
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            flex: 1;
         }
         
         .form-label {
             display: block;
             margin-bottom: 8px;
             font-weight: 500;
-            color: #b8b8b8;
-            font-size: 0.9em;
-            letter-spacing: 0.5px;
+            color: #333333;
+            font-size: 14px;
         }
         
-        input[type=url] { 
+        input[type=url], textarea {
             width: 100%;
-            padding: 16px 20px; 
-            border: 1px solid rgba(255,255,255,0.1); 
-            border-radius: 12px; 
-            font-size: 16px; /* Mobil için minimum font boyutu */
-            background: rgba(255,255,255,0.05);
-            color: #ffffff;
-            transition: all 0.3s ease;
-            backdrop-filter: blur(10px);
-            -webkit-appearance: none; /* iOS Safari için */
-            -moz-appearance: none;
-            appearance: none;
+            padding: 12px 16px;
+            border: 1px solid #e5e5e5;
+            border-radius: 6px;
+            font-size: 16px;
+            background: #ffffff;
+            color: #000000;
+            transition: border-color 0.2s;
+            font-family: inherit;
         }
         
-        input[type=url]:focus {
+        input[type=url]:focus, textarea:focus {
             outline: none;
-            border-color: #6366f1;
-            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
-            background: rgba(255,255,255,0.08);
+            border-color: #000000;
         }
         
-        input[type=url]::placeholder {
-            color: #888;
+        input[type=url]::placeholder, textarea::placeholder {
+            color: #999999;
         }
         
         textarea {
-            width: 100%;
-            padding: 16px 20px;
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 12px;
-            font-size: 16px; /* Mobil için minimum font boyutu */
-            background: rgba(255,255,255,0.05);
-            color: #ffffff;
             resize: vertical;
-            min-height: 120px;
-            transition: all 0.3s ease;
-            backdrop-filter: blur(10px);
-            font-family: inherit;
-            -webkit-appearance: none; /* iOS Safari için */
-            -moz-appearance: none;
-            appearance: none;
+            min-height: 100px;
         }
         
-        textarea:focus {
-            outline: none;
-            border-color: #6366f1;
-            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
-            background: rgba(255,255,255,0.08);
+        .btn {
+            background: #000000;
+            color: #ffffff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
         }
         
-        textarea::placeholder {
-            color: #888;
+        .btn:hover {
+            background: #333333;
+            transform: translateY(-1px);
         }
         
-        button { 
-            padding: 16px 32px; 
-            border: none; 
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-            color: #fff; 
-            border-radius: 12px; 
-            font-size: 1em; 
-            font-weight: 600; 
-            cursor: pointer; 
-            transition: all 0.3s ease;
-            letter-spacing: 0.5px;
-            box-shadow: 0 4px 15px rgba(99,102,241,0.3);
+        .btn-secondary {
+            background: #ffffff;
+            color: #000000;
+            border: 1px solid #e5e5e5;
         }
         
-        button:hover { 
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(99,102,241,0.4);
+        .btn-secondary:hover {
+            background: #f5f5f5;
         }
         
-        .bulk-button {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            box-shadow: 0 4px 15px rgba(16,185,129,0.3);
-        }
-        
-        .bulk-button:hover {
-            box-shadow: 0 8px 25px rgba(16,185,129,0.4);
-        }
-        
+        /* Products Grid */
         .products { 
             display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); 
-            gap: 30px; 
-            justify-content: center; 
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 20px; 
             padding: 0;
         }
         
         .card {
-            background: rgba(255,255,255,0.03);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: stretch;
-            position: relative;
+            background: #ffffff;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
             overflow: hidden;
             transition: all 0.3s ease;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-            width: 100%;
+            position: relative;
         }
         
         .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
-            border-color: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
         }
         
         .imgbox {
             width: 100%;
             height: 350px;
-            background: rgba(255,255,255,0.02);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 20px 20px 0 0;
-            overflow: hidden;
+            background: #f8f8f8;
             position: relative;
+            overflow: hidden;
         }
         
         .card img {
@@ -205,86 +251,98 @@
             transform: scale(1.05);
         }
         
+        .favorite-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #ffffff;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .favorite-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .favorite-btn .heart {
+            color: #ff4444;
+            font-size: 18px;
+        }
+        
         .card .noimg {
             width: 100%;
             height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #ef4444;
-            font-size: 1.1em;
-            font-weight: 500;
-            background: rgba(239,68,68,0.1);
-            border: 2px dashed rgba(239,68,68,0.3);
+            color: #999999;
+            font-size: 14px;
+            background: #f8f8f8;
         }
         
         .card-content {
-            width: 100%;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            background: rgba(255,255,255,0.02);
-            border-top: 1px solid rgba(255,255,255,0.05);
+            padding: 16px;
         }
         
         .card .name {
             font-weight: 600;
-            font-size: 1.1em;
-            color: #ffffff;
-            line-height: 1.3;
-            margin-bottom: 6px;
+            font-size: 14px;
+            color: #000000;
+            line-height: 1.4;
+            margin-bottom: 8px;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
-            text-align: center;
         }
         
         .card .brand {
-            font-size: 0.85em;
-            color: #a1a1aa;
+            font-size: 12px;
+            color: #666666;
             font-weight: 500;
-            letter-spacing: 0.5px;
             text-transform: uppercase;
-            text-align: center;
+            margin-bottom: 8px;
         }
         
         .card .price {
-            color: #10b981;
-            font-size: 1.2em;
+            color: #000000;
+            font-size: 16px;
             font-weight: 700;
-            margin: 8px 0;
-            letter-spacing: 0.5px;
-            text-align: center;
+            margin-bottom: 12px;
         }
         
         .card .actions {
-            margin-top: 12px;
-            width: 100%;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
         
         .card .actions a {
-            background: rgba(255,255,255,0.1);
-            color: #6366f1;
+            background: #ffffff;
+            color: #000000;
             text-decoration: none;
-            font-size: 0.9em;
-            border-radius: 8px;
-            padding: 10px 16px;
+            font-size: 12px;
+            border-radius: 4px;
+            padding: 8px 12px;
             font-weight: 600;
-            border: 1px solid rgba(255,255,255,0.1);
-            transition: all 0.3s ease;
-            backdrop-filter: blur(10px);
+            border: 1px solid #e5e5e5;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
         }
         
         .card .actions a:hover {
-            background: #6366f1;
+            background: #000000;
             color: #ffffff;
-            transform: translateY(-1px);
+            border-color: #000000;
         }
         
         .card form { 
@@ -292,59 +350,31 @@
         }
         
         .card button {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-            color: #fff;
+            background: #ff4444;
+            color: #ffffff;
             border: none;
-            border-radius: 8px;
-            padding: 10px 16px;
-            font-size: 0.9em;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 12px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(239,68,68,0.3);
+            transition: all 0.2s;
         }
         
         .card button:hover {
-            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(239,68,68,0.4);
+            background: #cc3333;
         }
         
         .empty-state {
             text-align: center;
             padding: 60px 20px;
-            color: #888;
-            font-size: 1.1em;
+            color: #666666;
         }
         
         .empty-state h3 {
             margin-bottom: 15px;
-            color: #a1a1aa;
-            font-weight: 400;
-        }
-        
-        @media (max-width: 768px) {
-            .container { 
-                padding: 15px; 
-            }
-            
-            .products { 
-                grid-template-columns: 1fr; 
-                gap: 20px;
-            }
-            
-            h1 {
-                font-size: 2em;
-                margin: 30px 0 40px 0;
-            }
-            
-            .form-container {
-                padding: 20px;
-            }
-            
-            .card-content {
-                padding: 20px;
-            }
+            color: #000000;
+            font-weight: 600;
         }
         
         /* Loading animation */
@@ -352,9 +382,9 @@
             display: inline-block;
             width: 20px;
             height: 20px;
-            border: 3px solid rgba(255,255,255,0.3);
+            border: 2px solid #f3f3f3;
             border-radius: 50%;
-            border-top-color: #6366f1;
+            border-top-color: #000000;
             animation: spin 1s ease-in-out infinite;
         }
         
@@ -362,33 +392,55 @@
             to { transform: rotate(360deg); }
         }
         
-        /* Mobil için ek optimizasyonlar */
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container { 
+                padding: 15px; 
+            }
+            
+            .products { 
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); 
+                gap: 15px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .header-content {
+                height: 60px;
+            }
+            
+            .logo {
+                font-size: 20px;
+            }
+            
+            .filters-content {
+                gap: 10px;
+            }
+            
+            .filter-btn {
+                padding: 6px 12px;
+                font-size: 13px;
+            }
+        }
+        
         @media (max-width: 480px) {
-            .form-container {
+            .products { 
+                grid-template-columns: 1fr; 
+            }
+            
+            .form-section {
                 padding: 20px;
-                margin: 10px;
-            }
-            
-            input[type=url], textarea {
-                font-size: 16px !important;
-                padding: 14px 16px;
-            }
-            
-            button {
-                padding: 14px 24px;
-                font-size: 16px;
             }
             
             .card-content {
-                padding: 15px;
+                padding: 12px;
             }
             
-            .card .name {
-                font-size: 1em;
-            }
-            
-            .card .price {
-                font-size: 1.1em;
+            .imgbox {
+                height: 300px;
             }
         }
     </style>
@@ -435,56 +487,97 @@
                     const submitBtn = this.querySelector('button[type="submit"]');
                     if (submitBtn) {
                         submitBtn.disabled = true;
-                        submitBtn.innerHTML = '⏳ İşleniyor...';
+                        submitBtn.innerHTML = '<span class="loading"></span> İşleniyor...';
                     }
+                });
+            });
+            
+            // Filter buttons
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
                 });
             });
         });
     </script>
 </head>
 <body>
-    <div class="container">
-        <h1>🛍️ Ürün Kataloğu</h1>
-        
-        <div class="form-container">
-            <!-- Tek URL Ekleme -->
-            <div class="form-section">
-                <label class="form-label">Tek Ürün Ekleme</label>
-                <form method="post" autocomplete="off">
-                    <input type="url" name="product_url" placeholder="Ürün URL'si girin (örn: https://www.zara.com/tr/...)" required autocomplete="url" inputmode="url">
-                    <button type="submit" style="margin-top: 12px;">➕ Ürün Ekle</button>
-                </form>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">KATALOGGIA</a>
+            <div class="header-actions">
+                <button class="search-btn" title="Ara">🔍</button>
+                <button class="user-btn" title="Profil">👤</button>
+                <button class="cart-btn" title="Sepet">🛒</button>
             </div>
+        </div>
+    </header>
+    
+    <!-- Category Filters -->
+    <div class="category-filters">
+        <div class="filters-content">
+            <button class="filter-btn active">Tümünü Görüntüle</button>
+            <button class="filter-btn">Zara</button>
+            <button class="filter-btn">Mango</button>
+            <button class="filter-btn">Bershka</button>
+            <button class="filter-btn">Pull&Bear</button>
+            <button class="filter-btn">H&M</button>
+            <button class="filter-btn">+</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Form Section -->
+        <div class="form-section">
+            <div class="form-title">Ürün Ekleme</div>
             
-            <!-- Toplu URL Ekleme -->
-            <div class="form-section">
-                <label class="form-label">Toplu Ürün Ekleme</label>
-                <form method="post" autocomplete="off">
-                    <textarea name="bulk_urls" placeholder="Her satıra bir URL yazın&#10;Örnek:&#10;https://www.zara.com/tr/kadin/elbiseler-c106&#10;https://www.mango.com/tr/kadin/elbiseler&#10;https://www.bershka.com/tr/kadin/elbiseler" inputmode="text"></textarea>
-                    <button type="submit" class="bulk-button" style="margin-top: 12px;">📦 Toplu Ekle</button>
-                </form>
+            <!-- Tek URL Ekleme -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Tek Ürün Ekleme</label>
+                    <form method="post" autocomplete="off">
+                        <input type="url" name="product_url" placeholder="Ürün URL'si girin (örn: https://www.zara.com/tr/...)" required autocomplete="url" inputmode="url">
+                        <button type="submit" class="btn" style="margin-top: 12px;">Ürün Ekle</button>
+                    </form>
+                </div>
+                
+                <!-- Toplu URL Ekleme -->
+                <div class="form-group">
+                    <label class="form-label">Toplu Ürün Ekleme</label>
+                    <form method="post" autocomplete="off">
+                        <textarea name="bulk_urls" placeholder="Her satıra bir URL yazın&#10;Örnek:&#10;https://www.zara.com/tr/kadin/elbiseler-c106&#10;https://www.mango.com/tr/kadin/elbiseler&#10;https://www.bershka.com/tr/kadin/elbiseler" inputmode="text"></textarea>
+                        <button type="submit" class="btn btn-secondary" style="margin-top: 12px;">Toplu Ekle</button>
+                    </form>
+                </div>
             </div>
         </div>
         
+        <!-- Products Grid -->
         <div class="products">
             {% if products %}
                 {% for p in products %}
                 <div class="card">
                     <div class="imgbox">
-                    {% if p.image %}
-                        <img src="{{ p.image|replace('&amp;', '&') }}" alt="{{ p.name }}" loading="lazy">
-                    {% else %}
-                        <div class="noimg">📷 Görsel bulunamadı</div>
-                    {% endif %}
+                        {% if p.image %}
+                            <img src="{{ p.image|replace('&amp;', '&') }}" alt="{{ p.name }}" loading="lazy">
+                        {% else %}
+                            <div class="noimg">📷 Görsel bulunamadı</div>
+                        {% endif %}
+                        <button class="favorite-btn">
+                            <span class="heart">❤️</span>
+                        </button>
                     </div>
                     <div class="card-content">
                         <div class="name">{{ p.name }}</div>
                         <div class="brand">{{ p.brand }}</div>
                         <div class="price">{{ p.price }}</div>
                         <div class="actions">
-                            <a href="{{ p.url }}" target="_blank" rel="noopener">🔗 Görüntüle</a>
+                            <a href="{{ p.url }}" target="_blank" rel="noopener">🔗 Ürün Linki ↗</a>
                             <form method="post" action="{{ url_for('delete_product', id=p.id) }}" style="display:inline;">
-                                <button type="submit">🗑️ Sil</button>
+                                <button type="submit">🗑️</button>
                             </form>
                         </div>
                     </div>
