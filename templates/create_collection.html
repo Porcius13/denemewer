@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeni Koleksiyon - favit</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <!-- Stardos Stencil Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&display=swap');
+    </style>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #ffffff;
+            color: #000000;
+            line-height: 1.6;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e5e5;
+            z-index: 1000;
+            padding: 0;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+
+        .logo {
+            font-family: 'Stardos Stencil', 'Courier New', monospace !important;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+            color: #000000;
+            letter-spacing: 1px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: 1px solid #e5e5e5;
+            padding: 8px 16px;
+            border-radius: 6px;
+            color: #666666;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: #f5f5f5;
+            color: #000000;
+        }
+
+        .main-content {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #000000;
+        }
+
+        .page-subtitle {
+            font-size: 16px;
+            color: #666666;
+            margin-bottom: 30px;
+        }
+
+        .form-container {
+            background: #ffffff;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e5e5e5;
+            border-radius: 8px;
+            font-size: 16px;
+            background: #ffffff;
+            color: #000000;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #000000;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #999999;
+        }
+
+        .type-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .type-option {
+            border: 2px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #ffffff;
+        }
+
+        .type-option:hover {
+            border-color: #000000;
+            background: #f8f8f8;
+        }
+
+        .type-option.selected {
+            border-color: #000000;
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .type-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .type-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .type-description {
+            font-size: 12px;
+            color: #666666;
+        }
+
+        .type-option.selected .type-description {
+            color: #cccccc;
+        }
+
+        .privacy-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .privacy-option {
+            border: 2px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #ffffff;
+        }
+
+        .privacy-option:hover {
+            border-color: #cccccc;
+            background: #f8f8f8;
+        }
+
+        .privacy-option.selected {
+            border-color: #000000;
+            background: #f8f8f8;
+        }
+
+        .privacy-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .privacy-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #000000;
+        }
+
+        .privacy-description {
+            font-size: 12px;
+            color: #666666;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .submit-btn {
+            flex: 1;
+            background: #000000;
+            color: #ffffff;
+            border: none;
+            padding: 16px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #333333;
+            transform: translateY(-1px);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .cancel-btn {
+            background: #ffffff;
+            color: #666666;
+            border: 1px solid #e5e5e5;
+            padding: 16px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .cancel-btn:hover {
+            background: #f5f5f5;
+            color: #000000;
+        }
+
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .flash-message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .flash-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .flash-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 0 15px;
+            }
+
+            .main-content {
+                padding: 20px 15px;
+            }
+
+            .form-container {
+                padding: 30px 20px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .type-options {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">favit</a>
+            <a href="/collections" class="nav-btn">← Koleksiyonlar</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="page-header">
+            <h1 class="page-title">Yeni Koleksiyon</h1>
+            <p class="page-subtitle">Ürünlerinizi organize etmek için koleksiyon oluşturun</p>
+        </div>
+
+        <div class="form-container">
+            <form method="POST">
+                <div class="form-group">
+                    <label for="name">Koleksiyon Adı *</label>
+                    <input type="text" id="name" name="name" placeholder="Örn: Yaz Kombinleri" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Açıklama (İsteğe bağlı)</label>
+                    <textarea id="description" name="description" placeholder="Koleksiyonunuz hakkında kısa bir açıklama..." rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Koleksiyon Türü *</label>
+                    <div class="type-options">
+                        <div class="type-option" data-type="kombinler">
+                            <div class="type-icon">👗</div>
+                            <div class="type-name">Kombinler</div>
+                            <div class="type-description">Kıyafet kombinleri</div>
+                        </div>
+                        <div class="type-option" data-type="favoriler">
+                            <div class="type-icon">❤️</div>
+                            <div class="type-name">Favoriler</div>
+                            <div class="type-description">Beğenilen ürünler</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="type" name="type" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Gizlilik *</label>
+                    <div class="privacy-options">
+                        <div class="privacy-option" data-privacy="public">
+                            <div class="privacy-icon">🌍</div>
+                            <div class="privacy-name">Herkese Açık</div>
+                            <div class="privacy-description">Diğer kullanıcılar görebilir</div>
+                        </div>
+                        <div class="privacy-option" data-privacy="private">
+                            <div class="privacy-icon">🔒</div>
+                            <div class="privacy-name">Gizli</div>
+                            <div class="privacy-description">Sadece siz görebilirsiniz</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="privacy" name="privacy" value="public" required>
+                </div>
+
+                <div class="form-actions">
+                    <a href="/collections" class="cancel-btn">İptal</a>
+                    <button type="submit" class="submit-btn">Koleksiyon Oluştur</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        // Koleksiyon türü seçimi
+        document.addEventListener('DOMContentLoaded', function() {
+            const typeOptions = document.querySelectorAll('.type-option');
+            const typeInput = document.getElementById('type');
+            const privacyOptions = document.querySelectorAll('.privacy-option');
+            const privacyInput = document.getElementById('privacy');
+            
+            // Tür seçimi
+            typeOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // Önceki seçimi kaldır
+                    typeOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // Yeni seçimi işaretle
+                    this.classList.add('selected');
+                    
+                    // Hidden input'a değeri set et
+                    typeInput.value = this.dataset.type;
+                });
+            });
+            
+            // Gizlilik seçimi
+            privacyOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // Önceki seçimi kaldır
+                    privacyOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // Yeni seçimi işaretle
+                    this.classList.add('selected');
+                    
+                    // Hidden input'a değeri set et
+                    privacyInput.value = this.dataset.privacy;
+                });
+            });
+            
+            // İlk gizlilik seçeneğini seçili yap
+            privacyOptions[0].classList.add('selected');
+            
+            // Form submit kontrolü
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function(e) {
+                if (!typeInput.value) {
+                    e.preventDefault();
+                    alert('Lütfen bir koleksiyon türü seçin');
+                    return;
+                }
+            });
+        });
+    </script>
+</body>
+</html> 

@@ -4,35 +4,29 @@ import re
 import traceback
 import os
 import json
-from flask import Flask, render_template, request, redirect, url_for, jsonify, session
+from flask import Flask, render_template, request, redirect, url_for, jsonify, session, flash
+from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
+from models import init_db, User, Product, Collection
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = 'kataloggia-secret-key-2025'
+app.secret_key = os.environ.get('SECRET_KEY', 'favit-secret-key-2025')
 
-# Ürünleri dosyada saklayalım
-PRODUCTS_FILE = 'products.json'
+# Login manager
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'login'
 
-def load_products():
-    """Ürünleri dosyadan yükle"""
-    try:
-        if os.path.exists(PRODUCTS_FILE):
-            with open(PRODUCTS_FILE, 'r', encoding='utf-8') as f:
-                return json.load(f)
-    except Exception as e:
-        print(f"[HATA] Ürünler yüklenirken hata: {e}")
-    return []
+@login_manager.user_loader
+def load_user(user_id):
+    return User.get_by_id(user_id)
 
-def save_products(products_list):
-    """Ürünleri dosyaya kaydet"""
-    try:
-        with open(PRODUCTS_FILE, 'w', encoding='utf-8') as f:
-            json.dump(products_list, f, ensure_ascii=False, indent=2)
-    except Exception as e:
-        print(f"[HATA] Ürünler kaydedilirken hata: {e}")
-
-# Başlangıçta ürünleri yükle
-products = load_products()
+# Veritabanını başlat
+init_db()
 
 BRANDS = [
     ("koton.com", "Koton"),
@@ -543,92 +537,231 @@ async def scrape_product(url):
             "sizes": []
         }
 
-@app.route("/", methods=["GET", "POST"])
+@app.route("/")
 def index():
-    global products
-    
-    if request.method == "POST":
-        product_url = request.form.get("product_url")
-        bulk_urls = request.form.get("bulk_urls")
-        
-        if product_url:
-            try:
-                # Async fonksiyonu çalıştır
-                product = asyncio.run(scrape_product(product_url))
-                if product:
-                    products.append(product)
-                    save_products(products)  # Ürünleri kaydet
-                    print(f"[BAŞARILI] Ürün eklendi: {product['name']}")
-            except Exception as e:
-                print(f"[HATA] Ürün eklenirken hata: {e}")
-                traceback.print_exc()
-        
-        elif bulk_urls:
-            # Toplu URL ekleme
-            urls = [url.strip() for url in bulk_urls.split('\n') if url.strip()]
-            added_count = 0
-            for url in urls:
-                try:
-                    product = asyncio.run(scrape_product(url))
-                    if product:
-                        products.append(product)
-                        added_count += 1
-                except Exception as e:
-                    print(f"[HATA] Toplu ekleme hatası ({url}): {e}")
-                    traceback.print_exc()
-            
-            if added_count > 0:
-                save_products(products)  # Ürünleri kaydet
-                print(f"[BAŞARILI] {added_count} ürün eklendi")
-        
+    if current_user.is_authenticated:
+        return redirect(url_for("dashboard"))
+    return render_template("index.html")
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    products = current_user.get_products()
+    return render_template("dashboard.html", products=products)
+
+@app.route("/profile/<profile_url>")
+def public_profile(profile_url):
+    user = User.get_by_profile_url(profile_url)
+    if not user:
+        flash("Kullanıcı bulunamadı", "error")
         return redirect(url_for("index"))
     
-    return render_template("index.html", products=products)
+    products = user.get_products()
+    return render_template("public_profile.html", user=user, products=products)
 
-@app.route("/delete/<id>", methods=["POST"])
-def delete_product(id):
-    global products
-    original_count = len(products)
-    products = [p for p in products if p.get("id") != id]
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for("dashboard"))
     
-    if len(products) < original_count:
-        save_products(products)  # Ürünleri kaydet
-        print(f"[BAŞARILI] Ürün silindi: {id}")
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+        
+        user = User.get_by_username(username)
+        if user and user.check_password(password):
+            login_user(user)
+            flash("Başarıyla giriş yaptınız!", "success")
+            return redirect(url_for("dashboard"))
+        else:
+            flash("Kullanıcı adı veya şifre hatalı", "error")
     
+    return render_template("login.html")
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if current_user.is_authenticated:
+        return redirect(url_for("dashboard"))
+    
+    if request.method == "POST":
+        username = request.form.get("username")
+        email = request.form.get("email")
+        password = request.form.get("password")
+        
+        if User.get_by_username(username):
+            flash("Bu kullanıcı adı zaten kullanılıyor", "error")
+        elif User.get_by_profile_url(f"user_{username}"):
+            flash("Bu kullanıcı adı zaten kullanılıyor", "error")
+        else:
+            user = User.create(username, email, password)
+            if user:
+                login_user(user)
+                flash("Hesabınız başarıyla oluşturuldu!", "success")
+                return redirect(url_for("dashboard"))
+            else:
+                flash("Kayıt sırasında bir hata oluştu", "error")
+    
+    return render_template("register.html")
+
+@app.route("/logout")
+@login_required
+def logout():
+    logout_user()
+    flash("Başarıyla çıkış yaptınız", "success")
     return redirect(url_for("index"))
 
-@app.route("/api/scrape", methods=["POST"])
-def api_scrape():
-    """API endpoint for scraping products"""
-    try:
-        data = request.get_json()
-        if not data or 'url' not in data:
-            return jsonify({"error": "URL gerekli"}), 400
+@app.route("/add_product", methods=["POST"])
+@login_required
+def add_product():
+    product_url = request.form.get("product_url")
+    bulk_urls = request.form.get("bulk_urls")
+    
+    if product_url:
+        try:
+            product_data = asyncio.run(scrape_product(product_url))
+            if product_data:
+                Product.create(
+                    current_user.id,
+                    product_data['name'],
+                    product_data['price'],
+                    product_data['image'],
+                    product_data['brand'],
+                    product_data['url']
+                )
+                flash(f"Ürün eklendi: {product_data['name']}", "success")
+        except Exception as e:
+            flash("Ürün eklenirken hata oluştu", "error")
+            print(f"[HATA] Ürün eklenirken hata: {e}")
+    
+    elif bulk_urls:
+        urls = [url.strip() for url in bulk_urls.split('\n') if url.strip()]
+        added_count = 0
+        for url in urls:
+            try:
+                product_data = asyncio.run(scrape_product(url))
+                if product_data:
+                    Product.create(
+                        current_user.id,
+                        product_data['name'],
+                        product_data['price'],
+                        product_data['image'],
+                        product_data['brand'],
+                        product_data['url']
+                    )
+                    added_count += 1
+            except Exception as e:
+                print(f"[HATA] Toplu ekleme hatası ({url}): {e}")
         
-        url = data['url']
-        product = asyncio.run(scrape_product(url))
+        if added_count > 0:
+            flash(f"{added_count} ürün eklendi", "success")
+    
+    return redirect(url_for("dashboard"))
+
+@app.route("/delete_product/<product_id>", methods=["POST"])
+@login_required
+def delete_product(product_id):
+    Product.delete(product_id, current_user.id)
+    flash("Ürün silindi", "success")
+    return redirect(url_for("dashboard"))
+
+# Koleksiyon route'ları
+@app.route("/collections")
+@login_required
+def collections():
+    """Kullanıcının koleksiyonlarını göster"""
+    user_collections = Collection.get_user_collections(current_user.id)
+    return render_template("collections.html", collections=user_collections)
+
+@app.route("/collections/create", methods=["GET", "POST"])
+@login_required
+def create_collection():
+    """Yeni koleksiyon oluştur"""
+    if request.method == "POST":
+        name = request.form.get("name")
+        description = request.form.get("description")
+        collection_type = request.form.get("type")
+        privacy = request.form.get("privacy", "public")
         
-        if product:
-            products.append(product)
-            return jsonify({"success": True, "product": product}), 200
+        if name and collection_type:
+            # Gizlilik ayarını boolean'a çevir
+            is_public = privacy == "public"
+            collection = Collection.create(current_user.id, name, description, collection_type, is_public)
+            flash("Koleksiyon oluşturuldu", "success")
+            return redirect(url_for("collections"))
         else:
-            return jsonify({"error": "Ürün çekilemedi"}), 400
-            
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+            flash("Lütfen gerekli alanları doldurun", "error")
+    
+    return render_template("create_collection.html")
 
-@app.route("/api/products", methods=["GET"])
-def api_products():
-    """API endpoint for getting all products"""
-    return jsonify({"products": products})
+@app.route("/collections/<collection_id>")
+@login_required
+def view_collection(collection_id):
+    """Koleksiyon detayını göster"""
+    collection = Collection.get_by_id(collection_id)
+    if not collection or collection.user_id != current_user.id:
+        flash("Koleksiyon bulunamadı", "error")
+        return redirect(url_for("collections"))
+    
+    products = collection.get_products()
+    return render_template("view_collection.html", collection=collection, products=products)
 
-@app.route("/api/clear", methods=["POST"])
-def api_clear():
-    """API endpoint for clearing all products"""
-    global products
-    products = []
-    save_products(products)  # Boş listeyi kaydet
-    return jsonify({"success": True, "message": "Tüm ürünler silindi"})
+@app.route("/collections/<collection_id>/add_product/<product_id>", methods=["POST"])
+@login_required
+def add_to_collection(collection_id, product_id):
+    """Koleksiyona ürün ekle"""
+    collection = Collection.get_by_id(collection_id)
+    if not collection or collection.user_id != current_user.id:
+        flash("Koleksiyon bulunamadı", "error")
+        return redirect(url_for("collections"))
+    
+    if collection.add_product(product_id):
+        flash("Ürün koleksiyona eklendi", "success")
+    else:
+        flash("Ürün zaten koleksiyonda", "error")
+    
+    return redirect(request.referrer or url_for("dashboard"))
+
+@app.route("/collections/<collection_id>/remove_product/<product_id>", methods=["POST"])
+@login_required
+def remove_from_collection(collection_id, product_id):
+    """Koleksiyondan ürün çıkar"""
+    collection = Collection.get_by_id(collection_id)
+    if not collection or collection.user_id != current_user.id:
+        flash("Koleksiyon bulunamadı", "error")
+        return redirect(url_for("collections"))
+    
+    collection.remove_product(product_id)
+    flash("Ürün koleksiyondan çıkarıldı", "success")
+    return redirect(request.referrer or url_for("collections"))
+
+@app.route("/collections/<collection_id>/delete", methods=["POST"])
+@login_required
+def delete_collection(collection_id):
+    """Koleksiyonu sil"""
+    collection = Collection.get_by_id(collection_id)
+    if not collection or collection.user_id != current_user.id:
+        flash("Koleksiyon bulunamadı", "error")
+        return redirect(url_for("collections"))
+    
+    collection.delete()
+    flash("Koleksiyon silindi", "success")
+    return redirect(url_for("collections"))
+
+@app.route("/collection/<share_url>")
+def public_collection(share_url):
+    """Paylaşılan koleksiyonu göster"""
+    collection = Collection.get_by_share_url(share_url)
+    if not collection:
+        flash("Koleksiyon bulunamadı", "error")
+        return redirect(url_for("index"))
+    
+    user = User.get_by_id(collection.user_id)
+    products = collection.get_products()
+    return render_template("public_collection.html", collection=collection, user=user, products=products)
+
+
+
+
 
 @app.errorhandler(405)
 def method_not_allowed(e):
@@ -636,5 +769,5 @@ def method_not_allowed(e):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    debug_mode = os.environ.get('FLASK_ENV') == 'development'
+    debug_mode = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
     app.run(host="0.0.0.0", port=port, debug=debug_mode, threaded=True)
