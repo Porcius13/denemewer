@@ -16,23 +16,23 @@
     </style>
     <style>
         :root {
-            --bg-primary: #fafafa;
-            --bg-secondary: #ffffff;
-            --text-primary: #1a1a1a;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f8f8;
+            --text-primary: #000000;
             --text-secondary: #666666;
-            --border-color: #e8e8e8;
-            --accent-color: #667eea;
-            --accent-hover: #5a6fd8;
-            --card-bg: rgba(255, 255, 255, 0.95);
-            --shadow: rgba(0, 0, 0, 0.08);
+            --border-color: #e5e5e5;
+            --accent-color: #000000;
+            --accent-hover: #333333;
+            --card-bg: #ffffff;
+            --shadow: rgba(0, 0, 0, 0.05);
             --success-bg: #d4edda;
             --success-text: #155724;
             --error-bg: #f8d7da;
             --error-text: #721c24;
             --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            --glass-bg: rgba(255, 255, 255, 0.8);
-            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(0, 0, 0, 0.1);
         }
 
         [data-theme="dark"] {
@@ -124,7 +124,6 @@
         }
 
         .logo:hover {
-            color: var(--accent-color);
             transform: scale(1.05);
         }
 
@@ -184,51 +183,47 @@
         }
 
         .page-title {
-            font-size: 42px;
+            font-size: 36px;
             font-weight: 700;
             margin-bottom: 15px;
             color: var(--text-primary);
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
         }
 
         .page-subtitle {
-            font-size: 18px;
+            font-size: 16px;
             color: var(--text-secondary);
-            max-width: 600px;
+            max-width: 500px;
             margin: 0 auto;
             line-height: 1.6;
         }
 
         .collections-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-            gap: 30px;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
             margin-top: 40px;
         }
 
         .collection-card {
             background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
+            border: none;
+            border-radius: 20px;
             overflow: hidden;
-            transition: all 0.4s ease;
+            transition: all 0.3s ease;
             position: relative;
-            box-shadow: 0 8px 30px var(--shadow);
+            box-shadow: 0 4px 20px var(--shadow);
+            cursor: pointer;
         }
 
         .collection-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 20px 50px var(--shadow);
-            border-color: var(--accent-color);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px var(--shadow);
         }
 
         .collection-header {
-            padding: 30px;
+            padding: 25px;
             border-bottom: 1px solid var(--border-color);
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            background: var(--card-bg);
         }
 
         .collection-type {
@@ -296,35 +291,43 @@
             background: var(--accent-color);
             color: white;
             border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
+            padding: 14px 20px;
+            border-radius: 12px;
             text-decoration: none;
             text-align: center;
             font-size: 14px;
             font-weight: 600;
             transition: all 0.3s ease;
+            box-shadow: 0 2px 10px var(--shadow);
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .view-btn:hover {
-            background: var(--accent-hover);
             transform: translateY(-1px);
+            box-shadow: 0 4px 15px var(--shadow);
         }
 
         .delete-btn {
-            background: transparent;
-            color: #dc3545;
-            border: 1px solid #dc3545;
-            padding: 12px 20px;
-            border-radius: 8px;
+            background: #f8f8f8;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 14px 20px;
+            border-radius: 12px;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .delete-btn:hover {
-            background: #dc3545;
-            color: white;
+            background: #f0f0f0;
             transform: translateY(-1px);
         }
 
