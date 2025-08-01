@@ -89,9 +89,23 @@ class User(UserMixin):
     
     @staticmethod
     def get_by_username(username):
+        """Kullanıcı adına göre kullanıcı getir"""
         conn = sqlite3.connect('favit.db')
         cursor = conn.cursor()
         cursor.execute('SELECT * FROM users WHERE username = ?', (username,))
+        user_data = cursor.fetchone()
+        conn.close()
+        
+        if user_data:
+            return User(*user_data)
+        return None
+    
+    @staticmethod
+    def get_by_email(email):
+        """Email'e göre kullanıcı getir"""
+        conn = sqlite3.connect('favit.db')
+        cursor = conn.cursor()
+        cursor.execute('SELECT * FROM users WHERE email = ?', (email,))
         user_data = cursor.fetchone()
         conn.close()
         
@@ -121,19 +135,15 @@ class User(UserMixin):
         conn = sqlite3.connect('favit.db')
         cursor = conn.cursor()
         
-        try:
-            cursor.execute('''
-                INSERT INTO users (id, username, email, password_hash, profile_url)
-                VALUES (?, ?, ?, ?, ?)
-            ''', (user_id, username, email, password_hash, profile_url))
-            
-            conn.commit()
-            conn.close()
-            
-            return User(user_id, username, email, password_hash, datetime.now(), profile_url)
-        except sqlite3.IntegrityError:
-            conn.close()
-            return None
+        cursor.execute('''
+            INSERT INTO users (id, username, email, password_hash, profile_url)
+            VALUES (?, ?, ?, ?, ?)
+        ''', (user_id, username, email, password_hash, profile_url))
+        
+        conn.commit()
+        conn.close()
+        
+        return User(user_id, username, email, password_hash, datetime.now(), profile_url)
     
     def check_password(self, password):
         """Şifre kontrolü"""

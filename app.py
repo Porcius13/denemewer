@@ -4,22 +4,54 @@ import re
 import traceback
 import os
 import json
+import hashlib
+import time
 from flask import Flask, render_template, request, redirect, url_for, jsonify, session, flash
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
 from models import init_db, User, Product, Collection
-from dotenv import load_dotenv
-
-# Load environment variables
-load_dotenv()
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    print("[UYARI] python-dotenv yüklü değil, .env dosyası yüklenmeyecek")
+    pass
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'favit-secret-key-2025')
+
+# Simple cache for scraping results
+scraping_cache = {}
+CACHE_DURATION = 3600  # 1 hour cache
+
+def get_cache_key(url):
+    """URL için cache key oluştur"""
+    return hashlib.md5(url.encode()).hexdigest()
+
+def get_cached_result(url):
+    """Cache'den sonuç al"""
+    cache_key = get_cache_key(url)
+    if cache_key in scraping_cache:
+        cached_data, timestamp = scraping_cache[cache_key]
+        if time.time() - timestamp < CACHE_DURATION:
+            return cached_data
+    return None
+
+def set_cached_result(url, data):
+    """Sonucu cache'e kaydet"""
+    cache_key = get_cache_key(url)
+    scraping_cache[cache_key] = (data, time.time())
 
 # Login manager
 login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = 'login'
+
+# CSP Headers
+@app.after_request
+def add_security_headers(response):
+    response.headers['Content-Security-Policy'] = "default-src 'self' 'unsafe-inline' 'unsafe-eval'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'"
+    return response
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -117,6 +149,12 @@ BRANDS = [
 
 async def scrape_product(url):
     print(f"[DEBUG] Scraping başlıyor: {url}")
+    
+    # Check cache
+    cached_data = get_cached_result(url)
+    if cached_data:
+        print(f"[DEBUG] Cache'ten veri alındı: {url}")
+        return cached_data
     
     # Marka tespiti
     brand = "Bilinmiyor"
@@ -511,7 +549,7 @@ async def scrape_product(url):
                 print(f"[DEBUG] Çekilen marka: {brand}")
                 print(f"[DEBUG] Çekilen görsel: {image}")
                 
-                return {
+                result = {
                     "id": str(uuid.uuid4()),
                     "url": url,
                     "name": title.strip() if title else "İsim bulunamadı",
@@ -520,6 +558,8 @@ async def scrape_product(url):
                     "brand": brand,
                     "sizes": []
                 }
+                set_cached_result(url, result)
+                return result
                 
             finally:
                 await browser.close()
@@ -527,7 +567,7 @@ async def scrape_product(url):
     except Exception as e:
         print(f"[HATA] Scraping başarısız: {e}")
         traceback.print_exc()
-        return {
+        result = {
             "id": str(uuid.uuid4()),
             "url": url,
             "name": "Scraping hatası - Lütfen URL'yi kontrol edin",
@@ -536,6 +576,8 @@ async def scrape_product(url):
             "brand": brand,
             "sizes": []
         }
+        set_cached_result(url, result)
+        return result
 
 @app.route("/")
 def index():
@@ -588,11 +630,12 @@ def register():
         email = request.form.get("email")
         password = request.form.get("password")
         
-        if User.get_by_username(username):
-            flash("Bu kullanıcı adı zaten kullanılıyor", "error")
-        elif User.get_by_profile_url(f"user_{username}"):
-            flash("Bu kullanıcı adı zaten kullanılıyor", "error")
-        else:
+        try:
+            # Email kontrolü ekle
+            if User.get_by_email(email):
+                flash("Bu email adresi zaten kullanılıyor", "error")
+                return render_template("register.html")
+            
             user = User.create(username, email, password)
             if user:
                 login_user(user)
@@ -600,6 +643,9 @@ def register():
                 return redirect(url_for("dashboard"))
             else:
                 flash("Kayıt sırasında bir hata oluştu", "error")
+        except Exception as e:
+            print(f"[HATA] Kayıt hatası: {e}")
+            flash("Kayıt sırasında bir hata oluştu", "error")
     
     return render_template("register.html")
 
@@ -768,6 +814,6 @@ def method_not_allowed(e):
     return redirect(url_for("index"))
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    debug_mode = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    port = int(os.environ.get("PORT", 5004))  # 5004 portuna değiştir
+    debug_mode = False  # Debug modunu kapat
     app.run(host="0.0.0.0", port=port, debug=debug_mode, threaded=True)
