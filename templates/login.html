@@ -402,39 +402,126 @@
         @media (max-width: 768px) {
             .header-content {
                 padding: 0 15px;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .header-actions {
+                gap: 10px;
+            }
+
+            .auth-btn {
+                padding: 8px 16px;
+                font-size: 12px;
             }
             
             .main-content {
-                padding: 80px 15px 40px;
+                padding: 60px 15px 40px;
             }
             
             .login-container {
-                padding: 40px 30px;
+                padding: 35px 25px;
                 margin: 0 15px;
             }
             
             .login-title {
-                font-size: 28px;
+                font-size: 26px;
+            }
+
+            .login-subtitle {
+                font-size: 16px;
             }
         }
         
         @media (max-width: 480px) {
+            .header-content {
+                padding: 0 10px;
+            }
+
+            .header-actions {
+                gap: 8px;
+            }
+
+            .auth-btn {
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+
+            .main-content {
+                padding: 50px 10px 30px;
+            }
+            
             .login-container {
-                padding: 30px 20px;
+                padding: 25px 20px;
+                margin: 0 10px;
             }
             
             .login-title {
-                font-size: 24px;
+                font-size: 22px;
+            }
+
+            .login-subtitle {
+                font-size: 14px;
             }
             
             .form-group input {
-                padding: 14px 16px;
+                padding: 12px 14px;
                 font-size: 14px;
             }
             
             .submit-btn {
-                padding: 14px 24px;
+                padding: 12px 20px;
                 font-size: 14px;
+            }
+
+            .form-group label {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .header-content {
+                padding: 0 8px;
+            }
+
+            .header-actions {
+                gap: 6px;
+            }
+
+            .auth-btn {
+                padding: 5px 10px;
+                font-size: 10px;
+            }
+
+            .main-content {
+                padding: 40px 8px 25px;
+            }
+            
+            .login-container {
+                padding: 20px 15px;
+                margin: 0 8px;
+            }
+            
+            .login-title {
+                font-size: 20px;
+            }
+
+            .login-subtitle {
+                font-size: 12px;
+            }
+            
+            .form-group input {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+            
+            .submit-btn {
+                padding: 10px 18px;
+                font-size: 13px;
+            }
+
+            .form-group label {
+                font-size: 13px;
             }
         }
     </style>
