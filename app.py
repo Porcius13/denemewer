@@ -159,12 +159,46 @@ async def scrape_product(url):
     # Marka tespiti
     brand = "Bilinmiyor"
     try:
-        for domain, brand_name in BRANDS:
-            if domain in url:
-                brand = brand_name
+        # URL'den marka tespiti
+        if "zara.com" in url:
+            brand = "Zara"
+        elif "mango.com" in url:
+            brand = "Mango"
+        elif "bershka.com" in url:
+            brand = "Bershka"
+        elif "pullandbear.com" in url:
+            brand = "Pull&Bear"
+        elif "boyner.com" in url:
+            brand = "Boyner"
+        elif "catiuniform.com" in url:
+            brand = "Çatı Uniform"
+        elif "mavi.com" in url:
+            brand = "Mavi"
+        elif "ontrailstore.com" in url:
+            brand = "Ontrail Store"
+        elif "wwfmarket.com" in url:
+            brand = "WWF Market"
+        elif "superstep.com.tr" in url:
+            brand = "Superstep"
+        else:
+            # Sayfa içeriğinden marka arama
+            page_text = await page.text_content()
+            brand_patterns = [
+                r'Marka\s*:\s*([^\n\r]+)',
+                r'Brand\s*:\s*([^\n\r]+)',
+                r'Üretici\s*:\s*([^\n\r]+)',
+                r'Manufacturer\s*:\s*([^\n\r]+)'
+            ]
+            
+            for pattern in brand_patterns:
+                match = re.search(pattern, page_text, re.IGNORECASE)
+                if match:
+                    brand = match.group(1).strip()
                 break
-    except:
-        pass
+                
+    except Exception as e:
+        print(f"[HATA] Marka tespit edilemedi: {e}")
+        brand = "Bilinmiyor"
     
     # Render'da headless mode kullan
     headless = True
@@ -325,6 +359,117 @@ async def scrape_product(url):
                     
                     if not title:
                         title = "Başlık bulunamadı"
+                    
+                    # Site-spesifik başlık çekme
+                    if not title or title == "Başlık bulunamadı":
+                        if "catiuniform.com" in url:
+                            # Çatı Uniform için özel başlık selector'ları
+                            cati_title_selectors = [
+                                'h1.product-name',
+                                'h1.product-title',
+                                'h1.title',
+                                '.product-name',
+                                '.product-title'
+                            ]
+                            for selector in cati_title_selectors:
+                                try:
+                                    title_element = await page.query_selector(selector)
+                                    if title_element:
+                                        title = await title_element.text_content()
+                                        if title and title.strip():
+                                            title = title.strip().upper()
+                                            title = re.sub(r'[^\w\s\-\.]', '', title)
+                                            title = re.sub(r'\s+', ' ', title).strip()
+                                            break
+                                except:
+                                    continue
+                        
+                        elif "mavi.com" in url:
+                            # Mavi için özel başlık selector'ları
+                            mavi_title_selectors = [
+                                'h1[data-testid="product-title"]',
+                                'h1.product-title',
+                                'h1.title',
+                                '.product-name',
+                                '.product-title'
+                            ]
+                            for selector in mavi_title_selectors:
+                                try:
+                                    title_element = await page.query_selector(selector)
+                                    if title_element:
+                                        title = await title_element.text_content()
+                                        if title and title.strip():
+                                            title = title.strip().upper()
+                                            title = re.sub(r'[^\w\s\-\.]', '', title)
+                                            title = re.sub(r'\s+', ' ', title).strip()
+                                            break
+                                except:
+                                    continue
+                        
+                        elif "ontrailstore.com" in url:
+                            # Ontrail Store için özel başlık selector'ları
+                            ontrail_title_selectors = [
+                                'h1.product-title',
+                                'h1.title',
+                                '.product-name',
+                                '.product-title'
+                            ]
+                            for selector in ontrail_title_selectors:
+                                try:
+                                    title_element = await page.query_selector(selector)
+                                    if title_element:
+                                        title = await title_element.text_content()
+                                        if title and title.strip():
+                                            title = title.strip().upper()
+                                            title = re.sub(r'[^\w\s\-\.]', '', title)
+                                            title = re.sub(r'\s+', ' ', title).strip()
+                                            break
+                                except:
+                                    continue
+                        
+                        elif "wwfmarket.com" in url:
+                            # WWF Market için özel başlık selector'ları
+                            wwf_title_selectors = [
+                                'h1.product-name',
+                                'h1.product-title',
+                                'h1.title',
+                                '.product-name',
+                                '.product-title'
+                            ]
+                            for selector in wwf_title_selectors:
+                                try:
+                                    title_element = await page.query_selector(selector)
+                                    if title_element:
+                                        title = await title_element.text_content()
+                                        if title and title.strip():
+                                            title = title.strip().upper()
+                                            title = re.sub(r'[^\w\s\-\.]', '', title)
+                                            title = re.sub(r'\s+', ' ', title).strip()
+                                            break
+                                except:
+                                    continue
+                        
+                        elif "superstep.com.tr" in url:
+                            # Superstep için özel başlık selector'ları
+                            superstep_title_selectors = [
+                                'h1.product-name',
+                                'h1.product-title',
+                                'h1.title',
+                                '.product-name',
+                                '.product-title'
+                            ]
+                            for selector in superstep_title_selectors:
+                                try:
+                                    title_element = await page.query_selector(selector)
+                                    if title_element:
+                                        title = await title_element.text_content()
+                                        if title and title.strip():
+                                            title = title.strip().upper()
+                                            title = re.sub(r'[^\w\s\-\.]', '', title)
+                                            title = re.sub(r'\s+', ' ', title).strip()
+                                            break
+                                except:
+                                    continue
                         
                 except Exception as e:
                     print(f"[HATA] Başlık çekilemedi: {e}")
@@ -479,6 +624,106 @@ async def scrape_product(url):
                                             break
                                 except:
                                     continue
+                        
+                        elif "catiuniform.com" in url:
+                            # Çatı Uniform için özel selector'lar
+                            cati_selectors = [
+                                'img[class*="product-image"]',
+                                'img[class*="main-image"]',
+                                'img[src*="catiuniform"]',
+                                'img[alt*="ürün"]',
+                                'img[alt*="product"]'
+                            ]
+                            for selector in cati_selectors:
+                                try:
+                                    img = await page.query_selector(selector)
+                                    if img:
+                                        src = await img.get_attribute('src')
+                                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                            image = src
+                                            break
+                                except:
+                                    continue
+                        
+                        elif "mavi.com" in url:
+                            # Mavi için özel selector'lar
+                            mavi_selectors = [
+                                'img[data-testid="product-image"]',
+                                'img[class*="product-image"]',
+                                'img[class*="main-image"]',
+                                'img[src*="mavi"]',
+                                'img[alt*="ürün"]'
+                            ]
+                            for selector in mavi_selectors:
+                                try:
+                                    img = await page.query_selector(selector)
+                                    if img:
+                                        src = await img.get_attribute('src')
+                                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                            image = src
+                                            break
+                                except:
+                                    continue
+                        
+                        elif "ontrailstore.com" in url:
+                            # Ontrail Store için özel selector'lar
+                            ontrail_selectors = [
+                                'img[class*="product-image"]',
+                                'img[class*="main-image"]',
+                                'img[src*="ontrail"]',
+                                'img[alt*="product"]',
+                                'img[alt*="ürün"]'
+                            ]
+                            for selector in ontrail_selectors:
+                                try:
+                                    img = await page.query_selector(selector)
+                                    if img:
+                                        src = await img.get_attribute('src')
+                                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                            image = src
+                                            break
+                                except:
+                                    continue
+                        
+                        elif "wwfmarket.com" in url:
+                            # WWF Market için özel selector'lar
+                            wwf_selectors = [
+                                'img[class*="product-image"]',
+                                'img[class*="main-image"]',
+                                'img[src*="wwfmarket"]',
+                                'img[alt*="ürün"]',
+                                'img[alt*="product"]'
+                            ]
+                            for selector in wwf_selectors:
+                                try:
+                                    img = await page.query_selector(selector)
+                                    if img:
+                                        src = await img.get_attribute('src')
+                                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                            image = src
+                                            break
+                                except:
+                                    continue
+                        
+                        elif "superstep.com.tr" in url:
+                            # Superstep için özel selector'lar
+                            superstep_selectors = [
+                                'img[class*="product-image"]',
+                                'img[class*="main-image"]',
+                                'img[src*="superstep"]',
+                                'img[alt*="ürün"]',
+                                'img[alt*="product"]'
+                            ]
+                            for selector in superstep_selectors:
+                                try:
+                                    img = await page.query_selector(selector)
+                                    if img:
+                                        src = await img.get_attribute('src')
+                                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                            image = src
+                                            break
+                                except:
+                                    continue
                     
                     # Son çare: Regex ile arama
                     if not image:
@@ -490,6 +735,21 @@ async def scrape_product(url):
                             if not any(skip in match.lower() for skip in ['logo', 'icon', 'banner', 'header', 'footer', 'ad', 'ads']):
                                 image = match
                                 break
+                    
+                    # Görsel URL'ini düzelt - Relative path'leri absolute URL'e çevir
+                    if image:
+                        if image.startswith('//'):
+                            # Protocol-relative URL
+                            image = 'https:' + image
+                        elif image.startswith('/'):
+                            # Root-relative URL
+                            from urllib.parse import urlparse
+                            parsed_url = urlparse(url)
+                            image = f"{parsed_url.scheme}://{parsed_url.netloc}{image}"
+                        elif not image.startswith('http'):
+                            # Relative URL
+                            from urllib.parse import urljoin
+                            image = urljoin(url, image)
                             
                 except Exception as e:
                     print(f"[HATA] Görsel çekilemedi: {e}")
@@ -539,6 +799,129 @@ async def scrape_product(url):
                             price = match.group(1)
                         else:
                             price = "Fiyat bulunamadı"
+                    
+                    # Site-spesifik fiyat çekme
+                    if not price or price == "Fiyat bulunamadı":
+                        if "catiuniform.com" in url:
+                            # Çatı Uniform için özel fiyat selector'ları
+                            cati_price_selectors = [
+                                '.price',
+                                '.product-price',
+                                '[class*="price"]',
+                                'span:contains("₺")',
+                                'div:contains("₺")'
+                            ]
+                            for selector in cati_price_selectors:
+                                try:
+                                    price_elements = await page.query_selector_all(selector)
+                                    for element in price_elements:
+                                        text = await element.text_content()
+                                        if text and ('₺' in text or 'TL' in text):
+                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                            match = price_pattern.search(text)
+                                            if match:
+                                                price = match.group(1)
+                                                break
+                                    if price and price != "Fiyat bulunamadı":
+                                        break
+                                except:
+                                    continue
+                        
+                        elif "mavi.com" in url:
+                            # Mavi için özel fiyat selector'ları
+                            mavi_price_selectors = [
+                                '[data-testid="product-price"]',
+                                '.price',
+                                '.product-price',
+                                '[class*="price"]'
+                            ]
+                            for selector in mavi_price_selectors:
+                                try:
+                                    price_elements = await page.query_selector_all(selector)
+                                    for element in price_elements:
+                                        text = await element.text_content()
+                                        if text and ('₺' in text or 'TL' in text):
+                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                            match = price_pattern.search(text)
+                                            if match:
+                                                price = match.group(1)
+                                                break
+                                    if price and price != "Fiyat bulunamadı":
+                                        break
+                                except:
+                                    continue
+                        
+                        elif "ontrailstore.com" in url:
+                            # Ontrail Store için özel fiyat selector'ları
+                            ontrail_price_selectors = [
+                                '.price',
+                                '.product-price',
+                                '[class*="price"]',
+                                'span:contains("TL")'
+                            ]
+                            for selector in ontrail_price_selectors:
+                                try:
+                                    price_elements = await page.query_selector_all(selector)
+                                    for element in price_elements:
+                                        text = await element.text_content()
+                                        if text and ('₺' in text or 'TL' in text):
+                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                            match = price_pattern.search(text)
+                                            if match:
+                                                price = match.group(1)
+                                                break
+                                    if price and price != "Fiyat bulunamadı":
+                                        break
+                                except:
+                                    continue
+                        
+                        elif "wwfmarket.com" in url:
+                            # WWF Market için özel fiyat selector'ları
+                            wwf_price_selectors = [
+                                '.price',
+                                '.product-price',
+                                '[class*="price"]',
+                                'span:contains("₺")'
+                            ]
+                            for selector in wwf_price_selectors:
+                                try:
+                                    price_elements = await page.query_selector_all(selector)
+                                    for element in price_elements:
+                                        text = await element.text_content()
+                                        if text and ('₺' in text or 'TL' in text):
+                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                            match = price_pattern.search(text)
+                                            if match:
+                                                price = match.group(1)
+                                                break
+                                    if price and price != "Fiyat bulunamadı":
+                                        break
+                                except:
+                                    continue
+                        
+                        elif "superstep.com.tr" in url:
+                            # Superstep için özel fiyat selector'ları
+                            superstep_price_selectors = [
+                                '.price',
+                                '.product-price',
+                                '[class*="price"]',
+                                'span:contains("₺")'
+                            ]
+                            for selector in superstep_price_selectors:
+                                try:
+                                    price_elements = await page.query_selector_all(selector)
+                                    for element in price_elements:
+                                        text = await element.text_content()
+                                        if text and ('₺' in text or 'TL' in text):
+                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                            match = price_pattern.search(text)
+                                            if match:
+                                                price = match.group(1)
+                                                break
+                                    if price and price != "Fiyat bulunamadı":
+                                        break
+                                except:
+                                    continue
                             
                 except Exception as e:
                     print(f"[HATA] Fiyat çekilemedi: {e}")
@@ -814,6 +1197,6 @@ def method_not_allowed(e):
     return redirect(url_for("index"))
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5004))  # 5004 portuna değiştir
+    port = int(os.environ.get("PORT", 5006))  # 5004 portuna değiştir
     debug_mode = False  # Debug modunu kapat
     app.run(host="0.0.0.0", port=port, debug=debug_mode, threaded=True)

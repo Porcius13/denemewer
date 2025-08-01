@@ -15,6 +15,46 @@
         @import url('https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&display=swap');
     </style>
     <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f8f8;
+            --text-primary: #000000;
+            --text-secondary: #666666;
+            --border-color: #e5e5e5;
+            --accent-color: #000000;
+            --accent-hover: #333333;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --shadow: rgba(0, 0, 0, 0.1);
+            --success-bg: #d4edda;
+            --success-text: #155724;
+            --error-bg: #f8d7da;
+            --error-text: #721c24;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.18);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --border-color: #404040;
+            --accent-color: #ffffff;
+            --accent-hover: #e0e0e0;
+            --card-bg: rgba(45, 45, 45, 0.9);
+            --shadow: rgba(0, 0, 0, 0.3);
+            --success-bg: #1e4d2b;
+            --success-text: #4ade80;
+            --error-bg: #4d1e1e;
+            --error-text: #f87171;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --glass-bg: rgba(45, 45, 45, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -23,18 +63,44 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #ffffff;
-            color: #000000;
+            background: var(--bg-primary);
+            color: var(--text-primary);
             line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-primary);
+            opacity: 0.03;
+            z-index: -1;
+            animation: gradientShift 25s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.05) rotate(0.5deg); }
         }
 
         .header {
             position: sticky;
             top: 0;
-            background: #ffffff;
-            border-bottom: 1px solid #e5e5e5;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
             z-index: 1000;
             padding: 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px var(--shadow);
         }
 
         .header-content {
@@ -44,188 +110,287 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            height: 70px;
+            height: 80px;
         }
 
         .logo {
             font-family: 'Stardos Stencil', 'Courier New', monospace !important;
-            font-size: 24px;
+            font-size: 28px;
             font-weight: bold;
             text-decoration: none;
-            color: #000000;
-            letter-spacing: 1px;
+            color: var(--text-primary);
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-secondary);
+            transition: left 0.5s ease;
+            z-index: -1;
+            opacity: 0.1;
+        }
+        
+        .logo:hover::before {
+            left: 0;
         }
 
         .back-btn {
-            background: none;
-            border: 1px solid #e5e5e5;
-            padding: 8px 16px;
-            border-radius: 6px;
-            color: #666666;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            border: 2px solid var(--glass-border);
+            padding: 12px 24px;
+            border-radius: 25px;
             text-decoration: none;
             font-size: 14px;
-            transition: all 0.2s;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px var(--shadow);
         }
 
         .back-btn:hover {
-            background: #f5f5f5;
-            color: #000000;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--shadow);
+            border-color: var(--accent-color);
         }
 
         .main-content {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 40px 20px;
+            padding: 60px 20px;
         }
 
         .collection-header {
             text-align: center;
-            margin-bottom: 40px;
-            padding: 40px 20px;
-            background: #f8f8f8;
-            border-radius: 12px;
+            margin-bottom: 50px;
+            padding: 50px 30px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 25px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 60px var(--shadow);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 1s ease;
+        }
+
+        .collection-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: var(--gradient-secondary);
+            opacity: 0.03;
+            animation: rotate 25s linear infinite;
+            z-index: -1;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
 
         .collection-name {
-            font-size: 32px;
-            font-weight: 600;
-            margin-bottom: 10px;
-            color: #000000;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .collection-type {
             display: inline-block;
-            background: #000000;
-            color: #ffffff;
-            padding: 4px 12px;
+            padding: 8px 16px;
             border-radius: 20px;
             font-size: 12px;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 1px;
-            margin-bottom: 15px;
-        }
-
-        .collection-description {
-            font-size: 16px;
-            color: #666666;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             margin-bottom: 20px;
         }
 
-        .collection-stats {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
+        .type-kombinler {
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+            border: 1px solid rgba(102, 126, 234, 0.3);
         }
 
-        .stat-item {
-            text-align: center;
+        .type-favoriler {
+            background: rgba(240, 147, 251, 0.2);
+            color: #f093fb;
+            border: 1px solid rgba(240, 147, 251, 0.3);
         }
 
-        .stat-number {
-            font-size: 24px;
-            font-weight: 700;
-            color: #000000;
+        .collection-description {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
         }
 
-        .stat-label {
-            font-size: 14px;
-            color: #666666;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+        .collection-owner {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
         }
 
         .products-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
             gap: 30px;
+            margin-top: 40px;
+            animation: fadeInUp 1s ease 0.2s both;
         }
 
         .product-card {
-            background: #ffffff;
-            border: 1px solid #e5e5e5;
-            border-radius: 12px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
             overflow: hidden;
-            transition: all 0.3s;
+            transition: all 0.4s ease;
+            position: relative;
+            box-shadow: 0 10px 40px var(--shadow);
         }
 
         .product-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 60px var(--shadow);
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover::before {
+            transform: scaleX(1);
         }
 
         .product-image {
             width: 100%;
-            height: 280px;
+            height: 300px;
             object-fit: cover;
-            background: #f8f8f8;
+            background: var(--bg-secondary);
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.05);
         }
 
         .product-info {
-            padding: 20px;
+            padding: 25px;
         }
 
         .product-brand {
             font-size: 12px;
-            color: #666666;
+            color: var(--text-secondary);
             text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 8px;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            font-weight: 600;
         }
 
         .product-name {
-            font-size: 16px;
-            font-weight: 600;
-            color: #000000;
-            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 15px;
             line-height: 1.4;
         }
 
         .product-price {
-            font-size: 18px;
-            font-weight: 700;
-            color: #000000;
-            margin-bottom: 15px;
-        }
-
-        .product-actions {
-            display: flex;
-            gap: 10px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .view-btn {
-            flex: 1;
-            background: #000000;
-            color: #ffffff;
+            width: 100%;
+            background: var(--gradient-primary);
+            color: white;
             border: none;
-            padding: 10px 16px;
-            border-radius: 6px;
+            padding: 12px 20px;
+            border-radius: 12px;
             text-decoration: none;
             text-align: center;
             font-size: 14px;
             font-weight: 600;
-            transition: all 0.2s;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+            display: block;
         }
 
         .view-btn:hover {
-            background: #333333;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
         }
 
         .empty-state {
             text-align: center;
-            padding: 80px 20px;
-            color: #666666;
+            padding: 100px 20px;
+            color: var(--text-secondary);
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 25px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 60px var(--shadow);
         }
 
         .empty-state h3 {
-            font-size: 24px;
-            margin-bottom: 10px;
-            color: #000000;
+            font-size: 28px;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .empty-state p {
-            font-size: 16px;
+            font-size: 18px;
             margin-bottom: 30px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         @media (max-width: 768px) {
@@ -234,16 +399,16 @@
             }
 
             .main-content {
-                padding: 20px 15px;
+                padding: 40px 15px;
             }
 
             .products-grid {
-                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-                gap: 20px;
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 25px;
             }
 
             .collection-name {
-                font-size: 24px;
+                font-size: 28px;
             }
         }
 
@@ -253,7 +418,7 @@
             }
 
             .collection-name {
-                font-size: 20px;
+                font-size: 24px;
             }
         }
     </style>
@@ -263,30 +428,21 @@
     <header class="header">
         <div class="header-content">
             <a href="/" class="logo">favit</a>
-            <div class="header-actions">
-                <a href="/" class="back-btn">← Ana Sayfa</a>
-            </div>
+            <a href="/" class="back-btn">← Ana Sayfa</a>
         </div>
     </header>
 
     <!-- Main Content -->
     <main class="main-content">
         <div class="collection-header">
-            <div class="collection-type">{{ collection.type }}</div>
+            <div class="collection-type type-{{ collection.type.lower() }}">
+                {{ collection.type }}
+            </div>
             <h1 class="collection-name">{{ collection.name }}</h1>
             {% if collection.description %}
                 <p class="collection-description">{{ collection.description }}</p>
             {% endif %}
-            <div class="collection-stats">
-                <div class="stat-item">
-                    <div class="stat-number">{{ products|length }}</div>
-                    <div class="stat-label">Ürün</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-number">{{ user.username }}</div>
-                    <div class="stat-label">Kullanıcı</div>
-                </div>
-            </div>
+            <p class="collection-owner">Koleksiyon Sahibi: {{ user.username }}</p>
         </div>
 
         {% if products %}
@@ -298,9 +454,7 @@
                             <div class="product-brand">{{ product.brand }}</div>
                             <h3 class="product-name">{{ product.name }}</h3>
                             <div class="product-price">{{ product.price }}</div>
-                            <div class="product-actions">
-                                <a href="{{ product.url }}" target="_blank" class="view-btn">Görüntüle</a>
-                            </div>
+                            <a href="{{ product.url }}" target="_blank" class="view-btn">Görüntüle</a>
                         </div>
                     </div>
                 {% endfor %}
