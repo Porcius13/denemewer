@@ -16,23 +16,23 @@
     </style>
     <style>
         :root {
-            --bg-primary: #ffffff;
-            --bg-secondary: #f8f8f8;
-            --text-primary: #000000;
-            --text-secondary: #666666;
-            --border-color: #e5e5e5;
-            --accent-color: #000000;
-            --accent-hover: #333333;
-            --card-bg: rgba(255, 255, 255, 0.9);
-            --shadow: rgba(0, 0, 0, 0.1);
-            --success-bg: #d4edda;
-            --success-text: #155724;
+            --bg-primary: #F3F9D2;
+            --bg-secondary: #CBEAA6;
+            --text-primary: #3D0B37;
+            --text-secondary: #63264A;
+            --border-color: #C0D684;
+            --accent-color: #3D0B37;
+            --accent-hover: #63264A;
+            --card-bg: #ffffff;
+            --shadow: rgba(61, 11, 55, 0.1);
+            --success-bg: #CBEAA6;
+            --success-text: #3D0B37;
             --error-bg: #f8d7da;
             --error-text: #721c24;
-            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            --glass-bg: rgba(255, 255, 255, 0.25);
-            --glass-border: rgba(255, 255, 255, 0.18);
+            --gradient-primary: linear-gradient(135deg, #C0D684 0%, #CBEAA6 100%);
+            --gradient-secondary: linear-gradient(135deg, #63264A 0%, #3D0B37 100%);
+            --glass-bg: rgba(243, 249, 210, 0.95);
+            --glass-border: rgba(192, 214, 132, 0.3);
         }
 
         [data-theme="dark"] {
@@ -464,83 +464,91 @@
         }
 
         .product-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
+            background: var(--card-bg);
+            border: none;
+            border-radius: 12px;
             overflow: hidden;
-            transition: all 0.4s ease;
+            transition: all 0.3s ease;
             position: relative;
-            box-shadow: 0 10px 40px var(--shadow);
+            box-shadow: 0 4px 20px var(--shadow);
+            cursor: pointer;
         }
 
         .product-card:hover {
-            transform: translateY(-10px) scale(1.02);
-            box-shadow: 0 20px 60px var(--shadow);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px var(--shadow);
         }
 
-        .product-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: var(--gradient-primary);
-            transform: scaleX(0);
-            transition: transform 0.3s ease;
-        }
-
-        .product-card:hover::before {
-            transform: scaleX(1);
+        .product-image-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
         }
 
         .product-image {
             width: 100%;
-            height: 300px;
+            height: 100%;
             object-fit: cover;
-            background: var(--bg-secondary);
+            background: #f8f8f8;
             transition: transform 0.3s ease;
         }
 
+        .favorite-icon {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .favorite-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .favorite-icon .heart {
+            font-size: 18px;
+            color: #ff4757;
+        }
+
         .product-card:hover .product-image {
-            transform: scale(1.05);
+            transform: scale(1.02);
         }
 
         .product-info {
-            padding: 25px;
+            padding: 20px;
         }
 
         .product-brand {
-            font-size: 12px;
-            color: var(--text-secondary);
+            font-size: 14px;
+            color: var(--text-primary);
             text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 10px;
-            font-weight: 600;
-            transition: color 0.3s;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 700;
         }
 
         .product-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .product-price {
             font-size: 18px;
             font-weight: 700;
             color: var(--text-primary);
             margin-bottom: 15px;
-            line-height: 1.4;
-            transition: color 0.3s;
-        }
-
-        .product-price {
-            font-size: 22px;
-            font-weight: 800;
-            color: var(--text-primary);
-            margin-bottom: 20px;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            transition: color 0.3s;
         }
 
         .product-actions {
@@ -551,17 +559,17 @@
 
         .view-btn {
             flex: 1;
-            background: var(--gradient-primary);
+            background: var(--accent-color);
             color: white;
             border: none;
-            padding: 12px 20px;
-            border-radius: 12px;
+            padding: 14px 20px;
+            border-radius: 8px;
             text-decoration: none;
             text-align: center;
             font-size: 14px;
             font-weight: 600;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 2px 10px var(--shadow);
             min-height: 44px;
             display: flex;
             align-items: center;
@@ -569,21 +577,20 @@
         }
 
         .view-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px var(--shadow);
         }
 
         .delete-btn {
-            background: var(--gradient-secondary);
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 12px;
+            background: #f8f8f8;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 14px 20px;
+            border-radius: 8px;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 20px rgba(240, 147, 251, 0.3);
             min-height: 44px;
             display: flex;
             align-items: center;
@@ -591,8 +598,8 @@
         }
 
         .delete-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(240, 147, 251, 0.4);
+            background: #f0f0f0;
+            transform: translateY(-1px);
         }
 
         .collection-dropdown {
@@ -1048,13 +1055,18 @@
             <div class="products-grid">
                 {% for product in products %}
                     <div class="product-card">
-                        <img src="{{ product.image }}" alt="{{ product.name }}" class="product-image" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjgwIiBoZWlnaHQ9IjI4MCIgdmlld0JveD0iMCAwIDI4MCAyODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyODAiIGhlaWdodD0iMjgwIiBmaWxsPSIjRjhGOEY4Ii8+CjxwYXRoIGQ9Ik0xNDAgMTQwTDEwMCAxMDBIMTgwTDE0MCAxNDBaIiBmaWxsPSIjQ0NDIi8+Cjx0ZXh0IHg9IjE0MCIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTk5IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiPkfDvHJzZWwgWXVrbMO8PC90ZXh0Pgo8L3N2Zz4K'">
+                        <div class="product-image-container">
+                            <img src="{{ product.image }}" alt="{{ product.name }}" class="product-image" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjgwIiBoZWlnaHQ9IjI4MCIgdmlld0JveD0iMCAwIDI4MCAyODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyODAiIGhlaWdodD0iMjgwIiBmaWxsPSIjRjhGOEY4Ii8+CjxwYXRoIGQ9Ik0xNDAgMTQwTDEwMCAxMDBIMTgwTDE0MCAxNDBaIiBmaWxsPSIjQ0NDIi8+Cjx0ZXh0IHg9IjE0MCIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTk5IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiPkfDvHJzZWwgWXVrbMO8PC90ZXh0Pgo8L3N2Zz4K'">
+                            <div class="favorite-icon">
+                                <span class="heart">❤️</span>
+                            </div>
+                        </div>
                         <div class="product-info">
                             <div class="product-brand">{{ product.brand }}</div>
                             <h3 class="product-name">{{ product.name }}</h3>
                             <div class="product-price">{{ product.price }}</div>
                             <div class="product-actions">
-                                <a href="{{ product.url }}" target="_blank" class="view-btn">Görüntüle</a>
+                                <a href="{{ product.url }}" target="_blank" class="view-btn">ÜRÜN LİNKİ</a>
                                 <div class="collection-dropdown">
                                     <button type="button" class="add-to-collection-btn" onclick="toggleDropdown('{{ product.id }}')">Koleksiyona Ekle ▼</button>
                                     <div class="dropdown-content" id="dropdown-{{ product.id }}">
