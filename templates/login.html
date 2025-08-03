@@ -15,43 +15,43 @@
     
     <style>
         :root {
-            --bg-primary: #F3F9D2;
-            --bg-secondary: #CBEAA6;
-            --text-primary: #3D0B37;
-            --text-secondary: #63264A;
-            --border-color: #C0D684;
-            --accent-color: #3D0B37;
-            --accent-hover: #63264A;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --text-primary: #23395d;
+            --text-secondary: #203354;
+            --border-color: #1c2e4a;
+            --accent-color: #23395d;
+            --accent-hover: #203354;
             --card-bg: #ffffff;
-            --shadow: rgba(61, 11, 55, 0.1);
-            --success-bg: #CBEAA6;
-            --success-text: #3D0B37;
+            --shadow: rgba(35, 57, 93, 0.1);
+            --success-bg: #d4edda;
+            --success-text: #155724;
             --error-bg: #f8d7da;
             --error-text: #721c24;
-            --gradient-primary: linear-gradient(135deg, #C0D684 0%, #CBEAA6 100%);
-            --gradient-secondary: linear-gradient(135deg, #63264A 0%, #3D0B37 100%);
-            --glass-bg: rgba(243, 249, 210, 0.95);
-            --glass-border: rgba(192, 214, 132, 0.3);
+            --gradient-primary: linear-gradient(135deg, #23395d 0%, #203354 100%);
+            --gradient-secondary: linear-gradient(135deg, #1c2e4a 0%, #192841 100%);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(35, 57, 93, 0.2);
         }
 
         [data-theme="dark"] {
-            --bg-primary: #2E1C2B;
-            --bg-secondary: #4A1942;
-            --text-primary: #EAEAEA;
-            --text-secondary: #cccccc;
-            --border-color: #893168;
-            --accent-color: #EAEAEA;
-            --accent-hover: #cccccc;
-            --card-bg: rgba(46, 28, 43, 0.9);
-            --shadow: rgba(5, 4, 4, 0.3);
+            --bg-primary: #152238;
+            --bg-secondary: #192841;
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0e0;
+            --border-color: #1c2e4a;
+            --accent-color: #ffffff;
+            --accent-hover: #e0e0e0;
+            --card-bg: rgba(32, 51, 84, 0.9);
+            --shadow: rgba(0, 0, 0, 0.3);
             --success-bg: #1e4d2b;
             --success-text: #4ade80;
             --error-bg: #4d1e1e;
             --error-text: #f87171;
-            --gradient-primary: linear-gradient(135deg, #893168 0%, #4A1942 100%);
-            --gradient-secondary: linear-gradient(135deg, #4A1942 0%, #2E1C2B 100%);
-            --glass-bg: rgba(46, 28, 43, 0.25);
-            --glass-border: rgba(137, 49, 104, 0.1);
+            --gradient-primary: linear-gradient(135deg, #23395d 0%, #203354 100%);
+            --gradient-secondary: linear-gradient(135deg, #1c2e4a 0%, #152238 100%);
+            --glass-bg: rgba(32, 51, 84, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.1);
         }
 
         * {
@@ -300,6 +300,60 @@
         
         .form-group input::placeholder {
             color: var(--text-secondary);
+        }
+        
+        /* Remember Me Checkbox */
+        .remember-me {
+            margin-bottom: 20px;
+        }
+        
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 500;
+            user-select: none;
+        }
+        
+        .checkbox-label input[type="checkbox"] {
+            display: none;
+        }
+        
+        .checkmark {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--glass-border);
+            border-radius: 4px;
+            margin-right: 10px;
+            position: relative;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+        
+        .checkbox-label:hover .checkmark {
+            border-color: var(--accent-color);
+            transform: scale(1.05);
+        }
+        
+        .checkbox-label input[type="checkbox"]:checked + .checkmark {
+            background: var(--gradient-primary);
+            border-color: transparent;
+        }
+        
+        .checkbox-label input[type="checkbox"]:checked + .checkmark::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
         }
         
         .submit-btn {
@@ -570,6 +624,14 @@
                 <div class="form-group">
                     <label for="password">Şifre</label>
                     <input type="password" id="password" name="password" required>
+                </div>
+                
+                <div class="form-group remember-me">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="remember" name="remember" value="1">
+                        <span class="checkmark"></span>
+                        Beni hatırla
+                    </label>
                 </div>
                 
                 <button type="submit" class="submit-btn">Giriş Yap</button>

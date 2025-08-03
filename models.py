@@ -63,6 +63,61 @@ def init_db():
         )
     ''')
     
+    # Fiyat takip tablosu
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS price_tracking (
+            id TEXT PRIMARY KEY,
+            product_id TEXT NOT NULL,
+            user_id TEXT NOT NULL,
+            current_price TEXT NOT NULL,
+            original_price TEXT NOT NULL,
+            price_change TEXT DEFAULT '0',
+            is_active BOOLEAN DEFAULT 1,
+            alert_price TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            last_checked TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (product_id) REFERENCES products (id),
+            FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+    ''')
+    
+    # Fiyat geçmişi tablosu
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS price_history (
+            id TEXT PRIMARY KEY,
+            product_id TEXT NOT NULL,
+            price TEXT NOT NULL,
+            recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (product_id) REFERENCES products (id)
+        )
+    ''')
+    
+    # Beğeni ve yorum tablosu
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS likes (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            collection_id TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id),
+            FOREIGN KEY (collection_id) REFERENCES collections (id)
+        )
+    ''')
+    
+    # Takip tablosu
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS follows (
+            id TEXT PRIMARY KEY,
+            follower_id TEXT NOT NULL,
+            following_id TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (follower_id) REFERENCES users (id),
+            FOREIGN KEY (following_id) REFERENCES users (id)
+        )
+    ''')
+    
+
+    
     conn.commit()
     conn.close()
 
@@ -193,6 +248,19 @@ class Product:
         return Product(product_id, user_id, name, price, image, brand, url, datetime.now())
     
     @staticmethod
+    def get_by_id(product_id):
+        """ID ile ürün getir"""
+        conn = sqlite3.connect('favit.db')
+        cursor = conn.cursor()
+        cursor.execute('SELECT * FROM products WHERE id = ?', (product_id,))
+        product_data = cursor.fetchone()
+        conn.close()
+        
+        if product_data:
+            return Product(*product_data)
+        return None
+    
+    @staticmethod
     def delete(product_id, user_id):
         """Ürün sil"""
         conn = sqlite3.connect('favit.db')
@@ -268,6 +336,8 @@ class Collection:
         
         return [Collection(*collection) for collection in collections]
     
+
+    
     def get_products(self):
         """Koleksiyondaki ürünleri getir"""
         conn = sqlite3.connect('favit.db')
@@ -319,4 +389,144 @@ class Collection:
         cursor.execute('DELETE FROM collection_products WHERE collection_id = ?', (self.id,))
         cursor.execute('DELETE FROM collections WHERE id = ?', (self.id,))
         conn.commit()
-        conn.close() 
+        conn.close()
+    
+
+
+class PriceTracking:
+    def __init__(self, id, product_id, user_id, current_price, original_price, price_change, is_active, alert_price, created_at, last_checked):
+        self.id = id
+        self.product_id = product_id
+        self.user_id = user_id
+        self.current_price = current_price
+        self.original_price = original_price
+        self.price_change = price_change
+        self.is_active = is_active
+        self.alert_price = alert_price
+        self.created_at = created_at
+        self.last_checked = last_checked
+    
+    @staticmethod
+    def create(user_id, product_id, current_price, original_price=None, alert_price=None):
+        """Fiyat takibi oluştur"""
+        conn = sqlite3.connect('favit.db')
+        cursor = conn.cursor()
+        
+        tracking_id = str(uuid.uuid4())
+        original_price = original_price or current_price
+        
+        cursor.execute('''
+            INSERT INTO price_tracking (id, user_id, product_id, current_price, original_price, alert_price)
+            VALUES (?, ?, ?, ?, ?, ?)
+        ''', (tracking_id, user_id, product_id, current_price, original_price, alert_price))
+        
+        # Fiyat geçmişine ekle
+        history_id = str(uuid.uuid4())
+        cursor.execute('''
+            INSERT INTO price_history (id, product_id, price)
+            VALUES (?, ?, ?)
+        ''', (history_id, product_id, current_price))
+        
+        conn.commit()
+        conn.close()
+        
+        return tracking_id
+    
+    @staticmethod
+    def get_by_product_and_user(product_id, user_id):
+        """Belirli bir ürün için kullanıcının takip kaydını getir"""
+        conn = sqlite3.connect('favit.db')
+        cursor = conn.cursor()
+        cursor.execute('''
+            SELECT id, product_id, user_id, current_price, price_change, 
+                   original_price, is_active, alert_price, created_at, last_checked
+            FROM price_tracking 
+            WHERE product_id = ? AND user_id = ? AND is_active = 1
+        ''', (product_id, user_id))
+        tracking_data = cursor.fetchone()
+        conn.close()
+        
+        return tracking_data
+    
+    @staticmethod
+    def remove_tracking(tracking_id):
+        """Fiyat takibini kaldır (pasif hale getir)"""
+        conn = sqlite3.connect('favit.db')
+        cursor = conn.cursor()
+        
+        cursor.execute('''
+            UPDATE price_tracking 
+            SET is_active = 0 
+            WHERE id = ?
+        ''', (tracking_id,))
+        
+        conn.commit()
+        conn.close()
+        
+        return True
+    
+    @staticmethod
+    def get_user_tracking(user_id):
+        """Kullanıcının fiyat takiplerini getir"""
+        conn = sqlite3.connect('favit.db')
+        cursor = conn.cursor()
+        cursor.execute('''
+            SELECT pt.id, pt.product_id, pt.user_id, pt.current_price, pt.price_change, 
+                   pt.original_price, pt.is_active, pt.alert_price, pt.created_at, pt.last_checked,
+                   p.name, p.brand, p.image 
+            FROM price_tracking pt
+            JOIN products p ON pt.product_id = p.id
+            WHERE pt.user_id = ? AND pt.is_active = 1
+            ORDER BY pt.created_at DESC
+        ''', (user_id,))
+        tracking_data = cursor.fetchall()
+        conn.close()
+        
+        return tracking_data
+    
+    @staticmethod
+    def update_price(tracking_id, new_price):
+        """Fiyat güncelle"""
+        conn = sqlite3.connect('favit.db')
+        cursor = conn.cursor()
+        
+        # Mevcut fiyatı al
+        cursor.execute('SELECT current_price, original_price FROM price_tracking WHERE id = ?', (tracking_id,))
+        current_data = cursor.fetchone()
+        
+        if current_data:
+            current_price = current_data[0]
+            original_price = current_data[1]
+            
+            # Fiyat değişimini hesapla
+            try:
+                current_num = float(str(current_price).replace('₺', '').replace('TL', '').replace(',', '').strip())
+                new_num = float(str(new_price).replace('₺', '').replace('TL', '').replace(',', '').strip())
+                price_change = new_num - current_num
+            except:
+                price_change = 0
+            
+            # Fiyat takibini güncelle
+            cursor.execute('''
+                UPDATE price_tracking 
+                SET current_price = ?, price_change = ?, last_checked = ?
+                WHERE id = ?
+            ''', (new_price, str(price_change), datetime.now(), tracking_id))
+            
+            # Fiyat geçmişine ekle
+            history_id = str(uuid.uuid4())
+            cursor.execute('''
+                INSERT INTO price_history (id, product_id, price)
+                VALUES (?, ?, ?)
+            ''', (history_id, tracking_id, new_price))
+            
+            conn.commit()
+            conn.close()
+            return True
+        
+        conn.close()
+        return False
+    
+
+
+ 

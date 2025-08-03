@@ -16,42 +16,42 @@
     </style>
     <style>
         :root {
-            --bg-primary: #F3F9D2;
-            --bg-secondary: #CBEAA6;
-            --text-primary: #3D0B37;
-            --text-secondary: #63264A;
-            --border-color: #C0D684;
-            --accent-color: #3D0B37;
-            --accent-hover: #63264A;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --text-primary: #23395d;
+            --text-secondary: #203354;
+            --border-color: #1c2e4a;
+            --accent-color: #23395d;
+            --accent-hover: #203354;
             --card-bg: #ffffff;
-            --shadow: rgba(61, 11, 55, 0.1);
-            --success-bg: #CBEAA6;
-            --success-text: #3D0B37;
+            --shadow: rgba(35, 57, 93, 0.1);
+            --success-bg: #d4edda;
+            --success-text: #155724;
             --error-bg: #f8d7da;
             --error-text: #721c24;
-            --gradient-primary: linear-gradient(135deg, #C0D684 0%, #CBEAA6 100%);
-            --gradient-secondary: linear-gradient(135deg, #63264A 0%, #3D0B37 100%);
-            --glass-bg: rgba(243, 249, 210, 0.95);
-            --glass-border: rgba(192, 214, 132, 0.3);
+            --gradient-primary: linear-gradient(135deg, #23395d 0%, #203354 100%);
+            --gradient-secondary: linear-gradient(135deg, #1c2e4a 0%, #192841 100%);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(35, 57, 93, 0.2);
         }
 
         [data-theme="dark"] {
-            --bg-primary: #0a0a0a;
-            --bg-secondary: #1a1a1a;
+            --bg-primary: #152238;
+            --bg-secondary: #192841;
             --text-primary: #ffffff;
-            --text-secondary: #cccccc;
-            --border-color: #404040;
+            --text-secondary: #e0e0e0;
+            --border-color: #1c2e4a;
             --accent-color: #ffffff;
             --accent-hover: #e0e0e0;
-            --card-bg: rgba(45, 45, 45, 0.9);
+            --card-bg: rgba(32, 51, 84, 0.9);
             --shadow: rgba(0, 0, 0, 0.3);
             --success-bg: #1e4d2b;
             --success-text: #4ade80;
             --error-bg: #4d1e1e;
             --error-text: #f87171;
-            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            --glass-bg: rgba(45, 45, 45, 0.25);
+            --gradient-primary: linear-gradient(135deg, #23395d 0%, #203354 100%);
+            --gradient-secondary: linear-gradient(135deg, #1c2e4a 0%, #152238 100%);
+            --glass-bg: rgba(32, 51, 84, 0.25);
             --glass-border: rgba(255, 255, 255, 0.1);
         }
 
@@ -198,7 +198,6 @@
 
         .header-search:focus-within::before {
             color: var(--accent-color);
-            transform: translateY(-50%) scale(1.1);
         }
 
         .header-search-btn {
@@ -455,6 +454,38 @@
             color: var(--text-primary);
         }
 
+        .price-range-filter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 8px 12px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .price-input {
+            width: 80px;
+            padding: 8px 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .price-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .price-separator {
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
         .products-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -553,8 +584,15 @@
 
         .product-actions {
             display: flex;
+            justify-content: space-between;
+            align-items: center;
             gap: 12px;
-            flex-wrap: wrap;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
         }
 
         .view-btn {
@@ -582,16 +620,17 @@
         }
 
         .delete-btn {
-            background: #f8f8f8;
-            color: var(--text-primary);
-            border: 1px solid var(--border-color);
-            padding: 14px 20px;
-            border-radius: 8px;
-            font-size: 14px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 50%;
+            font-size: 18px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
-            min-height: 44px;
+            min-height: 36px;
+            min-width: 36px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -608,19 +647,18 @@
         }
 
         .add-to-collection-btn {
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            color: var(--text-primary);
-            border: 2px solid var(--glass-border);
-            padding: 12px 20px;
-            border-radius: 12px;
-            font-size: 14px;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 50%;
+            font-size: 18px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 20px var(--shadow);
-            min-height: 44px;
+            box-shadow: 0 2px 10px var(--shadow);
+            min-height: 36px;
+            min-width: 36px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -778,6 +816,303 @@
 
         [data-theme="dark"] .theme-icon {
             transform: rotate(180deg);
+        }
+
+        /* Profile Dropdown Styles */
+        .profile-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-btn {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid var(--glass-border);
+            padding: 12px 20px;
+            border-radius: 25px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--shadow);
+            border-color: var(--accent-color);
+        }
+
+        .profile-icon {
+            font-size: 16px;
+        }
+
+        .profile-name {
+            font-weight: 600;
+        }
+
+        .dropdown-arrow {
+            font-size: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-dropdown.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .profile-dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            min-width: 220px;
+            box-shadow: 0 20px 60px var(--shadow);
+            border-radius: 15px;
+            z-index: 1000;
+            margin-top: 10px;
+            border: 1px solid var(--glass-border);
+            overflow: hidden;
+        }
+
+        .profile-dropdown-content.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            background: none;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .dropdown-item:hover {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--glass-border);
+            margin: 8px 0;
+        }
+
+        .logout-item {
+            color: #ff4757;
+        }
+
+        /* New styles for tracking button */
+        .tracking-btn {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid var(--glass-border);
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 44px;
+        }
+
+        .tracking-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--shadow);
+            border-color: var(--accent-color);
+        }
+
+        .tracking-btn.tracking-active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+        }
+
+        .tracking-text {
+            transition: all 0.3s ease;
+        }
+
+        .tracking-btn.tracking-active .tracking-text {
+            color: white;
+        }
+
+        .tracking-icon {
+            transition: all 0.3s ease;
+        }
+
+        .tracking-btn.tracking-active .tracking-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Notification Dropdown Styles */
+        .notification-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .notification-btn {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid var(--glass-border);
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .notification-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--shadow);
+            border-color: var(--accent-color);
+        }
+
+        .notification-icon {
+            font-size: 24px;
+            color: var(--text-primary);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: bold;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .notification-content {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            min-width: 350px;
+            max-height: 400px;
+            overflow-y: auto;
+            border-radius: 15px;
+            z-index: 1000;
+            margin-top: 10px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 60px var(--shadow);
+            display: none;
+        }
+
+        .notification-content.show {
+            display: block;
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .notification-header h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .mark-all-read {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+
+        .mark-all-read:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .notification-list {
+            padding: 15px 20px;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-item .icon {
+            font-size: 20px;
+            color: var(--accent-color);
+        }
+
+        .notification-item .message {
+            font-size: 14px;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .notification-item .timestamp {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .notification-item.unread {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            padding: 12px 10px;
+        }
+
+        .no-notifications {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
         }
 
         @media (max-width: 768px) {
@@ -985,19 +1320,46 @@
         <div class="header-content">
             <a href="/" class="logo">favit</a>
             <div class="header-search">
-                <input type="text" id="header-search-input" placeholder="ürün ekle" autocomplete="off">
+                <input type="text" id="header-search-input" placeholder="LINK" autocomplete="off">
                 <button type="button" id="header-search-btn" class="header-search-btn" title="Ürün Ekle">➤</button>
             </div>
             <div class="header-actions">
                 <button id="theme-toggle" class="theme-toggle" title="Tema Değiştir">
                     <span class="theme-icon">🌙</span>
                 </button>
-                <a href="/collections" class="nav-btn">Koleksiyonlar</a>
-                <div class="user-info">
-                    <span>👤</span>
-                    <span>{{ current_user.username }}</span>
+                <div class="notification-dropdown">
+                    <button id="notification-btn" class="notification-btn" title="Bildirimler">
+                        <span class="notification-icon">🔔</span>
+                        <span id="notification-badge" class="notification-badge" style="display: none;">0</span>
+                    </button>
+                    <div class="notification-content" id="notification-content">
+                        <div class="notification-header">
+                            <h3>Bildirimler</h3>
+                            <button id="mark-all-read" class="mark-all-read">Tümünü Okundu İşaretle</button>
+                        </div>
+                        <div class="notification-list" id="notification-list">
+                            <div class="no-notifications">Henüz bildirim yok</div>
+                        </div>
+                    </div>
                 </div>
-                <a href="/logout" class="logout-btn">Çıkış</a>
+                <a href="/collections" class="nav-btn">Koleksiyonlar</a>
+                <a href="/price-tracking" class="nav-btn">📊 Fiyat Takip</a>
+                <div class="profile-dropdown">
+                    <button class="profile-btn" id="profile-btn">
+                        <span class="profile-icon">👤</span>
+                        <span class="profile-name">{{ current_user.username }}</span>
+                        <span class="dropdown-arrow">▼</span>
+                    </button>
+                    <div class="profile-dropdown-content" id="profile-dropdown">
+                        <a href="/profile" class="dropdown-item">👤 Hesabım</a>
+                        <a href="/profile/settings" class="dropdown-item">⚙️ Hesap Bilgilerim</a>
+                        <a href="/profile/preferences" class="dropdown-item">🎨 Tercihlerim</a>
+                        <a href="/profile/collections" class="dropdown-item">📁 Koleksiyonlarım</a>
+                        <a href="/profile/favorites" class="dropdown-item">❤️ Favorilerim</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="/logout" class="dropdown-item logout-item">🚪 Çıkış Yap</a>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -1017,44 +1379,14 @@
         {% endwith %}
 
         <div class="welcome-section">
-            <h1 class="welcome-title">Hoş geldin, {{ current_user.username }}!</h1>
-            <p class="welcome-subtitle">Ürünlerini yönet ve paylaş</p>
-            <a href="/profile/{{ current_user.profile_url }}" class="profile-link" target="_blank">
-                Profilimi Görüntüle
-            </a>
+            <h1 class="welcome-title">Merhaba, {{ current_user.username }}!</h1>
+            <p class="welcome-subtitle">Favori ürünlerinizi keşfedin</p>
         </div>
 
         {% if products %}
-            <!-- Search and Filter Section -->
-            <div class="search-filter-section">
-                <div class="search-box">
-                    <input type="text" id="product-search" placeholder="Ürün ara..." class="search-input">
-                    <span class="search-icon">🔍</span>
-                </div>
-                
-                <div class="filter-controls">
-                    <select id="brand-filter" class="filter-select">
-                        <option value="">Tüm Markalar</option>
-                        <option value="zara">Zara</option>
-                        <option value="bershka">Bershka</option>
-                        <option value="mango">Mango</option>
-                        <option value="pullandbear">Pull&Bear</option>
-                        <option value="boyner">Boyner</option>
-                        <option value="other">Diğer</option>
-                    </select>
-                    
-                    <select id="sort-select" class="filter-select">
-                        <option value="newest">En Yeni</option>
-                        <option value="oldest">En Eski</option>
-                        <option value="price-low">Fiyat (Düşük-Yüksek)</option>
-                        <option value="price-high">Fiyat (Yüksek-Düşük)</option>
-                        <option value="name">İsim (A-Z)</option>
-                    </select>
-                </div>
-            </div>
             <div class="products-grid">
                 {% for product in products %}
-                    <div class="product-card">
+                    <div class="product-card" data-product-id="{{ product.id }}">
                         <div class="product-image-container">
                             <img src="{{ product.image }}" alt="{{ product.name }}" class="product-image" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjgwIiBoZWlnaHQ9IjI4MCIgdmlld0JveD0iMCAwIDI4MCAyODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyODAiIGhlaWdodD0iMjgwIiBmaWxsPSIjRjhGOEY4Ii8+CjxwYXRoIGQ9Ik0xNDAgMTQwTDEwMCAxMDBIMTgwTDE0MCAxNDBaIiBmaWxsPSIjQ0NDIi8+Cjx0ZXh0IHg9IjE0MCIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTk5IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiPkfDvHJzZWwgWXVrbMO8PC90ZXh0Pgo8L3N2Zz4K'">
                             <div class="favorite-icon">
@@ -1066,21 +1398,27 @@
                             <h3 class="product-name">{{ product.name }}</h3>
                             <div class="product-price">{{ product.price }}</div>
                             <div class="product-actions">
-                                <a href="{{ product.url }}" target="_blank" class="view-btn">ÜRÜN LİNKİ</a>
-                                <div class="collection-dropdown">
-                                    <button type="button" class="add-to-collection-btn" onclick="toggleDropdown('{{ product.id }}')">Koleksiyona Ekle ▼</button>
-                                    <div class="dropdown-content" id="dropdown-{{ product.id }}">
-                                        {% for collection in current_user.get_collections() %}
-                                            <form method="POST" action="/collections/{{ collection.id }}/add_product/{{ product.id }}" style="display: inline;">
-                                                <button type="submit" class="dropdown-item">{{ collection.name }}</button>
-                                            </form>
-                                        {% endfor %}
-                                        <a href="/collections/create" class="dropdown-item">+ Yeni Koleksiyon</a>
+                                <a href="{{ product.url }}" target="_blank" class="view-btn">Görüntüle</a>
+                                <button type="button" class="tracking-btn" onclick="togglePriceTracking('{{ product.id }}')" data-product-id="{{ product.id }}">
+                                    <span class="tracking-text">Fiyat Takibi Ekle</span>
+                                    <span class="tracking-icon">📊</span>
+                                </button>
+                                <div class="action-buttons">
+                                    <div class="collection-dropdown">
+                                        <button type="button" class="add-to-collection-btn" onclick="toggleDropdown('{{ product.id }}')">+</button>
+                                        <div class="dropdown-content" id="dropdown-{{ product.id }}">
+                                            {% for collection in current_user.get_collections() %}
+                                                <form method="POST" action="/collections/{{ collection.id }}/add_product/{{ product.id }}" style="display: inline;">
+                                                    <button type="submit" class="dropdown-item">{{ collection.name }}</button>
+                                                </form>
+                                            {% endfor %}
+                                            <a href="/collections/create" class="dropdown-item">+ Yeni Koleksiyon</a>
+                                        </div>
                                     </div>
+                                    <form method="POST" action="/delete_product/{{ product.id }}" style="display: inline;">
+                                        <button type="submit" class="delete-btn" onclick="return confirm('Bu ürünü silmek istediğinizden emin misiniz?')" title="Sil">×</button>
+                                    </form>
                                 </div>
-                                <form method="POST" action="/delete_product/{{ product.id }}" style="display: inline;">
-                                    <button type="submit" class="delete-btn" onclick="return confirm('Bu ürünü silmek istediğinizden emin misiniz?')">Sil</button>
-                                </form>
                             </div>
                         </div>
                     </div>
@@ -1102,7 +1440,6 @@
         function addProductFromHeader() {
             const url = headerSearchInput.value.trim();
             if (url) {
-                // Create a form and submit it
                 const form = document.createElement('form');
                 form.method = 'POST';
                 form.action = '/add_product';
@@ -1118,19 +1455,112 @@
             }
         }
         
-        // Header search button click
         if (headerSearchBtn) {
             headerSearchBtn.addEventListener('click', addProductFromHeader);
         }
         
-        // Header search input enter key
         if (headerSearchInput) {
             headerSearchInput.addEventListener('keypress', function(e) {
                 if (e.key === 'Enter') {
-                    e.preventDefault();
                     addProductFromHeader();
                 }
             });
+        }
+
+        // Sayfa yüklendiğinde her ürünün takip durumunu kontrol et
+        document.addEventListener('DOMContentLoaded', function() {
+            const productCards = document.querySelectorAll('.product-card');
+            productCards.forEach(card => {
+                const productId = card.dataset.productId;
+                checkTrackingStatus(productId);
+            });
+        });
+
+        // Fiyat takip durumunu kontrol et
+        function checkTrackingStatus(productId) {
+            fetch(`/product/${productId}/tracking-status`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateTrackingButton(productId, data.is_tracked);
+                    }
+                })
+                .catch(error => {
+                    console.error('Takip durumu kontrol hatası:', error);
+                });
+        }
+
+        // Fiyat takip butonunu güncelle
+        function updateTrackingButton(productId, isTracked) {
+            const button = document.querySelector(`[data-product-id="${productId}"] .tracking-btn`);
+            const textSpan = button.querySelector('.tracking-text');
+            const iconSpan = button.querySelector('.tracking-icon');
+            
+            if (isTracked) {
+                button.classList.add('tracking-active');
+                textSpan.textContent = 'Takibi Durdur';
+                iconSpan.textContent = '📈';
+            } else {
+                button.classList.remove('tracking-active');
+                textSpan.textContent = 'Fiyat Takibi Ekle';
+                iconSpan.textContent = '📊';
+            }
+        }
+
+        // Fiyat takibini aç/kapat
+        function togglePriceTracking(productId) {
+            const button = document.querySelector(`[data-product-id="${productId}"] .tracking-btn`);
+            const isTracked = button.classList.contains('tracking-active');
+            
+            const url = isTracked 
+                ? `/product/${productId}/remove-from-tracking`
+                : `/product/${productId}/add-to-tracking`;
+            
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateTrackingButton(productId, !isTracked);
+                    
+                    // Başarı mesajı göster
+                    showMessage(data.message, 'success');
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Fiyat takip hatası:', error);
+                showMessage('Bir hata oluştu', 'error');
+            });
+        }
+
+        // Mesaj göster
+        function showMessage(message, type) {
+            const flashContainer = document.querySelector('.flash-messages') || createFlashContainer();
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flash-message flash-${type}`;
+            messageDiv.textContent = message;
+            
+            flashContainer.appendChild(messageDiv);
+            
+            // 3 saniye sonra mesajı kaldır
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        // Flash container oluştur
+        function createFlashContainer() {
+            const container = document.createElement('div');
+            container.className = 'flash-messages';
+            document.querySelector('.main-content').insertBefore(container, document.querySelector('.welcome-section'));
+            return container;
         }
         
         // Collection dropdown functionality
@@ -1160,6 +1590,26 @@
                 dropdowns.forEach(dropdown => {
                     dropdown.style.display = 'none';
                 });
+            }
+        });
+        
+        // Profile dropdown functionality
+        const profileBtn = document.getElementById('profile-btn');
+        const profileDropdown = document.getElementById('profile-dropdown');
+        
+        if (profileBtn) {
+            profileBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('show');
+                profileBtn.classList.toggle('active');
+            });
+        }
+        
+        // Close profile dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.profile-dropdown')) {
+                profileDropdown.classList.remove('show');
+                profileBtn.classList.remove('active');
             }
         });
         
@@ -1193,15 +1643,21 @@
         // Search and Filter Functionality
         const productSearch = document.getElementById('product-search');
         const brandFilter = document.getElementById('brand-filter');
+        const categoryFilter = document.getElementById('category-filter');
         const sortSelect = document.getElementById('sort-select');
+        const minPriceInput = document.getElementById('min-price');
+        const maxPriceInput = document.getElementById('max-price');
         const productCards = document.querySelectorAll('.product-card');
 
         function filterAndSortProducts() {
             const searchTerm = productSearch.value.toLowerCase();
             const selectedBrand = brandFilter.value.toLowerCase();
+            const selectedCategory = categoryFilter.value.toLowerCase();
             const sortBy = sortSelect.value;
+            const minPrice = parseFloat(minPriceInput.value) || 0;
+            const maxPrice = parseFloat(maxPriceInput.value) || Infinity;
 
-            console.log('Filtering and sorting:', { searchTerm, selectedBrand, sortBy });
+            console.log('Filtering and sorting:', { searchTerm, selectedBrand, selectedCategory, sortBy, minPrice, maxPrice });
 
             // Get all products and convert to array for sorting
             let products = Array.from(productCards);
@@ -1220,6 +1676,36 @@
                 products = products.filter(card => {
                     const brand = card.querySelector('.product-brand').textContent.toLowerCase();
                     return brand.includes(selectedBrand);
+                });
+            }
+
+            // Filter by category (based on product name/brand)
+            if (selectedCategory) {
+                products = products.filter(card => {
+                    const name = card.querySelector('.product-name').textContent.toLowerCase();
+                    const brand = card.querySelector('.product-brand').textContent.toLowerCase();
+                    
+                    // Simple category detection
+                    if (selectedCategory === 'giyim') {
+                        return name.includes('tişört') || name.includes('pantolon') || name.includes('elbise') || 
+                               name.includes('gömlek') || name.includes('ceket') || name.includes('mont');
+                    } else if (selectedCategory === 'ayakkabi') {
+                        return name.includes('ayakkabı') || name.includes('sandalet') || name.includes('bot');
+                    } else if (selectedCategory === 'aksesuar') {
+                        return name.includes('çanta') || name.includes('cüzdan') || name.includes('saat');
+                    } else if (selectedCategory === 'spor') {
+                        return name.includes('spor') || name.includes('forma') || name.includes('atlet');
+                    }
+                    return true;
+                });
+            }
+
+            // Filter by price range
+            if (minPrice > 0 || maxPrice < Infinity) {
+                products = products.filter(card => {
+                    const priceText = card.querySelector('.product-price').textContent;
+                    const price = parseFloat(priceText.replace(/[^\d.,]/g, '').replace(',', '.')) || 0;
+                    return price >= minPrice && price <= maxPrice;
                 });
             }
 
@@ -1244,6 +1730,14 @@
                             return priceA - priceB;
                         case 'price-high':
                             return priceB - priceA;
+                        case 'popular':
+                            // Simple popularity based on brand
+                            const brandA = a.querySelector('.product-brand').textContent.toLowerCase();
+                            const brandB = b.querySelector('.product-brand').textContent.toLowerCase();
+                            const popularBrands = ['zara', 'mango', 'bershka'];
+                            const scoreA = popularBrands.includes(brandA) ? 1 : 0;
+                            const scoreB = popularBrands.includes(brandB) ? 1 : 0;
+                            return scoreB - scoreA;
                         default:
                             return 0;
                     }
@@ -1268,6 +1762,221 @@
         productSearch.addEventListener('input', filterAndSortProducts);
         brandFilter.addEventListener('change', filterAndSortProducts);
         sortSelect.addEventListener('change', filterAndSortProducts);
+
+        // Bildirim sistemi
+        const notificationBtn = document.getElementById('notification-btn');
+        const notificationContent = document.getElementById('notification-content');
+        const notificationBadge = document.getElementById('notification-badge');
+        const notificationList = document.getElementById('notification-list');
+        const markAllReadBtn = document.getElementById('mark-all-read');
+
+        // Bildirimleri yükle
+        function loadNotifications() {
+            fetch('/notifications')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateNotificationBadge(data.unread_count);
+                        updateNotificationList(data.notifications);
+                    }
+                })
+                .catch(error => {
+                    console.error('Bildirim yükleme hatası:', error);
+                });
+        }
+
+        // Bildirim rozetini güncelle
+        function updateNotificationBadge(count) {
+            if (count > 0) {
+                notificationBadge.textContent = count;
+                notificationBadge.style.display = 'flex';
+            } else {
+                notificationBadge.style.display = 'none';
+            }
+        }
+
+        // Bildirim listesini güncelle
+        function updateNotificationList(notifications) {
+            if (notifications.length === 0) {
+                notificationList.innerHTML = '<div class="no-notifications">Henüz bildirim yok</div>';
+                return;
+            }
+
+            notificationList.innerHTML = '';
+            notifications.forEach(notification => {
+                const notificationItem = document.createElement('div');
+                notificationItem.className = `notification-item ${notification.is_read ? '' : 'unread'}`;
+                notificationItem.innerHTML = `
+                    <div class="icon">${getNotificationIcon(notification.type)}</div>
+                    <div class="content">
+                        <div class="message">${notification.message}</div>
+                        <div class="timestamp">${notification.timestamp}</div>
+                    </div>
+                `;
+                notificationList.appendChild(notificationItem);
+            });
+        }
+
+        // Bildirim ikonunu al
+        function getNotificationIcon(type) {
+            switch (type) {
+                case 'price_drop':
+                    return '📉';
+                case 'price_increase':
+                    return '📈';
+                case 'price_alert':
+                    return '🚨';
+                default:
+                    return '🔔';
+            }
+        }
+
+        // Bildirim dropdown'ını aç/kapat
+        notificationBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            notificationContent.classList.toggle('show');
+            loadNotifications(); // Her açılışta bildirimleri yenile
+        });
+
+        // Dışarı tıklandığında kapat
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.notification-dropdown')) {
+                notificationContent.classList.remove('show');
+            }
+        });
+
+        // Tümünü okundu işaretle
+        markAllReadBtn.addEventListener('click', function() {
+            fetch('/notifications/mark-all-read', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadNotifications(); // Bildirimleri yenile
+                }
+            })
+            .catch(error => {
+                console.error('Bildirim işaretleme hatası:', error);
+            });
+        });
+
+        // Otomatik fiyat güncelleme ve bildirim kontrolü
+        function checkPriceUpdates() {
+            fetch('/price-tracking/update-prices')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.notifications && data.notifications.length > 0) {
+                        // Yeni bildirimler varsa göster
+                        data.notifications.forEach(notification => {
+                            showToastNotification(notification.message, notification.type);
+                        });
+                        
+                        // Bildirim sayısını güncelle
+                        loadNotifications();
+                    }
+                })
+                .catch(error => {
+                    console.error('Fiyat güncelleme hatası:', error);
+                });
+        }
+
+        // Toast bildirimi göster
+        function showToastNotification(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            toast.innerHTML = `
+                <div class="toast-icon">${getNotificationIcon(type)}</div>
+                <div class="toast-message">${message}</div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Animasyon için setTimeout
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 100);
+            
+            // 5 saniye sonra kaldır
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 5000);
+        }
+
+        // Sayfa yüklendiğinde bildirimleri yükle
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNotifications();
+            
+            // Her 30 saniyede bir fiyat güncellemesi kontrol et
+            setInterval(checkPriceUpdates, 30000);
+        });
+
     </script>
+
+    <style>
+        /* Toast Notification Styles */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 20px 60px var(--shadow);
+            z-index: 10000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            max-width: 350px;
+        }
+
+        .toast-notification.show {
+            transform: translateX(0);
+        }
+
+        .toast-icon {
+            font-size: 24px;
+        }
+
+        .toast-message {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .toast-price_drop {
+            border-left: 4px solid #4ade80;
+        }
+
+        .toast-price_increase {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .toast-price_alert {
+            border-left: 4px solid #ef4444;
+        }
+
+        /* Notification item styles */
+        .notification-item .content {
+            flex: 1;
+        }
+
+        .notification-item .message {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .notification-item.unread .message {
+            font-weight: 700;
+        }
+    </style>
 </body>
 </html> 

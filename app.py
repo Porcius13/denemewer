@@ -755,11 +755,28 @@ async def scrape_product(url):
                     print(f"[HATA] Görsel çekilemedi: {e}")
                     image = None
 
-                # Fiyat çek - Boyner'deki başarılı yaklaşım
+                # Fiyat çek - İndirimli fiyat öncelikli
                 price = None
                 try:
-                    price_selectors = [
+                    # İndirimli fiyat öncelikli selector'lar
+                    discount_price_selectors = [
+                        '.price-current',
+                        '.sale-price',
+                        '.discount-price',
+                        '.price-sale',
                         '.product-sale',
+                        '.current-price',
+                        '.final-price',
+                        '.price-final',
+                        '[data-testid="current-price"]',
+                        '[data-testid="sale-price"]',
+                        '[class*="current"][class*="price"]',
+                        '[class*="sale"][class*="price"]',
+                        '[class*="discount"][class*="price"]'
+                    ]
+                    
+                    # Genel fiyat selector'ları
+                    general_price_selectors = [
                         '.product-price',
                         '.price',
                         'span.price',
@@ -772,23 +789,46 @@ async def scrape_product(url):
                         'p'
                     ]
                     
-                    for selector in price_selectors:
+                    # Önce indirimli fiyat ara
+                    for selector in discount_price_selectors:
                         try:
                             price_elements = await page.query_selector_all(selector)
                             for element in price_elements:
                                 text = await element.text_content()
                                 if text and ('₺' in text or 'TL' in text):
-                                    # Fiyat regex'i - Boyner'deki başarılı pattern
+                                    # İndirimli fiyat regex'i
                                     price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
                                     match = price_pattern.search(text)
                                     if match:
                                         price = match.group(1)
+                                        print(f"[DEBUG] İndirimli fiyat bulundu: {price}")
                                         break
-                            
                             if price:
                                 break
                         except:
                             continue
+                    
+                    # İndirimli fiyat bulunamadıysa genel fiyat ara
+                    if not price:
+                        for selector in general_price_selectors:
+                            try:
+                                price_elements = await page.query_selector_all(selector)
+                                for element in price_elements:
+                                    text = await element.text_content()
+                                    if text and ('₺' in text or 'TL' in text):
+                                        # Fiyat regex'i
+                                        price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                        match = price_pattern.search(text)
+                                        if match:
+                                            price = match.group(1)
+                                            print(f"[DEBUG] Genel fiyat bulundu: {price}")
+                                            break
+                                if price:
+                                    break
+                            except:
+                                continue
+                    
+
                     
                     # Regex fallback - Boyner'deki başarılı yaklaşım
                     if not price:
@@ -802,7 +842,70 @@ async def scrape_product(url):
                     
                     # Site-spesifik fiyat çekme
                     if not price or price == "Fiyat bulunamadı":
-                        if "catiuniform.com" in url:
+                        if "zara.com" in url:
+                            # Zara için özel fiyat selector'ları - İndirimli fiyat öncelikli
+                            zara_price_selectors = [
+                                '[data-testid="product-price"]',  # Ana fiyat
+                                '.price-current',  # İndirimli fiyat
+                                '.sale-price',  # İndirimli fiyat
+                                '.discount-price',  # İndirimli fiyat
+                                '.price-sale',  # İndirimli fiyat
+                                '.product-price',  # Genel fiyat
+                                '.price',  # Genel fiyat
+                                '[class*="price"]'  # Genel fiyat
+                            ]
+                            
+                            for selector in zara_price_selectors:
+                                try:
+                                    price_elements = await page.query_selector_all(selector)
+                                    for element in price_elements:
+                                        text = await element.text_content()
+                                        if text and ('₺' in text or 'TL' in text):
+                                            # İndirimli fiyat kontrolü
+                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                            match = price_pattern.search(text)
+                                            if match:
+                                                price = match.group(1)
+                                                print(f"[DEBUG] Zara fiyat bulundu: {price}")
+                                                break
+                                    if price and price != "Fiyat bulunamadı":
+                                        break
+                                except Exception as e:
+                                    print(f"[DEBUG] Zara fiyat selector hatası: {e}")
+                                    continue
+                        
+                        elif "mango.com" in url:
+                            # Mango için özel fiyat selector'ları - İndirimli fiyat öncelikli
+                            mango_price_selectors = [
+                                '[data-testid="product-price"]',  # Ana fiyat
+                                '.price-current',  # İndirimli fiyat
+                                '.sale-price',  # İndirimli fiyat
+                                '.discount-price',  # İndirimli fiyat
+                                '.price-sale',  # İndirimli fiyat
+                                '.product-price',  # Genel fiyat
+                                '.price',  # Genel fiyat
+                                '[class*="price"]'  # Genel fiyat
+                            ]
+                            
+                            for selector in mango_price_selectors:
+                                try:
+                                    price_elements = await page.query_selector_all(selector)
+                                    for element in price_elements:
+                                        text = await element.text_content()
+                                        if text and ('₺' in text or 'TL' in text):
+                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                            match = price_pattern.search(text)
+                                            if match:
+                                                price = match.group(1)
+                                                print(f"[DEBUG] Mango fiyat bulundu: {price}")
+                                                break
+                                    if price and price != "Fiyat bulunamadı":
+                                        break
+                                except Exception as e:
+                                    print(f"[DEBUG] Mango fiyat selector hatası: {e}")
+                                    continue
+                        
+                        elif "catiuniform.com" in url:
                             # Çatı Uniform için özel fiyat selector'ları
                             cati_price_selectors = [
                                 '.price',
@@ -827,6 +930,37 @@ async def scrape_product(url):
                                 except:
                                     continue
                         
+                        elif "bershka.com" in url:
+                            # Bershka için özel fiyat selector'ları - İndirimli fiyat öncelikli
+                            bershka_price_selectors = [
+                                '[data-testid="product-price"]',  # Ana fiyat
+                                '.price-current',  # İndirimli fiyat
+                                '.sale-price',  # İndirimli fiyat
+                                '.discount-price',  # İndirimli fiyat
+                                '.price-sale',  # İndirimli fiyat
+                                '.product-price',  # Genel fiyat
+                                '.price',  # Genel fiyat
+                                '[class*="price"]'  # Genel fiyat
+                            ]
+                            
+                            for selector in bershka_price_selectors:
+                                try:
+                                    price_elements = await page.query_selector_all(selector)
+                                    for element in price_elements:
+                                        text = await element.text_content()
+                                        if text and ('₺' in text or 'TL' in text):
+                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                            match = price_pattern.search(text)
+                                            if match:
+                                                price = match.group(1)
+                                                print(f"[DEBUG] Bershka fiyat bulundu: {price}")
+                                                break
+                                    if price and price != "Fiyat bulunamadı":
+                                        break
+                                except Exception as e:
+                                    print(f"[DEBUG] Bershka fiyat selector hatası: {e}")
+                                    continue
+                        
                         elif "mavi.com" in url:
                             # Mavi için özel fiyat selector'ları
                             mavi_price_selectors = [
@@ -849,6 +983,37 @@ async def scrape_product(url):
                                     if price and price != "Fiyat bulunamadı":
                                         break
                                 except:
+                                    continue
+                        
+                        elif "pullandbear.com" in url:
+                            # Pull&Bear için özel fiyat selector'ları - İndirimli fiyat öncelikli
+                            pullandbear_price_selectors = [
+                                '[data-testid="product-price"]',  # Ana fiyat
+                                '.price-current',  # İndirimli fiyat
+                                '.sale-price',  # İndirimli fiyat
+                                '.discount-price',  # İndirimli fiyat
+                                '.price-sale',  # İndirimli fiyat
+                                '.product-price',  # Genel fiyat
+                                '.price',  # Genel fiyat
+                                '[class*="price"]'  # Genel fiyat
+                            ]
+                            
+                            for selector in pullandbear_price_selectors:
+                                try:
+                                    price_elements = await page.query_selector_all(selector)
+                                    for element in price_elements:
+                                        text = await element.text_content()
+                                        if text and ('₺' in text or 'TL' in text):
+                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                            match = price_pattern.search(text)
+                                            if match:
+                                                price = match.group(1)
+                                                print(f"[DEBUG] Pull&Bear fiyat bulundu: {price}")
+                                                break
+                                    if price and price != "Fiyat bulunamadı":
+                                        break
+                                except Exception as e:
+                                    print(f"[DEBUG] Pull&Bear fiyat selector hatası: {e}")
                                     continue
                         
                         elif "ontrailstore.com" in url:
@@ -974,8 +1139,83 @@ def dashboard():
     products = current_user.get_products()
     return render_template("dashboard.html", products=products)
 
+@app.route("/profile")
+@login_required
+def profile():
+    """Kullanıcının profil sayfası"""
+    return render_template("profile.html", user=current_user)
+
+@app.route("/profile/settings", methods=["GET", "POST"])
+@login_required
+def profile_settings():
+    """Hesap ayarları sayfası"""
+    if request.method == "POST":
+        username = request.form.get("username")
+        email = request.form.get("email")
+        current_password = request.form.get("current_password")
+        new_password = request.form.get("new_password")
+        
+        if username and username != current_user.username:
+            if User.get_by_username(username):
+                flash("Bu kullanıcı adı zaten kullanılıyor", "error")
+            else:
+                current_user.username = username
+                current_user.save()
+                flash("Kullanıcı adı güncellendi", "success")
+        
+        if email and email != current_user.email:
+            if User.get_by_email(email):
+                flash("Bu e-posta adresi zaten kullanılıyor", "error")
+            else:
+                current_user.email = email
+                current_user.save()
+                flash("E-posta adresi güncellendi", "success")
+        
+        if current_password and new_password:
+            if current_user.check_password(current_password):
+                current_user.set_password(new_password)
+                current_user.save()
+                flash("Şifre güncellendi", "success")
+            else:
+                flash("Mevcut şifre yanlış", "error")
+    
+    return render_template("profile_settings.html", user=current_user)
+
+@app.route("/profile/preferences", methods=["GET", "POST"])
+@login_required
+def profile_preferences():
+    """Kullanıcı tercihleri sayfası"""
+    if request.method == "POST":
+        theme = request.form.get("theme", "light")
+        language = request.form.get("language", "tr")
+        notifications = request.form.get("notifications", "off") == "on"
+        
+        # Tercihleri kaydet (şimdilik session'da)
+        session['user_theme'] = theme
+        session['user_language'] = language
+        session['user_notifications'] = notifications
+        
+        flash("Tercihleriniz güncellendi", "success")
+    
+    return render_template("profile_preferences.html", user=current_user)
+
+@app.route("/profile/collections")
+@login_required
+def profile_collections():
+    """Kullanıcının koleksiyonları sayfası"""
+    collections = Collection.get_user_collections(current_user.id)
+    return render_template("profile_collections.html", collections=collections)
+
+@app.route("/profile/favorites")
+@login_required
+def profile_favorites():
+    """Kullanıcının favorileri sayfası"""
+    products = Product.get_user_products(current_user.id)
+    return render_template("profile_favorites.html", products=products)
+
 @app.route("/profile/<profile_url>")
 def public_profile(profile_url):
+    """Kullanıcının public profilini göster"""
     user = User.get_by_profile_url(profile_url)
     if not user:
         flash("Kullanıcı bulunamadı", "error")
@@ -992,10 +1232,11 @@ def login():
     if request.method == "POST":
         username = request.form.get("username")
         password = request.form.get("password")
+        remember = request.form.get("remember") == "1"
         
         user = User.get_by_username(username)
         if user and user.check_password(password):
-            login_user(user)
+            login_user(user, remember=remember)
             flash("Başarıyla giriş yaptınız!", "success")
             return redirect(url_for("dashboard"))
         else:
@@ -1188,7 +1429,403 @@ def public_collection(share_url):
     products = collection.get_products()
     return render_template("public_collection.html", collection=collection, user=user, products=products)
 
+@app.route("/price-tracking")
+@login_required
+def price_tracking():
+    """Fiyat takip ana sayfası"""
+    from models import PriceTracking
+    
+    # Kullanıcının fiyat takiplerini getir
+    tracking_items = PriceTracking.get_user_tracking(current_user.id)
+    
+    # İstatistikleri hesapla
+    tracking_stats = {
+        'total_products': len(tracking_items),
+        'active_alerts': sum(1 for item in tracking_items if item[7]),  # alert_price
+        'price_drops': sum(1 for item in tracking_items if float(item[4] or 0) < 0),  # price_change
+        'total_savings': abs(sum(float(item[4] or 0) for item in tracking_items if float(item[4] or 0) < 0))
+    }
+    
+    return render_template("price_tracking.html", 
+                         tracking_items=tracking_items, 
+                         tracking_stats=tracking_stats)
 
+@app.route("/price-tracking/add", methods=["POST"])
+@login_required
+def add_price_tracking():
+    """Yeni fiyat takibi ekle"""
+    from models import PriceTracking, Product
+    
+    product_name = request.form.get("product_name")
+    current_price = request.form.get("current_price")
+    alert_price = request.form.get("alert_price")
+    
+    if not product_name or not current_price:
+        flash("Ürün adı ve fiyat gereklidir", "error")
+        return redirect(url_for("price_tracking"))
+    
+    try:
+        # Önce ürünü oluştur
+        product = Product.create(
+            user_id=current_user.id,
+            name=product_name,
+            price=current_price,
+            image=None,
+            brand="Bilinmeyen",
+            url="#"
+        )
+        
+        # Fiyat takibini oluştur
+        PriceTracking.create(
+            user_id=current_user.id,
+            product_id=product.id,
+            current_price=current_price,
+            alert_price=alert_price if alert_price else None
+        )
+        
+        flash("Fiyat takibi başarıyla eklendi", "success")
+        
+    except Exception as e:
+        flash(f"Fiyat takibi eklenirken hata oluştu: {str(e)}", "error")
+    
+    return redirect(url_for("price_tracking"))
+
+@app.route("/price-tracking/<tracking_id>/history")
+@login_required
+def get_price_history(tracking_id):
+    """Fiyat geçmişini JSON olarak döndür"""
+    import sqlite3
+    from datetime import datetime, timedelta
+    
+    conn = sqlite3.connect('favit.db')
+    cursor = conn.cursor()
+    
+    # Son 30 günün fiyat geçmişini getir
+    thirty_days_ago = datetime.now() - timedelta(days=30)
+    
+    cursor.execute('''
+        SELECT price, recorded_at 
+        FROM price_history 
+        WHERE product_id = ? AND recorded_at >= ?
+        ORDER BY recorded_at ASC
+    ''', (tracking_id, thirty_days_ago))
+    
+    history_data = cursor.fetchall()
+    conn.close()
+    
+    # Veriyi Chart.js için formatla
+    labels = []
+    prices = []
+    
+    for price, recorded_at in history_data:
+        # Tarihi formatla
+        if isinstance(recorded_at, str):
+            dt = datetime.fromisoformat(recorded_at.replace('Z', '+00:00'))
+        else:
+            dt = recorded_at
+        
+        labels.append(dt.strftime('%d.%m'))
+        prices.append(float(price.replace('₺', '').replace('TL', '').replace(',', '').strip()))
+    
+    return jsonify({
+        'labels': labels,
+        'prices': prices
+    })
+
+@app.route("/price-tracking/update-alert", methods=["POST"])
+@login_required
+def update_price_alert():
+    """Fiyat alarmını güncelle"""
+    import sqlite3
+    
+    tracking_id = request.form.get("tracking_id")
+    alert_price = request.form.get("alert_price")
+    
+    if not tracking_id:
+        return jsonify({"success": False, "message": "Takip ID gerekli"})
+    
+    try:
+        conn = sqlite3.connect('favit.db')
+        cursor = conn.cursor()
+        
+        cursor.execute('''
+            UPDATE price_tracking 
+            SET alert_price = ? 
+            WHERE id = ? AND user_id = ?
+        ''', (alert_price, tracking_id, current_user.id))
+        
+        conn.commit()
+        conn.close()
+        
+        return jsonify({"success": True})
+        
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)})
+
+@app.route("/price-tracking/<tracking_id>/remove", methods=["DELETE"])
+@login_required
+def remove_price_tracking(tracking_id):
+    """Fiyat takibini kaldır"""
+    import sqlite3
+    
+    try:
+        conn = sqlite3.connect('favit.db')
+        cursor = conn.cursor()
+        
+        cursor.execute('''
+            UPDATE price_tracking 
+            SET is_active = 0 
+            WHERE id = ? AND user_id = ?
+        ''', (tracking_id, current_user.id))
+        
+        conn.commit()
+        conn.close()
+        
+        return jsonify({"success": True})
+        
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)})
+
+@app.route("/price-tracking/update-prices")
+@login_required
+def update_prices():
+    """Otomatik fiyat güncellemesi simüle et"""
+    from models import PriceTracking
+    import random
+    
+    tracking_items = PriceTracking.get_user_tracking(current_user.id)
+    updated_count = 0
+    notifications = []
+    
+    for item in tracking_items:
+        tracking_id = item[0]
+        current_price = float(item[3] or 0)
+        original_price = float(item[5] or 0)
+        alert_price = float(item[7] or 0) if item[7] else None
+        
+        # Simüle edilmiş fiyat değişimi (-%10 ile +%5 arası)
+        price_change = random.uniform(-0.1, 0.05)
+        new_price = current_price * (1 + price_change)
+        
+        # Fiyatı güncelle
+        PriceTracking.update_price(tracking_id, new_price)
+        updated_count += 1
+        
+        # Bildirim kontrolü
+        if new_price < current_price:
+            # Fiyat düştü
+            notifications.append({
+                'type': 'price_drop',
+                'message': f"📉 {item[10]} ürününün fiyatı {current_price:.2f}₺'den {new_price:.2f}₺'ye düştü!",
+                'product_name': item[10],
+                'old_price': current_price,
+                'new_price': new_price
+            })
+        
+        elif new_price > current_price:
+            # Fiyat yükseldi
+            notifications.append({
+                'type': 'price_increase',
+                'message': f"📈 {item[10]} ürününün fiyatı {current_price:.2f}₺'den {new_price:.2f}₺'ye yükseldi.",
+                'product_name': item[10],
+                'old_price': current_price,
+                'new_price': new_price
+            })
+        
+        # Alarm kontrolü
+        if alert_price and new_price <= alert_price:
+            notifications.append({
+                'type': 'price_alert',
+                'message': f"🚨 {item[10]} ürünü alarm fiyatına ({alert_price:.2f}₺) ulaştı! Şu anki fiyat: {new_price:.2f}₺",
+                'product_name': item[10],
+                'alert_price': alert_price,
+                'current_price': new_price
+            })
+    
+    return jsonify({
+        "success": True, 
+        "updated": updated_count > 0,
+        "notifications": notifications
+    })
+
+# Bildirim sistemi için yeni rotalar
+@app.route("/notifications")
+@login_required
+def get_notifications():
+    """Kullanıcının bildirimlerini getir"""
+    from models import PriceTracking
+    import random
+    
+    # Simüle edilmiş bildirimler (gerçek uygulamada veritabanından gelecek)
+    notifications = []
+    
+    # Son fiyat güncellemelerinden bildirimler oluştur
+    tracking_items = PriceTracking.get_user_tracking(current_user.id)
+    
+    for item in tracking_items:
+        current_price = float(item[3] or 0)
+        original_price = float(item[5] or 0)
+        alert_price = float(item[7] or 0) if item[7] else None
+        
+        # Fiyat değişimi hesapla
+        price_change = current_price - original_price
+        change_percent = (price_change / original_price) * 100 if original_price > 0 else 0
+        
+        if price_change < 0:
+            # Fiyat düştü
+            notifications.append({
+                'id': f"notif_{len(notifications)}",
+                'type': 'price_drop',
+                'title': 'Fiyat Düştü! 📉',
+                'message': f"{item[10]} ürününün fiyatı %{abs(change_percent):.1f} düştü",
+                'details': f"Eski fiyat: {original_price:.2f}₺ → Yeni fiyat: {current_price:.2f}₺",
+                'product_name': item[10],
+                'timestamp': item[9] if item[9] else 'Şimdi',
+                'is_read': False
+            })
+        elif price_change > 0:
+            # Fiyat yükseldi
+            notifications.append({
+                'id': f"notif_{len(notifications)}",
+                'type': 'price_increase',
+                'title': 'Fiyat Yükseldi 📈',
+                'message': f"{item[10]} ürününün fiyatı %{change_percent:.1f} yükseldi",
+                'details': f"Eski fiyat: {original_price:.2f}₺ → Yeni fiyat: {current_price:.2f}₺",
+                'product_name': item[10],
+                'timestamp': item[9] if item[9] else 'Şimdi',
+                'is_read': False
+            })
+        
+        # Alarm kontrolü
+        if alert_price and current_price <= alert_price:
+            notifications.append({
+                'id': f"notif_{len(notifications)}",
+                'type': 'price_alert',
+                'title': 'Fiyat Alarmı! 🚨',
+                'message': f"{item[10]} ürünü alarm fiyatına ulaştı",
+                'details': f"Alarm fiyatı: {alert_price:.2f}₺, Şu anki fiyat: {current_price:.2f}₺",
+                'product_name': item[10],
+                'timestamp': item[9] if item[9] else 'Şimdi',
+                'is_read': False
+            })
+    
+    return jsonify({
+        "success": True,
+        "notifications": notifications,
+        "unread_count": len([n for n in notifications if not n['is_read']])
+    })
+
+@app.route("/notifications/mark-read/<notification_id>", methods=["POST"])
+@login_required
+def mark_notification_read(notification_id):
+    """Bildirimi okundu olarak işaretle"""
+    # Gerçek uygulamada veritabanında güncellenecek
+    return jsonify({"success": True})
+
+@app.route("/notifications/mark-all-read", methods=["POST"])
+@login_required
+def mark_all_notifications_read():
+    """Tüm bildirimleri okundu olarak işaretle"""
+    # Gerçek uygulamada veritabanında güncellenecek
+    return jsonify({"success": True})
+
+# Yeni rotalar: Ürünleri fiyat takibine ekleme/kaldırma
+@app.route("/product/<product_id>/add-to-tracking", methods=["POST"])
+@login_required
+def add_product_to_tracking(product_id):
+    """Ürünü fiyat takibine ekle"""
+    from models import PriceTracking, Product
+    
+    try:
+        # Ürünü kontrol et
+        product = Product.get_by_id(product_id)
+        if not product:
+            return jsonify({"success": False, "message": "Ürün bulunamadı"})
+        
+        # Kullanıcının bu ürünü zaten takip edip etmediğini kontrol et
+        existing_tracking = PriceTracking.get_by_product_and_user(product_id, current_user.id)
+        if existing_tracking:
+            return jsonify({"success": False, "message": "Bu ürün zaten takip ediliyor"})
+        
+        # Fiyatı sayısal değere çevir
+        try:
+            price_str = product.price.replace('₺', '').replace(',', '').strip()
+            current_price = float(price_str)
+        except:
+            current_price = 0.0
+        
+        # Fiyat takibine ekle
+        tracking_id = PriceTracking.create(
+            product_id=product_id,
+            user_id=current_user.id,
+            current_price=current_price,
+            original_price=current_price,
+            alert_price=current_price * 0.9  # %10 indirim alarmı
+        )
+        
+        if tracking_id:
+            return jsonify({
+                "success": True, 
+                "message": f"{product.name} fiyat takibine eklendi",
+                "tracking_id": tracking_id
+            })
+        else:
+            return jsonify({"success": False, "message": "Fiyat takibi eklenirken hata oluştu"})
+            
+    except Exception as e:
+        print(f"[HATA] Fiyat takibi ekleme hatası: {e}")
+        return jsonify({"success": False, "message": "Bir hata oluştu"})
+
+@app.route("/product/<product_id>/remove-from-tracking", methods=["POST"])
+@login_required
+def remove_product_from_tracking(product_id):
+    """Ürünü fiyat takibinden kaldır"""
+    from models import PriceTracking, Product
+    
+    try:
+        # Ürünü kontrol et
+        product = Product.get_by_id(product_id)
+        if not product:
+            return jsonify({"success": False, "message": "Ürün bulunamadı"})
+        
+        # Takip kaydını bul ve kaldır
+        tracking = PriceTracking.get_by_product_and_user(product_id, current_user.id)
+        if not tracking:
+            return jsonify({"success": False, "message": "Bu ürün takip edilmiyor"})
+        
+        success = PriceTracking.remove_tracking(tracking[0])  # tracking[0] = tracking_id
+        
+        if success:
+            return jsonify({
+                "success": True, 
+                "message": f"{product.name} fiyat takibinden kaldırıldı"
+            })
+        else:
+            return jsonify({"success": False, "message": "Fiyat takibi kaldırılırken hata oluştu"})
+            
+    except Exception as e:
+        print(f"[HATA] Fiyat takibi kaldırma hatası: {e}")
+        return jsonify({"success": False, "message": "Bir hata oluştu"})
+
+@app.route("/product/<product_id>/tracking-status")
+@login_required
+def get_product_tracking_status(product_id):
+    """Ürünün fiyat takip durumunu kontrol et"""
+    from models import PriceTracking
+    
+    try:
+        tracking = PriceTracking.get_by_product_and_user(product_id, current_user.id)
+        is_tracked = tracking is not None
+        
+        return jsonify({
+            "success": True,
+            "is_tracked": is_tracked,
+            "tracking_id": tracking[0] if tracking else None
+        })
+        
+    except Exception as e:
+        print(f"[HATA] Takip durumu kontrol hatası: {e}")
+        return jsonify({"success": False, "is_tracked": False})
 
 
 
@@ -1197,6 +1834,4 @@ def method_not_allowed(e):
     return redirect(url_for("index"))
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5006))  # 5004 portuna değiştir
-    debug_mode = False  # Debug modunu kapat
-    app.run(host="0.0.0.0", port=port, debug=debug_mode, threaded=True)
+    app.run(host="0.0.0.0", port=5052)

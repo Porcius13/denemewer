@@ -16,42 +16,42 @@
     </style>
     <style>
         :root {
-            --bg-primary: #F3F9D2;
-            --bg-secondary: #CBEAA6;
-            --text-primary: #3D0B37;
-            --text-secondary: #63264A;
-            --border-color: #C0D684;
-            --accent-color: #3D0B37;
-            --accent-hover: #63264A;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --text-primary: #23395d;
+            --text-secondary: #203354;
+            --border-color: #1c2e4a;
+            --accent-color: #23395d;
+            --accent-hover: #203354;
             --card-bg: #ffffff;
-            --shadow: rgba(61, 11, 55, 0.1);
-            --success-bg: #CBEAA6;
-            --success-text: #3D0B37;
+            --shadow: rgba(35, 57, 93, 0.1);
+            --success-bg: #d4edda;
+            --success-text: #155724;
             --error-bg: #f8d7da;
             --error-text: #721c24;
-            --gradient-primary: linear-gradient(135deg, #C0D684 0%, #CBEAA6 100%);
-            --gradient-secondary: linear-gradient(135deg, #63264A 0%, #3D0B37 100%);
-            --glass-bg: rgba(243, 249, 210, 0.95);
-            --glass-border: rgba(192, 214, 132, 0.3);
+            --gradient-primary: linear-gradient(135deg, #23395d 0%, #203354 100%);
+            --gradient-secondary: linear-gradient(135deg, #1c2e4a 0%, #192841 100%);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(35, 57, 93, 0.2);
         }
 
         [data-theme="dark"] {
-            --bg-primary: #0a0a0a;
-            --bg-secondary: #1a1a1a;
+            --bg-primary: #152238;
+            --bg-secondary: #192841;
             --text-primary: #ffffff;
-            --text-secondary: #cccccc;
-            --border-color: #404040;
-            --accent-color: #667eea;
-            --accent-hover: #5a6fd8;
-            --card-bg: rgba(45, 45, 45, 0.95);
-            --shadow: rgba(0, 0, 0, 0.2);
+            --text-secondary: #e0e0e0;
+            --border-color: #1c2e4a;
+            --accent-color: #ffffff;
+            --accent-hover: #e0e0e0;
+            --card-bg: rgba(32, 51, 84, 0.9);
+            --shadow: rgba(0, 0, 0, 0.3);
             --success-bg: #1e4d2b;
             --success-text: #4ade80;
             --error-bg: #4d1e1e;
             --error-text: #f87171;
-            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            --glass-bg: rgba(45, 45, 45, 0.8);
+            --gradient-primary: linear-gradient(135deg, #23395d 0%, #203354 100%);
+            --gradient-secondary: linear-gradient(135deg, #1c2e4a 0%, #152238 100%);
+            --glass-bg: rgba(32, 51, 84, 0.25);
             --glass-border: rgba(255, 255, 255, 0.1);
         }
 
@@ -178,23 +178,23 @@
 
         .page-header {
             text-align: center;
-            margin-bottom: 60px;
-            padding: 40px 0;
+            margin-bottom: 40px;
+            padding: 20px 0;
         }
 
         .page-title {
-            font-size: 36px;
-            font-weight: 700;
-            margin-bottom: 15px;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
             color: var(--text-primary);
         }
 
         .page-subtitle {
-            font-size: 16px;
+            font-size: 14px;
             color: var(--text-secondary);
-            max-width: 500px;
+            max-width: 400px;
             margin: 0 auto;
-            line-height: 1.6;
+            line-height: 1.4;
         }
 
         .collections-grid {
@@ -560,12 +560,115 @@
                 font-size: 10px;
             }
 
-            .view-btn, .delete-btn {
-                padding: 6px 10px;
-                font-size: 11px;
-            }
+                    .view-btn, .delete-btn {
+            padding: 6px 10px;
+            font-size: 11px;
         }
-    </style>
+    }
+
+    /* Profile Dropdown Styles */
+    .profile-dropdown {
+        position: relative;
+        display: inline-block;
+    }
+
+    .profile-btn {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 2px solid var(--glass-border);
+        padding: 12px 20px;
+        border-radius: 25px;
+        color: var(--text-primary);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 20px var(--shadow);
+    }
+
+    .profile-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px var(--shadow);
+        border-color: var(--accent-color);
+    }
+
+    .profile-icon {
+        font-size: 16px;
+    }
+
+    .profile-name {
+        font-weight: 600;
+    }
+
+    .dropdown-arrow {
+        font-size: 12px;
+        transition: transform 0.3s ease;
+    }
+
+    .profile-dropdown.active .dropdown-arrow {
+        transform: rotate(180deg);
+    }
+
+    .profile-dropdown-content {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: 100%;
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        min-width: 220px;
+        box-shadow: 0 20px 60px var(--shadow);
+        border-radius: 15px;
+        z-index: 1000;
+        margin-top: 10px;
+        border: 1px solid var(--glass-border);
+        overflow: hidden;
+    }
+
+    .profile-dropdown-content.show {
+        display: block;
+    }
+
+    .dropdown-item {
+        display: block;
+        width: 100%;
+        padding: 15px 20px;
+        border: none;
+        background: none;
+        text-align: left;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+    .dropdown-item:hover {
+        background: var(--gradient-primary);
+        color: white;
+    }
+
+    .dropdown-divider {
+        height: 1px;
+        background: var(--glass-border);
+        margin: 8px 0;
+    }
+
+    .logout-item {
+        color: #ff4757;
+    }
+
+    .logout-item:hover {
+        background: #ff4757;
+        color: white;
+    }
+</style>
 </head>
 <body>
     <!-- Header -->
@@ -575,6 +678,22 @@
             <div class="header-actions">
                 <a href="/dashboard" class="nav-btn">Dashboard</a>
                 <a href="/collections/create" class="create-btn">+ Yeni Koleksiyon</a>
+                <div class="profile-dropdown">
+                    <button class="profile-btn" onclick="toggleProfileDropdown()">
+                        <span class="profile-icon">👤</span>
+                        <span class="profile-name">{{ current_user.username }}</span>
+                        <span class="dropdown-arrow">▼</span>
+                    </button>
+                    <div class="profile-dropdown-content" id="profile-dropdown">
+                        <a href="/profile" class="dropdown-item">👤 Hesabım</a>
+                        <a href="/profile/settings" class="dropdown-item">⚙️ Hesap Bilgilerim</a>
+                        <a href="/profile/preferences" class="dropdown-item">🎨 Tercihlerim</a>
+                        <a href="/profile/collections" class="dropdown-item">📁 Koleksiyonlarım</a>
+                        <a href="/profile/favorites" class="dropdown-item">❤️ Favorilerim</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="/logout" class="dropdown-item logout-item">🚪 Çıkış Yap</a>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -632,5 +751,32 @@
             </div>
         {% endif %}
     </main>
+
+    <script>
+        // Profile Dropdown Functionality
+        function toggleProfileDropdown() {
+            const dropdown = document.getElementById('profile-dropdown');
+            const profileDropdown = document.querySelector('.profile-dropdown');
+            
+            if (dropdown.classList.contains('show')) {
+                dropdown.classList.remove('show');
+                profileDropdown.classList.remove('active');
+            } else {
+                dropdown.classList.add('show');
+                profileDropdown.classList.add('active');
+            }
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            const profileDropdown = document.querySelector('.profile-dropdown');
+            const dropdown = document.getElementById('profile-dropdown');
+            
+            if (!profileDropdown.contains(e.target)) {
+                dropdown.classList.remove('show');
+                profileDropdown.classList.remove('active');
+            }
+        });
+    </script>
 </body>
 </html> 

@@ -17,41 +17,41 @@
     <style>
         :root {
             --bg-primary: #ffffff;
-            --bg-secondary: #f8f8f8;
-            --text-primary: #000000;
-            --text-secondary: #666666;
-            --border-color: #e5e5e5;
-            --accent-color: #000000;
-            --accent-hover: #333333;
-            --card-bg: rgba(255, 255, 255, 0.9);
-            --shadow: rgba(0, 0, 0, 0.1);
+            --bg-secondary: #f8f9fa;
+            --text-primary: #23395d;
+            --text-secondary: #203354;
+            --border-color: #1c2e4a;
+            --accent-color: #23395d;
+            --accent-hover: #203354;
+            --card-bg: #ffffff;
+            --shadow: rgba(35, 57, 93, 0.1);
             --success-bg: #d4edda;
             --success-text: #155724;
             --error-bg: #f8d7da;
             --error-text: #721c24;
-            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            --glass-bg: rgba(255, 255, 255, 0.25);
-            --glass-border: rgba(255, 255, 255, 0.18);
+            --gradient-primary: linear-gradient(135deg, #23395d 0%, #203354 100%);
+            --gradient-secondary: linear-gradient(135deg, #1c2e4a 0%, #192841 100%);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(35, 57, 93, 0.2);
         }
 
         [data-theme="dark"] {
-            --bg-primary: #0a0a0a;
-            --bg-secondary: #1a1a1a;
+            --bg-primary: #152238;
+            --bg-secondary: #192841;
             --text-primary: #ffffff;
-            --text-secondary: #cccccc;
-            --border-color: #404040;
+            --text-secondary: #e0e0e0;
+            --border-color: #1c2e4a;
             --accent-color: #ffffff;
             --accent-hover: #e0e0e0;
-            --card-bg: rgba(45, 45, 45, 0.9);
+            --card-bg: rgba(32, 51, 84, 0.9);
             --shadow: rgba(0, 0, 0, 0.3);
             --success-bg: #1e4d2b;
             --success-text: #4ade80;
             --error-bg: #4d1e1e;
             --error-text: #f87171;
-            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            --glass-bg: rgba(45, 45, 45, 0.25);
+            --gradient-primary: linear-gradient(135deg, #23395d 0%, #203354 100%);
+            --gradient-secondary: linear-gradient(135deg, #1c2e4a 0%, #152238 100%);
+            --glass-bg: rgba(32, 51, 84, 0.25);
             --glass-border: rgba(255, 255, 255, 0.1);
         }
 
@@ -541,7 +541,7 @@
         {% if products %}
             <div class="products-grid">
                 {% for product in products %}
-                    <div class="product-card">
+                    <div class="product-card" data-product-id="{{ product.id }}">
                         <img src="{{ product.image }}" alt="{{ product.name }}" class="product-image" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjgwIiBoZWlnaHQ9IjI4MCIgdmlld0JveD0iMCAwIDI4MCAyODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyODAiIGhlaWdodD0iMjgwIiBmaWxsPSIjRjhGOEY4Ii8+CjxwYXRoIGQ9Ik0xNDAgMTQwTDEwMCAxMDBIMTgwTDE0MCAxNDBaIiBmaWxsPSIjQ0NDIi8+Cjx0ZXh0IHg9IjE0MCIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTk5IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiPkfDvHJzZWwgWXVrbMO8PC90ZXh0Pgo8L3N2Zz4K'">
                         <div class="product-info">
                             <div class="product-brand">{{ product.brand }}</div>
@@ -549,6 +549,10 @@
                             <div class="product-price">{{ product.price }}</div>
                             <div class="product-actions">
                                 <a href="{{ product.url }}" target="_blank" class="view-btn">Görüntüle</a>
+                                <button type="button" class="tracking-btn" onclick="togglePriceTracking('{{ product.id }}')" data-product-id="{{ product.id }}">
+                                    <span class="tracking-text">Fiyat Takibi Ekle</span>
+                                    <span class="tracking-icon">📊</span>
+                                </button>
                                 <form method="POST" action="/collections/{{ collection.id }}/remove_product/{{ product.id }}" style="display: inline;">
                                     <button type="submit" class="remove-btn" onclick="return confirm('Bu ürünü koleksiyondan çıkarmak istediğinizden emin misiniz?')">Çıkar</button>
                                 </form>
@@ -565,5 +569,184 @@
             </div>
         {% endif %}
     </main>
+
+    <script>
+        // Sayfa yüklendiğinde her ürünün takip durumunu kontrol et
+        document.addEventListener('DOMContentLoaded', function() {
+            const productCards = document.querySelectorAll('.product-card');
+            productCards.forEach(card => {
+                const productId = card.dataset.productId;
+                checkTrackingStatus(productId);
+            });
+        });
+
+        // Fiyat takip durumunu kontrol et
+        function checkTrackingStatus(productId) {
+            fetch(`/product/${productId}/tracking-status`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateTrackingButton(productId, data.is_tracked);
+                    }
+                })
+                .catch(error => {
+                    console.error('Takip durumu kontrol hatası:', error);
+                });
+        }
+
+        // Fiyat takip butonunu güncelle
+        function updateTrackingButton(productId, isTracked) {
+            const button = document.querySelector(`[data-product-id="${productId}"]`);
+            const textSpan = button.querySelector('.tracking-text');
+            const iconSpan = button.querySelector('.tracking-icon');
+            
+            if (isTracked) {
+                button.classList.add('tracking-active');
+                textSpan.textContent = 'Takibi Durdur';
+                iconSpan.textContent = '📈';
+            } else {
+                button.classList.remove('tracking-active');
+                textSpan.textContent = 'Fiyat Takibi Ekle';
+                iconSpan.textContent = '📊';
+            }
+        }
+
+        // Fiyat takibini aç/kapat
+        function togglePriceTracking(productId) {
+            const button = document.querySelector(`[data-product-id="${productId}"]`);
+            const isTracked = button.classList.contains('tracking-active');
+            
+            const url = isTracked 
+                ? `/product/${productId}/remove-from-tracking`
+                : `/product/${productId}/add-to-tracking`;
+            
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateTrackingButton(productId, !isTracked);
+                    
+                    // Başarı mesajı göster
+                    showMessage(data.message, 'success');
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Fiyat takip hatası:', error);
+                showMessage('Bir hata oluştu', 'error');
+            });
+        }
+
+        // Mesaj göster
+        function showMessage(message, type) {
+            const flashContainer = document.querySelector('.flash-messages') || createFlashContainer();
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flash-message flash-${type}`;
+            messageDiv.textContent = message;
+            
+            flashContainer.appendChild(messageDiv);
+            
+            // 3 saniye sonra mesajı kaldır
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        // Flash container oluştur
+        function createFlashContainer() {
+            const container = document.createElement('div');
+            container.className = 'flash-messages';
+            document.querySelector('.main-content').insertBefore(container, document.querySelector('.collection-header'));
+            return container;
+        }
+    </script>
+
+    <style>
+        .tracking-btn {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            border: 2px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .tracking-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--shadow);
+            border-color: var(--accent-color);
+        }
+
+        .tracking-btn.tracking-active {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-color: var(--success-text);
+        }
+
+        .tracking-btn.tracking-active:hover {
+            background: var(--success-text);
+            color: var(--success-bg);
+        }
+
+        .tracking-icon {
+            font-size: 14px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .view-btn, .remove-btn {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            border: 2px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .view-btn:hover, .remove-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--shadow);
+        }
+
+        .remove-btn {
+            background: var(--error-bg);
+            color: var(--error-text);
+            border-color: var(--error-text);
+        }
+
+        .remove-btn:hover {
+            background: var(--error-text);
+            color: var(--error-bg);
+        }
+    </style>
 </body>
 </html> 
