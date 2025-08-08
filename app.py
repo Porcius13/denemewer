@@ -24,6 +24,412 @@ app.secret_key = os.environ.get('SECRET_KEY', 'favit-secret-key-2025')
 scraping_cache = {}
 CACHE_DURATION = 3600  # 1 hour cache
 
+# File to store dynamically added brands
+BRANDS_FILE = "dynamic_brands.json"
+
+# Site-specific scraping configurations
+SITE_CONFIGS = {
+    "ltbjeans.com": {
+        "image_selectors": [
+            "img[src*='ltbjeans-hybris-p1.mncdn.com']",
+            "img[alt*='Regular Askılı']",
+            "img[title*='Regular Askılı']"
+        ],
+        "price_selectors": [
+            "span.dis__new--price",
+            ".dis__new--price"
+        ],
+        "old_price_selectors": [
+            "span.dis__old--price",
+            ".dis__old--price"
+        ],
+        "title_selectors": [
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name"
+        ]
+    },
+    "koton.com": {
+        "image_selectors": [
+            "img.lg-object.lg-image",
+            "img[src*='ktnimg2.mncdn.com']",
+            "img[class*='lg-image']"
+        ],
+        "price_selectors": [
+            "pz-price[rendered='true']",
+            "pz-price"
+        ],
+        "old_price_selectors": [],
+        "title_selectors": [
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name"
+        ]
+    },
+    "defacto.com.tr": {
+        "image_selectors": [
+            "img.product-image",
+            "img[class*='product-image']",
+            "img[src*='defacto']"
+        ],
+        "price_selectors": [
+            "div.base-price.campaing-base-price",
+            ".campaing-base-price",
+            "div.base-price span"
+        ],
+        "old_price_selectors": [
+            "div.base-price.lined-base-price",
+            ".lined-base-price"
+        ],
+        "title_selectors": [
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name"
+        ]
+    },
+    "mavi.com": {
+        "image_selectors": [
+            "img[src*='sky-static.mavi.com']",
+            "img[src*='mavi.com']",
+            "img[alt*='LONDON']"
+        ],
+        "price_selectors": [
+            "span.price",
+            ".price"
+        ],
+        "old_price_selectors": [
+            "span.nodiscount-price",
+            ".nodiscount-price"
+        ],
+        "title_selectors": [
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name"
+        ]
+    },
+    "pullandbear.com": {
+        "image_selectors": [
+            "img#image",
+            "img[alt*='SpongeBob']",
+            "img[src*='static.pullandbear.net']",
+            "img[src*='pullandbear.net/assets']"
+        ],
+        "price_selectors": [
+            "span.number",
+            ".number",
+            "span.number:first-of-type"
+        ],
+        "old_price_selectors": [
+            "span.number",
+            ".number",
+            "span.number:last-of-type"
+        ],
+        "title_selectors": [
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name"
+        ]
+    },
+    "bershka.com": {
+        "image_selectors": [
+            "img[data-qa-anchor='pdpMainImage']",
+            "img[src*='static.bershka.net']",
+            "img.image-item"
+        ],
+        "price_selectors": [
+            "span.current-price-elem--discounted",
+            ".current-price-elem--discounted",
+            "span[data-qa-anchor='productItemDiscount']"
+        ],
+        "old_price_selectors": [
+            "s.old-price-elem",
+            ".old-price-elem",
+            "s[data-qa-anchor='productItemPrice']"
+        ],
+        "title_selectors": [
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name"
+        ]
+    },
+    "shop.mango.com": {
+        "image_selectors": [
+            "img.ImageGridItem_image__VVZxr",
+            "img[src*='shop.mango.com/assets']",
+            "img[alt*='Cepli keten gömlek']",
+            "img[srcset*='shop.mango.com/assets']",
+            "img[decoding='async']",
+            "img[data-nimg='1']",
+            "img[style*='color:transparent']"
+        ],
+        "price_selectors": [
+            "span.SinglePrice_finalPrice__XBL1k",
+            ".SinglePrice_finalPrice__XBL1k",
+            "span.SinglePrice_center__TMNty.texts_bodyM__Y2ZHT.SinglePrice_finalPrice__XBL1k",
+            "span[class*='SinglePrice_finalPrice']",
+            "span[class*='finalPrice']"
+        ],
+        "old_price_selectors": [
+            "span.SinglePrice_crossed__mUCG8",
+            ".SinglePrice_crossed__mUCG8",
+            "span.SinglePrice_crossed__mUCG8.SinglePrice_center__TMNty.texts_bodyM__Y2ZHT",
+            "span[class*='SinglePrice_crossed']",
+            "span[class*='crossed']"
+        ],
+        "title_selectors": [
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name",
+            "h1",
+            "title",
+            "h1[class*='product']",
+            "h1[class*='title']"
+        ]
+    },
+    "stradivarius.com": {
+        "image_selectors": [
+            "img.product-image",
+            "img[class*='product-image']",
+            "img[src*='stradivarius']"
+        ],
+        "price_selectors": [
+            "span.price",
+            ".price"
+        ],
+        "old_price_selectors": [
+            "span.old-price",
+            ".old-price"
+        ],
+        "title_selectors": [
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name"
+        ]
+    },
+    "kaft.com": {
+        "image_selectors": [
+            "img.product-image",
+            "img[class*='product-image']",
+            "img[src*='kaft']"
+        ],
+        "price_selectors": [
+            "span.current",
+            ".current",
+            "span.price"
+        ],
+        "old_price_selectors": [],
+        "title_selectors": [
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name"
+        ]
+    },
+    "wwfmarket.com": {
+        "image_selectors": [
+            "img.product__media",
+            "img[src*='wwfmarket.com/cdn']",
+            "img[alt*='Bozayı']"
+        ],
+        "price_selectors": [
+            "span.price-item--sale",
+            ".price-item--sale"
+        ],
+        "old_price_selectors": [
+            "span.price-item--regular",
+            ".price-item--regular"
+        ],
+        "title_selectors": [
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name"
+        ]
+    },
+    "lufian.com": {
+        "image_selectors": [
+            "img[src*='witcdn.lufian.com']",
+            "img[alt*='Marcus Modern']",
+            "img[data-toggle='zoom-image']"
+        ],
+        "price_selectors": [
+            "div.text-danger.cart-discount",
+            ".cart-discount"
+        ],
+        "old_price_selectors": [
+            "span.product-price",
+            ".product-price"
+        ],
+        "title_selectors": [
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name"
+        ]
+    },
+    "sneaksup.com": {
+        "image_selectors": [
+            "img.detail-image",
+            "img[src*='img-sneaksupincommerce.mncdn.com']",
+            "img[alt*='Nike Dunk']"
+        ],
+        "price_selectors": [
+            "span.detail-price.font-weight-bold",
+            ".detail-price.font-weight-bold"
+        ],
+        "old_price_selectors": [
+            "s.detail-price.detail-old-price",
+            ".detail-old-price"
+        ],
+        "title_selectors": [
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name"
+        ]
+    }
+}
+
+def get_site_config(url):
+    """URL'den site konfigürasyonunu al"""
+    for domain, config in SITE_CONFIGS.items():
+        if domain in url:
+            return config
+    return None
+
+async def extract_with_site_config(page, url, site_config):
+    """Site-specific konfigürasyon kullanarak veri çek"""
+    title = None
+    price = None
+    old_price = None
+    image = None
+    
+    try:
+        # Başlık çekme
+        if site_config and 'title_selectors' in site_config:
+            for selector in site_config['title_selectors']:
+                try:
+                    title_element = await page.query_selector(selector)
+                    if title_element:
+                        title = await title_element.text_content()
+                        if title and title.strip():
+                            title = title.strip().upper()
+                            title = re.sub(r'[^\w\s\-\.]', '', title)
+                            title = re.sub(r'\s+', ' ', title).strip()
+                            print(f"[DEBUG] Site-specific başlık bulundu: {title}")
+                            break
+                except Exception as e:
+                    print(f"[DEBUG] Title selector hatası {selector}: {e}")
+                    continue
+        
+        # Fiyat çekme
+        if site_config and 'price_selectors' in site_config:
+            for selector in site_config['price_selectors']:
+                try:
+                    price_element = await page.query_selector(selector)
+                    if price_element:
+                        price_text = await price_element.text_content()
+                        if price_text and price_text.strip():
+                            # Fiyat temizleme ve TL ekleme
+                            price_text = price_text.strip()
+                            # Sayısal değerleri koru, virgül ve nokta işaretlerini koru
+                            price_text = re.sub(r'[^\d,\.]', '', price_text)
+                            price_text = price_text.replace(',', '.')
+                            
+                            # Sayısal değer kontrolü
+                            if re.match(r'^\d+\.?\d*$', price_text):
+                                price_num = float(price_text)
+                                # TL formatına çevir
+                                if price_num >= 1000:
+                                    price = f"{price_num:,.2f} TL".replace(',', 'X').replace('.', ',').replace('X', '.')
+                                else:
+                                    price = f"{price_num:.2f} TL".replace('.', ',')
+                                print(f"[DEBUG] Site-specific fiyat bulundu: {price}")
+                                break
+                except Exception as e:
+                    print(f"[DEBUG] Price selector hatası {selector}: {e}")
+                    continue
+        
+        # Eski fiyat çekme
+        if site_config and 'old_price_selectors' in site_config:
+            for selector in site_config['old_price_selectors']:
+                try:
+                    old_price_element = await page.query_selector(selector)
+                    if old_price_element:
+                        old_price_text = await old_price_element.text_content()
+                        if old_price_text and old_price_text.strip():
+                            # Fiyat temizleme ve TL ekleme
+                            old_price_text = old_price_text.strip()
+                            old_price_text = re.sub(r'[^\d,\.]', '', old_price_text)
+                            old_price_text = old_price_text.replace(',', '.')
+                            
+                            # Sayısal değer kontrolü
+                            if re.match(r'^\d+\.?\d*$', old_price_text):
+                                old_price_num = float(old_price_text)
+                                # TL formatına çevir
+                                if old_price_num >= 1000:
+                                    old_price = f"{old_price_num:,.2f} TL".replace(',', 'X').replace('.', ',').replace('X', '.')
+                                else:
+                                    old_price = f"{old_price_num:.2f} TL".replace('.', ',')
+                                print(f"[DEBUG] Site-specific eski fiyat bulundu: {old_price}")
+                                break
+                except Exception as e:
+                    print(f"[DEBUG] Old price selector hatası {selector}: {e}")
+                    continue
+        
+        # Görsel çekme
+        if site_config and 'image_selectors' in site_config:
+            for selector in site_config['image_selectors']:
+                try:
+                    img_element = await page.query_selector(selector)
+                    if img_element:
+                        # Önce srcset'i kontrol et (daha yüksek kalite için)
+                        srcset = await img_element.get_attribute('srcset')
+                        src = await img_element.get_attribute('src')
+                        
+                        # srcset'ten en yüksek kaliteli görseli al
+                        if srcset:
+                            # srcset formatı: "url1 1x, url2 2x, url3 3x"
+                            srcset_parts = srcset.split(',')
+                            highest_res = None
+                            max_width = 0
+                            
+                            for part in srcset_parts:
+                                part = part.strip()
+                                if ' ' in part:
+                                    url_part, size_part = part.rsplit(' ', 1)
+                                    if 'w' in size_part:
+                                        width = int(size_part.replace('w', ''))
+                                        if width > max_width:
+                                            max_width = width
+                                            highest_res = url_part.strip()
+                            
+                            if highest_res:
+                                src = highest_res
+                        
+                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                            # Relative URL'yi absolute yap
+                            if src.startswith('//'):
+                                src = 'https:' + src
+                            elif src.startswith('/'):
+                                from urllib.parse import urlparse
+                                parsed = urlparse(url)
+                                src = f"{parsed.scheme}://{parsed.netloc}{src}"
+                            
+                            # URL'deki boyut parametrelerini optimize et
+                            if 'w=' in src and 'h=' in src:
+                                # Boyut parametrelerini daha yüksek değerlerle değiştir
+                                src = re.sub(r'w=\d+', 'w=800', src)
+                                src = re.sub(r'h=\d+', 'h=1200', src)
+                            
+                            image = src
+                            print(f"[DEBUG] Site-specific görsel bulundu: {image}")
+                            break
+                except Exception as e:
+                    print(f"[DEBUG] Image selector hatası {selector}: {e}")
+                    continue
+    
+    except Exception as e:
+        print(f"[HATA] Site-specific extraction hatası: {e}")
+    
+    return title, price, old_price, image
+
 def get_cache_key(url):
     """URL için cache key oluştur"""
     return hashlib.md5(url.encode()).hexdigest()
@@ -41,6 +447,120 @@ def set_cached_result(url, data):
     """Sonucu cache'e kaydet"""
     cache_key = get_cache_key(url)
     scraping_cache[cache_key] = (data, time.time())
+
+def extract_domain_from_url(url):
+    """URL'den domain çıkar"""
+    from urllib.parse import urlparse
+    try:
+        parsed = urlparse(url)
+        domain = parsed.netloc.lower()
+        # www. prefix'ini kaldır
+        if domain.startswith('www.'):
+            domain = domain[4:]
+        return domain
+    except:
+        return None
+
+def load_dynamic_brands():
+    """Dinamik olarak eklenen markaları yükle"""
+    try:
+        if os.path.exists(BRANDS_FILE):
+            with open(BRANDS_FILE, 'r', encoding='utf-8') as f:
+                return json.load(f)
+    except Exception as e:
+        print(f"[HATA] Dinamik markalar yüklenemedi: {e}")
+    return []
+
+def save_dynamic_brands(brands):
+    """Dinamik markaları kaydet"""
+    try:
+        with open(BRANDS_FILE, 'w', encoding='utf-8') as f:
+            json.dump(brands, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"[HATA] Dinamik markalar kaydedilemedi: {e}")
+
+def add_brand_automatically(domain):
+    """Yeni markayı otomatik olarak ekle"""
+    if not domain:
+        return None
+    
+    # Domain'den marka adını oluştur
+    brand_name = domain.split('.')[0].title()
+    
+    # Özel durumlar için düzeltmeler
+    brand_mappings = {
+        'kaft': 'Kaft',
+        'mavi': 'Mavi',
+        'zara': 'Zara',
+        'mango': 'Mango',
+        'bershka': 'Bershka',
+        'pullandbear': 'Pull&Bear',
+        'boyner': 'Boyner',
+        'catiuniform': 'Çatı Uniform',
+        'ontrailstore': 'Ontrail Store',
+        'wwfmarket': 'WWF Market',
+        'superstep': 'Superstep',
+        'kigili': 'Kigili',
+        'jackjones': 'Jack & Jones',
+        'selected': 'Selected',
+        'vakko': 'Vakko',
+        'beymen': 'Beymen',
+        'neta-porter': 'Net-a-Porter',
+        'farfetch': 'Farfetch',
+        'asos': 'ASOS',
+        'zalando': 'Zalando',
+        'uniqlo': 'Uniqlo',
+        'gap': 'Gap',
+        'oldnavy': 'Old Navy',
+        'bananarepublic': 'Banana Republic',
+        'tommyhilfiger': 'Tommy Hilfiger',
+        'calvinklein': 'Calvin Klein',
+        'levis': 'Levi\'s'
+    }
+    
+    # Özel mapping varsa kullan
+    if domain.split('.')[0].lower() in brand_mappings:
+        brand_name = brand_mappings[domain.split('.')[0].lower()]
+    
+    # Dinamik markaları yükle
+    dynamic_brands = load_dynamic_brands()
+    
+    # Marka zaten var mı kontrol et
+    for existing_domain, existing_name in dynamic_brands:
+        if existing_domain == domain:
+            return existing_name
+    
+    # Yeni markayı ekle
+    new_brand = (domain, brand_name)
+    dynamic_brands.append(new_brand)
+    save_dynamic_brands(dynamic_brands)
+    
+    print(f"[YENİ MARKA] Otomatik olarak eklendi: {domain} -> {brand_name}")
+    return brand_name
+
+def detect_brand_from_url(url):
+    """URL'den marka tespit et"""
+    domain = extract_domain_from_url(url)
+    if not domain:
+        return "Bilinmiyor"
+    
+    # Önce sabit BRANDS listesinde ara
+    for brand_domain, brand_name in BRANDS:
+        if brand_domain in domain:
+            return brand_name
+    
+    # Dinamik markalarda ara
+    dynamic_brands = load_dynamic_brands()
+    for brand_domain, brand_name in dynamic_brands:
+        if brand_domain in domain:
+            return brand_name
+    
+    # Marka bulunamadı, otomatik ekle
+    new_brand_name = add_brand_automatically(domain)
+    if new_brand_name:
+        return new_brand_name
+    
+    return "Bilinmiyor"
 
 # Login manager
 login_manager = LoginManager()
@@ -82,8 +602,10 @@ BRANDS = [
     ("penti.com", "Penti"),
     ("mavi.com", "Mavi"),
     ("kigili.com", "Kigili"),
+    ("kaft.com", "Kaft"),
     ("jackjones.com", "Jack & Jones"),
     ("selected.com", "Selected"),
+    ("lesbenjamins.com", "Les Benjamins"),
     ("vakko.com", "Vakko"),
     ("beymen.com", "Beymen"),
     ("net-a-porter.com", "Net-a-Porter"),
@@ -156,49 +678,17 @@ async def scrape_product(url):
         print(f"[DEBUG] Cache'ten veri alındı: {url}")
         return cached_data
     
-    # Marka tespiti
-    brand = "Bilinmiyor"
-    try:
-        # URL'den marka tespiti
-        if "zara.com" in url:
-            brand = "Zara"
-        elif "mango.com" in url:
-            brand = "Mango"
-        elif "bershka.com" in url:
-            brand = "Bershka"
-        elif "pullandbear.com" in url:
-            brand = "Pull&Bear"
-        elif "boyner.com" in url:
-            brand = "Boyner"
-        elif "catiuniform.com" in url:
-            brand = "Çatı Uniform"
-        elif "mavi.com" in url:
-            brand = "Mavi"
-        elif "ontrailstore.com" in url:
-            brand = "Ontrail Store"
-        elif "wwfmarket.com" in url:
-            brand = "WWF Market"
-        elif "superstep.com.tr" in url:
-            brand = "Superstep"
-        else:
-            # Sayfa içeriğinden marka arama
-            page_text = await page.text_content()
-            brand_patterns = [
-                r'Marka\s*:\s*([^\n\r]+)',
-                r'Brand\s*:\s*([^\n\r]+)',
-                r'Üretici\s*:\s*([^\n\r]+)',
-                r'Manufacturer\s*:\s*([^\n\r]+)'
-            ]
-            
-            for pattern in brand_patterns:
-                match = re.search(pattern, page_text, re.IGNORECASE)
-                if match:
-                    brand = match.group(1).strip()
-                break
-                
-    except Exception as e:
-        print(f"[HATA] Marka tespit edilemedi: {e}")
-        brand = "Bilinmiyor"
+    # Dinamik marka tespiti
+    brand = detect_brand_from_url(url)
+    print(f"[DEBUG] Tespit edilen marka: {brand}")
+    
+    # Site-specific debugging
+    if "pullandbear.com" in url:
+        print(f"[DEBUG] Pull&Bear scraping başlıyor")
+    elif "lesbenjamins.com" in url:
+        print(f"[DEBUG] Les Benjamins scraping başlıyor")
+    elif "wwfmarket.com" in url:
+        print(f"[DEBUG] WWF Market scraping başlıyor")
     
     # Render'da headless mode kullan
     headless = True
@@ -299,8 +789,35 @@ async def scrape_product(url):
                 # Site-specific navigation - Boyner'deki başarılı yaklaşım
                 try:
                     if "mango.com" in url:
-                        await page.goto("https://shop.mango.com/tr", wait_until="domcontentloaded", timeout=15000)
+                        print(f"[DEBUG] Mango için özel navigation başlıyor")
+                        # Mango için daha agresif bot koruması aşma
+                        await page.goto("https://shop.mango.com/tr", wait_until="domcontentloaded", timeout=20000)
+                        await page.wait_for_timeout(5000)
+                        
+                        # Mango için özel stealth script
+                        await page.add_init_script("""
+                            // Mango için özel bot koruması aşma
+                            Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
+                            Object.defineProperty(navigator, 'plugins', { get: () => [1, 2, 3, 4, 5] });
+                            Object.defineProperty(navigator, 'languages', { get: () => ['tr-TR', 'tr', 'en-US', 'en'] });
+                            Object.defineProperty(navigator, 'permissions', { get: () => ({ query: async () => ({ state: 'granted' }) }) });
+                            window.chrome = { runtime: {} };
+                            
+                            // Mango için özel user agent
+                            Object.defineProperty(navigator, 'userAgent', {
+                                get: () => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+                            });
+                            
+                            // Mango için özel screen properties
+                            Object.defineProperty(screen, 'width', { get: () => 1920 });
+                            Object.defineProperty(screen, 'height', { get: () => 1080 });
+                            Object.defineProperty(screen, 'availWidth', { get: () => 1920 });
+                            Object.defineProperty(screen, 'availHeight', { get: () => 1040 });
+                        """)
+                        
+                        # Mango için ek bekleme
                         await page.wait_for_timeout(3000)
+                        
                     elif "zara.com" in url:
                         await page.goto("https://www.zara.com/tr/", wait_until="domcontentloaded", timeout=15000)
                         await page.wait_for_timeout(3000)
@@ -310,7 +827,17 @@ async def scrape_product(url):
                     elif "boyner.com.tr" in url:
                         await page.goto("https://www.boyner.com.tr/", wait_until="domcontentloaded", timeout=15000)
                         await page.wait_for_timeout(3000)
-                except:
+                    elif "pullandbear.com" in url:
+                        await page.goto("https://www.pullandbear.com/tr/", wait_until="domcontentloaded", timeout=15000)
+                        await page.wait_for_timeout(3000)
+                    elif "lesbenjamins.com" in url:
+                        await page.goto("https://lesbenjamins.com/", wait_until="domcontentloaded", timeout=15000)
+                        await page.wait_for_timeout(3000)
+                    elif "wwfmarket.com" in url:
+                        await page.goto("https://wwfmarket.com/tr/", wait_until="domcontentloaded", timeout=15000)
+                        await page.wait_for_timeout(3000)
+                except Exception as e:
+                    print(f"[DEBUG] Site-specific navigation hatası: {e}")
                     pass
                 
                 # Ürün sayfasına git - Boyner'deki başarılı timeout
@@ -325,6 +852,14 @@ async def scrape_product(url):
                 
                 # Ek bekleme - Boyner'deki başarılı süre
                 await page.wait_for_timeout(3000)
+                
+                # Site-specific konfigürasyonu al ve veri çek
+                site_config = get_site_config(url)
+                if site_config:
+                    print(f"[DEBUG] Site-specific konfigürasyon kullanılıyor")
+                    site_title, site_price, site_old_price, site_image = await extract_with_site_config(page, url, site_config)
+                else:
+                    site_title, site_price, site_old_price, site_image = None, None, None, None
                 
                 # Başlık çek - Boyner'deki başarılı selectors
                 title = None
@@ -357,8 +892,52 @@ async def scrape_product(url):
                         except:
                             continue
                     
-                    if not title:
+                    # Site-specific başlık varsa kullan
+                    if site_title:
+                        title = site_title
+                        print(f"[DEBUG] Site-specific başlık kullanıldı: {title}")
+                    elif not title:
                         title = "Başlık bulunamadı"
+                    
+                    # Mango için özel başlık çekme
+                    if "mango.com" in url and (not title or title == "Başlık bulunamadı" or "ACCESS DENIED" in title):
+                        print(f"[DEBUG] Mango için özel başlık çekme başlıyor")
+                        try:
+                            # Mango için özel başlık selector'ları
+                            mango_title_selectors = [
+                                'h1[class*="product"]',
+                                'h1[class*="title"]',
+                                'h1[class*="name"]',
+                                'h1',
+                                'title',
+                                '[data-testid*="product"]',
+                                '[data-testid*="title"]',
+                                '[class*="product-name"]',
+                                '[class*="product-title"]'
+                            ]
+                            
+                            for selector in mango_title_selectors:
+                                try:
+                                    if selector == 'title':
+                                        title_element = await page.query_selector('title')
+                                        if title_element:
+                                            title_text = await title_element.text_content()
+                                    else:
+                                        title_element = await page.query_selector(selector)
+                                        if title_element:
+                                            title_text = await title_element.text_content()
+                                    
+                                    if title_text and title_text.strip() and "ACCESS DENIED" not in title_text:
+                                        title = title_text.strip().upper()
+                                        title = re.sub(r'[^\w\s\-\.]', '', title)
+                                        title = re.sub(r'\s+', ' ', title).strip()
+                                        print(f"[DEBUG] Mango başlık bulundu: {title}")
+                                        break
+                                except Exception as e:
+                                    print(f"[DEBUG] Mango title selector hatası {selector}: {e}")
+                                    continue
+                        except Exception as e:
+                            print(f"[DEBUG] Mango özel başlık çekme hatası: {e}")
                     
                     # Site-spesifik başlık çekme
                     if not title or title == "Başlık bulunamadı":
@@ -434,9 +1013,61 @@ async def scrape_product(url):
                                 'h1.product-title',
                                 'h1.title',
                                 '.product-name',
-                                '.product-title'
+                                '.product-title',
+                                '.product-detail-name',
+                                '[data-testid="product-title"]'
                             ]
                             for selector in wwf_title_selectors:
+                                try:
+                                    title_element = await page.query_selector(selector)
+                                    if title_element:
+                                        title = await title_element.text_content()
+                                        if title and title.strip():
+                                            title = title.strip().upper()
+                                            title = re.sub(r'[^\w\s\-\.]', '', title)
+                                            title = re.sub(r'\s+', ' ', title).strip()
+                                            break
+                                except:
+                                    continue
+                        
+                        elif "pullandbear.com" in url:
+                            # Pull&Bear için özel başlık selector'ları
+                            pullandbear_title_selectors = [
+                                'h1[data-testid="product-detail-name"]',
+                                'h1.product-name',
+                                'h1.product-title',
+                                'h1.title',
+                                '.product-name',
+                                '.product-title',
+                                '.product-detail-name',
+                                '[data-testid="product-title"]'
+                            ]
+                            for selector in pullandbear_title_selectors:
+                                try:
+                                    title_element = await page.query_selector(selector)
+                                    if title_element:
+                                        title = await title_element.text_content()
+                                        if title and title.strip():
+                                            title = title.strip().upper()
+                                            title = re.sub(r'[^\w\s\-\.]', '', title)
+                                            title = re.sub(r'\s+', ' ', title).strip()
+                                            break
+                                except:
+                                    continue
+                        
+                        elif "lesbenjamins.com" in url:
+                            # Les Benjamins için özel başlık selector'ları
+                            lesbenjamins_title_selectors = [
+                                'h1.product-title',
+                                'h1.product-name',
+                                'h1.title',
+                                '.product-title',
+                                '.product-name',
+                                '.product-detail-name',
+                                '[data-testid="product-title"]',
+                                '.product__title'
+                            ]
+                            for selector in lesbenjamins_title_selectors:
                                 try:
                                     title_element = await page.query_selector(selector)
                                     if title_element:
@@ -591,20 +1222,67 @@ async def scrape_product(url):
                         
                         elif "mango.com" in url:
                             # Mango için özel selector'lar
+                            print(f"[DEBUG] Mango için özel görsel çekme başlıyor")
                             mango_selectors = [
+                                'img[src*="shop.mango.com/assets"]',
+                                'img[srcset*="shop.mango.com/assets"]',
+                                'img[data-nimg="1"]',
+                                'img[style*="color:transparent"]',
+                                'img[decoding="async"]',
+                                'img[class*="ImageGridItem"]',
+                                'img[class*="image"]',
                                 'img[data-testid="product-image"]',
                                 'img[class*="product"]',
                                 'img[src*="mango"]'
                             ]
                             for selector in mango_selectors:
                                 try:
-                                    img = await page.query_selector(selector)
-                                    if img:
+                                    img_elements = await page.query_selector_all(selector)
+                                    for img in img_elements:
+                                        # Önce srcset'i kontrol et
+                                        srcset = await img.get_attribute('srcset')
                                         src = await img.get_attribute('src')
+                                        
+                                        # srcset'ten en yüksek kaliteli görseli al
+                                        if srcset:
+                                            srcset_parts = srcset.split(',')
+                                            highest_res = None
+                                            max_width = 0
+                                            
+                                            for part in srcset_parts:
+                                                part = part.strip()
+                                                if ' ' in part:
+                                                    url_part, size_part = part.rsplit(' ', 1)
+                                                    if 'w' in size_part:
+                                                        width = int(size_part.replace('w', ''))
+                                                        if width > max_width:
+                                                            max_width = width
+                                                            highest_res = url_part.strip()
+                                            
+                                            if highest_res:
+                                                src = highest_res
+                                        
                                         if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                            # Relative URL'yi absolute yap
+                                            if src.startswith('//'):
+                                                src = 'https:' + src
+                                            elif src.startswith('/'):
+                                                from urllib.parse import urlparse
+                                                parsed = urlparse(url)
+                                                src = f"{parsed.scheme}://{parsed.netloc}{src}"
+                                            
+                                            # URL'deki boyut parametrelerini optimize et
+                                            if 'w=' in src and 'h=' in src:
+                                                src = re.sub(r'w=\d+', 'w=800', src)
+                                                src = re.sub(r'h=\d+', 'h=1200', src)
+                                            
                                             image = src
+                                            print(f"[DEBUG] Mango görsel bulundu: {image}")
                                             break
-                                except:
+                                    if image:
+                                        break
+                                except Exception as e:
+                                    print(f"[DEBUG] Mango image selector hatası {selector}: {e}")
                                     continue
                         
                         elif "bershka.com" in url:
@@ -692,9 +1370,55 @@ async def scrape_product(url):
                                 'img[class*="main-image"]',
                                 'img[src*="wwfmarket"]',
                                 'img[alt*="ürün"]',
-                                'img[alt*="product"]'
+                                'img[alt*="product"]',
+                                'img[data-testid="product-image"]',
+                                'img[class*="product-detail-image"]'
                             ]
                             for selector in wwf_selectors:
+                                try:
+                                    img = await page.query_selector(selector)
+                                    if img:
+                                        src = await img.get_attribute('src')
+                                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                            image = src
+                                            break
+                                except:
+                                    continue
+                        
+                        elif "pullandbear.com" in url:
+                            # Pull&Bear için özel selector'lar
+                            pullandbear_selectors = [
+                                'img[data-testid="product-detail-image"]',
+                                'img[class*="product-image"]',
+                                'img[class*="main-image"]',
+                                'img[src*="pullandbear"]',
+                                'img[alt*="product"]',
+                                'img[class*="product-detail-image"]',
+                                'img[data-testid="product-image"]'
+                            ]
+                            for selector in pullandbear_selectors:
+                                try:
+                                    img = await page.query_selector(selector)
+                                    if img:
+                                        src = await img.get_attribute('src')
+                                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                                            image = src
+                                            break
+                                except:
+                                    continue
+                        
+                        elif "lesbenjamins.com" in url:
+                            # Les Benjamins için özel selector'lar
+                            lesbenjamins_selectors = [
+                                'img[class*="product-image"]',
+                                'img[class*="main-image"]',
+                                'img[src*="lesbenjamins"]',
+                                'img[alt*="product"]',
+                                'img[class*="product-detail-image"]',
+                                'img[data-testid="product-image"]',
+                                'img[class*="product__image"]'
+                            ]
+                            for selector in lesbenjamins_selectors:
                                 try:
                                     img = await page.query_selector(selector)
                                     if img:
@@ -754,346 +1478,203 @@ async def scrape_product(url):
                 except Exception as e:
                     print(f"[HATA] Görsel çekilemedi: {e}")
                     image = None
+                
+                # Site-specific görsel varsa kullan
+                if site_image:
+                    image = site_image
+                    print(f"[DEBUG] Site-specific görsel kullanıldı: {image}")
 
-                # Fiyat çek - İndirimli fiyat öncelikli
-                price = None
-                try:
-                    # İndirimli fiyat öncelikli selector'lar
-                    discount_price_selectors = [
-                        '.price-current',
-                        '.sale-price',
-                        '.discount-price',
-                        '.price-sale',
-                        '.product-sale',
-                        '.current-price',
-                        '.final-price',
-                        '.price-final',
-                        '[data-testid="current-price"]',
-                        '[data-testid="sale-price"]',
-                        '[class*="current"][class*="price"]',
-                        '[class*="sale"][class*="price"]',
-                        '[class*="discount"][class*="price"]'
-                    ]
-                    
-                    # Genel fiyat selector'ları
-                    general_price_selectors = [
-                        '.product-price',
-                        '.price',
-                        'span.price',
-                        'div.price',
-                        'p.price',
-                        '[data-testid="product-price"]',
-                        '[class*="price"]',
-                        'span',
-                        'div',
-                        'p'
-                    ]
-                    
-                    # Önce indirimli fiyat ara
-                    for selector in discount_price_selectors:
-                        try:
-                            price_elements = await page.query_selector_all(selector)
-                            for element in price_elements:
-                                text = await element.text_content()
-                                if text and ('₺' in text or 'TL' in text):
-                                    # İndirimli fiyat regex'i
-                                    price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                                    match = price_pattern.search(text)
-                                    if match:
-                                        price = match.group(1)
-                                        print(f"[DEBUG] İndirimli fiyat bulundu: {price}")
-                                        break
-                            if price:
-                                break
-                        except:
-                            continue
-                    
-                    # İndirimli fiyat bulunamadıysa genel fiyat ara
-                    if not price:
-                        for selector in general_price_selectors:
+                # Site-specific fiyat varsa kullan
+                if site_price:
+                    price = str(site_price)
+                    print(f"[DEBUG] Site-specific fiyat kullanıldı: {price}")
+                else:
+                    # Fiyat çek - İndirimli fiyat öncelikli
+                    price = None
+                    try:
+                        # İndirimli fiyat öncelikli selector'lar
+                        discount_price_selectors = [
+                            '.price-current',
+                            '.sale-price',
+                            '.discount-price',
+                            '.price-sale',
+                            '.product-sale',
+                            '.current-price',
+                            '.final-price',
+                            '.price-final',
+                            '[data-testid="current-price"]',
+                            '[data-testid="sale-price"]',
+                            '[class*="current"][class*="price"]',
+                            '[class*="sale"][class*="price"]',
+                            '[class*="discount"][class*="price"]'
+                        ]
+                        
+                        # Genel fiyat selector'ları
+                        general_price_selectors = [
+                            '.product-price',
+                            '.price',
+                            'span.price',
+                            'div.price',
+                            'p.price',
+                            '[data-testid="product-price"]',
+                            '[class*="price"]',
+                            'span',
+                            'div',
+                            'p'
+                        ]
+                        
+                        # Önce indirimli fiyat ara
+                        for selector in discount_price_selectors:
                             try:
                                 price_elements = await page.query_selector_all(selector)
                                 for element in price_elements:
                                     text = await element.text_content()
                                     if text and ('₺' in text or 'TL' in text):
-                                        # Fiyat regex'i
+                                        # İndirimli fiyat regex'i
                                         price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
                                         match = price_pattern.search(text)
                                         if match:
                                             price = match.group(1)
-                                            print(f"[DEBUG] Genel fiyat bulundu: {price}")
+                                            print(f"[DEBUG] İndirimli fiyat bulundu: {price}")
                                             break
                                 if price:
                                     break
                             except:
                                 continue
+                        
+                        # İndirimli fiyat bulunamadıysa genel fiyat ara
+                        if not price:
+                            for selector in general_price_selectors:
+                                try:
+                                    price_elements = await page.query_selector_all(selector)
+                                    for element in price_elements:
+                                        text = await element.text_content()
+                                        if text and ('₺' in text or 'TL' in text):
+                                            # Fiyat regex'i
+                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                            match = price_pattern.search(text)
+                                            if match:
+                                                price = match.group(1)
+                                                print(f"[DEBUG] Genel fiyat bulundu: {price}")
+                                                break
+                                    if price:
+                                        break
+                                except:
+                                    continue
                     
 
+                        
+                        # Regex fallback - Boyner'deki başarılı yaklaşım
+                        if not price:
+                            try:
+                                page_text = await page.text_content()
+                                price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                match = price_pattern.search(page_text)
+                                if match:
+                                    price = match.group(1)
+                                else:
+                                    price = "Fiyat bulunamadı"
+                            except Exception as e:
+                                print(f"[DEBUG] Page text content hatası: {e}")
+                                price = "Fiyat bulunamadı"
                     
-                    # Regex fallback - Boyner'deki başarılı yaklaşım
-                    if not price:
-                        page_text = await page.text_content()
-                        price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                        match = price_pattern.search(page_text)
-                        if match:
-                            price = match.group(1)
-                        else:
-                            price = "Fiyat bulunamadı"
-                    
-                    # Site-spesifik fiyat çekme
-                    if not price or price == "Fiyat bulunamadı":
-                        if "zara.com" in url:
-                            # Zara için özel fiyat selector'ları - İndirimli fiyat öncelikli
-                            zara_price_selectors = [
-                                '[data-testid="product-price"]',  # Ana fiyat
-                                '.price-current',  # İndirimli fiyat
-                                '.sale-price',  # İndirimli fiyat
-                                '.discount-price',  # İndirimli fiyat
-                                '.price-sale',  # İndirimli fiyat
-                                '.product-price',  # Genel fiyat
-                                '.price',  # Genel fiyat
-                                '[class*="price"]'  # Genel fiyat
-                            ]
+                        # Site-specific fiyat çekme (basitleştirilmiş)
+                        if not price or price == "Fiyat bulunamadı":
+                            print(f"[DEBUG] Site-specific fiyat çekme deneniyor...")
                             
-                            for selector in zara_price_selectors:
+                            # Mango için özel fiyat çekme
+                            if "mango.com" in url:
+                                print(f"[DEBUG] Mango için özel fiyat çekme başlıyor")
                                 try:
-                                    price_elements = await page.query_selector_all(selector)
-                                    for element in price_elements:
-                                        text = await element.text_content()
-                                        if text and ('₺' in text or 'TL' in text):
-                                            # İndirimli fiyat kontrolü
-                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                                            match = price_pattern.search(text)
-                                            if match:
-                                                price = match.group(1)
-                                                print(f"[DEBUG] Zara fiyat bulundu: {price}")
+                                    # Mango için özel fiyat selector'ları
+                                    mango_price_selectors = [
+                                        'span[class*="SinglePrice_finalPrice"]',
+                                        'span[class*="finalPrice"]',
+                                        'span[class*="SinglePrice"]',
+                                        'span[class*="price"]',
+                                        'div[class*="price"]',
+                                        'p[class*="price"]',
+                                        '[data-testid*="price"]',
+                                        '[class*="price"]'
+                                    ]
+                                    
+                                    for selector in mango_price_selectors:
+                                        try:
+                                            price_elements = await page.query_selector_all(selector)
+                                            for element in price_elements:
+                                                text = await element.text_content()
+                                                if text and any(char.isdigit() for char in text):
+                                                    # Sayısal değer içeren metni temizle
+                                                    price_match = re.search(r'(\d+(?:[.,]\d+)*)', text)
+                                                    if price_match:
+                                                        price_num = price_match.group(1).replace(',', '.')
+                                                        try:
+                                                            price_float = float(price_num)
+                                                            if price_float > 0:
+                                                                # TL formatına çevir
+                                                                if price_float >= 1000:
+                                                                    price = f"{price_float:,.2f} TL".replace(',', 'X').replace('.', ',').replace('X', '.')
+                                                                else:
+                                                                    price = f"{price_float:.2f} TL".replace('.', ',')
+                                                                print(f"[DEBUG] Mango fiyat bulundu: {price}")
+                                                                break
+                                                        except ValueError:
+                                                            continue
+                                            if price and price != "Fiyat bulunamadı":
                                                 break
-                                    if price and price != "Fiyat bulunamadı":
-                                        break
+                                        except Exception as e:
+                                            print(f"[DEBUG] Mango selector hatası {selector}: {e}")
+                                            continue
                                 except Exception as e:
-                                    print(f"[DEBUG] Zara fiyat selector hatası: {e}")
-                                    continue
-                        
-                        elif "mango.com" in url:
-                            # Mango için özel fiyat selector'ları - İndirimli fiyat öncelikli
-                            mango_price_selectors = [
-                                '[data-testid="product-price"]',  # Ana fiyat
-                                '.price-current',  # İndirimli fiyat
-                                '.sale-price',  # İndirimli fiyat
-                                '.discount-price',  # İndirimli fiyat
-                                '.price-sale',  # İndirimli fiyat
-                                '.product-price',  # Genel fiyat
-                                '.price',  # Genel fiyat
-                                '[class*="price"]'  # Genel fiyat
-                            ]
+                                    print(f"[DEBUG] Mango özel fiyat çekme hatası: {e}")
                             
-                            for selector in mango_price_selectors:
-                                try:
-                                    price_elements = await page.query_selector_all(selector)
-                                    for element in price_elements:
-                                        text = await element.text_content()
-                                        if text and ('₺' in text or 'TL' in text):
-                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                                            match = price_pattern.search(text)
-                                            if match:
-                                                price = match.group(1)
-                                                print(f"[DEBUG] Mango fiyat bulundu: {price}")
-                                                break
-                                    if price and price != "Fiyat bulunamadı":
-                                        break
-                                except Exception as e:
-                                    print(f"[DEBUG] Mango fiyat selector hatası: {e}")
-                                    continue
+                    except Exception as e:
+                        print(f"[HATA] Fiyat çekilemedi: {e}")
+                        price = "Fiyat bulunamadı"
+
+                # Eski fiyat çekme
+                old_price = None
+                if site_old_price:
+                    old_price = str(site_old_price)
+                    print(f"[DEBUG] Site-specific eski fiyat kullanıldı: {old_price}")
+                else:
+                    try:
+                        # Eski fiyat selector'ları
+                        old_price_selectors = [
+                            '.old-price',
+                            '.price-old',
+                            '.original-price',
+                            '.price-original',
+                            '.price-before',
+                            '.price-previous',
+                            's.price',
+                            'del.price',
+                            '[class*="old"][class*="price"]',
+                            '[class*="original"][class*="price"]'
+                        ]
                         
-                        elif "catiuniform.com" in url:
-                            # Çatı Uniform için özel fiyat selector'ları
-                            cati_price_selectors = [
-                                '.price',
-                                '.product-price',
-                                '[class*="price"]',
-                                'span:contains("₺")',
-                                'div:contains("₺")'
-                            ]
-                            for selector in cati_price_selectors:
-                                try:
-                                    price_elements = await page.query_selector_all(selector)
-                                    for element in price_elements:
-                                        text = await element.text_content()
-                                        if text and ('₺' in text or 'TL' in text):
-                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                                            match = price_pattern.search(text)
-                                            if match:
-                                                price = match.group(1)
-                                                break
-                                    if price and price != "Fiyat bulunamadı":
-                                        break
-                                except:
-                                    continue
-                        
-                        elif "bershka.com" in url:
-                            # Bershka için özel fiyat selector'ları - İndirimli fiyat öncelikli
-                            bershka_price_selectors = [
-                                '[data-testid="product-price"]',  # Ana fiyat
-                                '.price-current',  # İndirimli fiyat
-                                '.sale-price',  # İndirimli fiyat
-                                '.discount-price',  # İndirimli fiyat
-                                '.price-sale',  # İndirimli fiyat
-                                '.product-price',  # Genel fiyat
-                                '.price',  # Genel fiyat
-                                '[class*="price"]'  # Genel fiyat
-                            ]
-                            
-                            for selector in bershka_price_selectors:
-                                try:
-                                    price_elements = await page.query_selector_all(selector)
-                                    for element in price_elements:
-                                        text = await element.text_content()
-                                        if text and ('₺' in text or 'TL' in text):
-                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                                            match = price_pattern.search(text)
-                                            if match:
-                                                price = match.group(1)
-                                                print(f"[DEBUG] Bershka fiyat bulundu: {price}")
-                                                break
-                                    if price and price != "Fiyat bulunamadı":
-                                        break
-                                except Exception as e:
-                                    print(f"[DEBUG] Bershka fiyat selector hatası: {e}")
-                                    continue
-                        
-                        elif "mavi.com" in url:
-                            # Mavi için özel fiyat selector'ları
-                            mavi_price_selectors = [
-                                '[data-testid="product-price"]',
-                                '.price',
-                                '.product-price',
-                                '[class*="price"]'
-                            ]
-                            for selector in mavi_price_selectors:
-                                try:
-                                    price_elements = await page.query_selector_all(selector)
-                                    for element in price_elements:
-                                        text = await element.text_content()
-                                        if text and ('₺' in text or 'TL' in text):
-                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                                            match = price_pattern.search(text)
-                                            if match:
-                                                price = match.group(1)
-                                                break
-                                    if price and price != "Fiyat bulunamadı":
-                                        break
-                                except:
-                                    continue
-                        
-                        elif "pullandbear.com" in url:
-                            # Pull&Bear için özel fiyat selector'ları - İndirimli fiyat öncelikli
-                            pullandbear_price_selectors = [
-                                '[data-testid="product-price"]',  # Ana fiyat
-                                '.price-current',  # İndirimli fiyat
-                                '.sale-price',  # İndirimli fiyat
-                                '.discount-price',  # İndirimli fiyat
-                                '.price-sale',  # İndirimli fiyat
-                                '.product-price',  # Genel fiyat
-                                '.price',  # Genel fiyat
-                                '[class*="price"]'  # Genel fiyat
-                            ]
-                            
-                            for selector in pullandbear_price_selectors:
-                                try:
-                                    price_elements = await page.query_selector_all(selector)
-                                    for element in price_elements:
-                                        text = await element.text_content()
-                                        if text and ('₺' in text or 'TL' in text):
-                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                                            match = price_pattern.search(text)
-                                            if match:
-                                                price = match.group(1)
-                                                print(f"[DEBUG] Pull&Bear fiyat bulundu: {price}")
-                                                break
-                                    if price and price != "Fiyat bulunamadı":
-                                        break
-                                except Exception as e:
-                                    print(f"[DEBUG] Pull&Bear fiyat selector hatası: {e}")
-                                    continue
-                        
-                        elif "ontrailstore.com" in url:
-                            # Ontrail Store için özel fiyat selector'ları
-                            ontrail_price_selectors = [
-                                '.price',
-                                '.product-price',
-                                '[class*="price"]',
-                                'span:contains("TL")'
-                            ]
-                            for selector in ontrail_price_selectors:
-                                try:
-                                    price_elements = await page.query_selector_all(selector)
-                                    for element in price_elements:
-                                        text = await element.text_content()
-                                        if text and ('₺' in text or 'TL' in text):
-                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                                            match = price_pattern.search(text)
-                                            if match:
-                                                price = match.group(1)
-                                                break
-                                    if price and price != "Fiyat bulunamadı":
-                                        break
-                                except:
-                                    continue
-                        
-                        elif "wwfmarket.com" in url:
-                            # WWF Market için özel fiyat selector'ları
-                            wwf_price_selectors = [
-                                '.price',
-                                '.product-price',
-                                '[class*="price"]',
-                                'span:contains("₺")'
-                            ]
-                            for selector in wwf_price_selectors:
-                                try:
-                                    price_elements = await page.query_selector_all(selector)
-                                    for element in price_elements:
-                                        text = await element.text_content()
-                                        if text and ('₺' in text or 'TL' in text):
-                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                                            match = price_pattern.search(text)
-                                            if match:
-                                                price = match.group(1)
-                                                break
-                                    if price and price != "Fiyat bulunamadı":
-                                        break
-                                except:
-                                    continue
-                        
-                        elif "superstep.com.tr" in url:
-                            # Superstep için özel fiyat selector'ları
-                            superstep_price_selectors = [
-                                '.price',
-                                '.product-price',
-                                '[class*="price"]',
-                                'span:contains("₺")'
-                            ]
-                            for selector in superstep_price_selectors:
-                                try:
-                                    price_elements = await page.query_selector_all(selector)
-                                    for element in price_elements:
-                                        text = await element.text_content()
-                                        if text and ('₺' in text or 'TL' in text):
-                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                                            match = price_pattern.search(text)
-                                            if match:
-                                                price = match.group(1)
-                                                break
-                                    if price and price != "Fiyat bulunamadı":
-                                        break
-                                except:
-                                    continue
-                            
-                except Exception as e:
-                    print(f"[HATA] Fiyat çekilemedi: {e}")
-                    price = "Fiyat bulunamadı"
+                        for selector in old_price_selectors:
+                            try:
+                                old_price_elements = await page.query_selector_all(selector)
+                                for element in old_price_elements:
+                                    text = await element.text_content()
+                                    if text and ('₺' in text or 'TL' in text):
+                                        price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                        match = price_pattern.search(text)
+                                        if match:
+                                            old_price = match.group(1)
+                                            print(f"[DEBUG] Eski fiyat bulundu: {old_price}")
+                                            break
+                                if old_price:
+                                    break
+                            except:
+                                continue
+                    except Exception as e:
+                        print(f"[HATA] Eski fiyat çekilemedi: {e}")
 
                 print(f"[DEBUG] Çekilen başlık: {title}")
                 print(f"[DEBUG] Çekilen fiyat: {price}")
+                print(f"[DEBUG] Çekilen eski fiyat: {old_price}")
                 print(f"[DEBUG] Çekilen marka: {brand}")
                 print(f"[DEBUG] Çekilen görsel: {image}")
                 
@@ -1102,6 +1683,7 @@ async def scrape_product(url):
                     "url": url,
                     "name": title.strip() if title else "İsim bulunamadı",
                     "price": price,
+                    "old_price": old_price,
                     "image": image,
                     "brand": brand,
                     "sizes": []
@@ -1120,6 +1702,7 @@ async def scrape_product(url):
             "url": url,
             "name": "Scraping hatası - Lütfen URL'yi kontrol edin",
             "price": "Fiyat bulunamadı",
+            "old_price": None,
             "image": None,
             "brand": brand,
             "sizes": []
@@ -1132,6 +1715,59 @@ def index():
     if current_user.is_authenticated:
         return redirect(url_for("dashboard"))
     return render_template("index.html")
+
+@app.route("/admin/brands")
+@login_required
+def manage_brands():
+    """Dinamik markaları yönet"""
+    dynamic_brands = load_dynamic_brands()
+    all_brands = BRANDS + dynamic_brands
+    return render_template("manage_brands.html", brands=all_brands, dynamic_brands=dynamic_brands)
+
+@app.route("/admin/brands/add", methods=["POST"])
+@login_required
+def add_brand_manual():
+    """Manuel olarak marka ekle"""
+    domain = request.form.get("domain")
+    brand_name = request.form.get("brand_name")
+    
+    if domain and brand_name:
+        dynamic_brands = load_dynamic_brands()
+        
+        # Zaten var mı kontrol et
+        for existing_domain, existing_name in dynamic_brands:
+            if existing_domain == domain:
+                flash("Bu domain zaten mevcut", "error")
+                return redirect(url_for("manage_brands"))
+        
+        # Yeni markayı ekle
+        new_brand = (domain, brand_name)
+        dynamic_brands.append(new_brand)
+        save_dynamic_brands(dynamic_brands)
+        
+        flash(f"Marka başarıyla eklendi: {domain} -> {brand_name}", "success")
+    else:
+        flash("Domain ve marka adı gerekli", "error")
+    
+    return redirect(url_for("manage_brands"))
+
+@app.route("/admin/brands/delete/<domain>", methods=["POST"])
+@login_required
+def delete_brand(domain):
+    """Dinamik markayı sil"""
+    dynamic_brands = load_dynamic_brands()
+    
+    # Markayı bul ve sil
+    for i, (brand_domain, brand_name) in enumerate(dynamic_brands):
+        if brand_domain == domain:
+            deleted_brand = dynamic_brands.pop(i)
+            save_dynamic_brands(dynamic_brands)
+            flash(f"Marka silindi: {deleted_brand[0]} -> {deleted_brand[1]}", "success")
+            break
+    else:
+        flash("Marka bulunamadı", "error")
+    
+    return redirect(url_for("manage_brands"))
 
 @app.route("/dashboard")
 @login_required
@@ -1253,12 +1889,39 @@ def register():
         username = request.form.get("username")
         email = request.form.get("email")
         password = request.form.get("password")
+        confirm_password = request.form.get("confirm_password")
+        
+        # Form validasyonu
+        if not username or not email or not password or not confirm_password:
+            flash("Tüm alanları doldurun", "error")
+            return render_template("register.html")
+        
+        if len(username) < 3:
+            flash("Kullanıcı adı en az 3 karakter olmalıdır", "error")
+            return render_template("register.html")
+        
+        if len(password) < 6:
+            flash("Şifre en az 6 karakter olmalıdır", "error")
+            return render_template("register.html")
+        
+        if password != confirm_password:
+            flash("Şifreler eşleşmiyor", "error")
+            return render_template("register.html")
         
         try:
-            # Email kontrolü ekle
+            # Kullanıcı adı kontrolü
+            if User.get_by_username(username):
+                flash("Bu kullanıcı adı zaten kullanılıyor", "error")
+                return render_template("register.html")
+            
+            # Email kontrolü
             if User.get_by_email(email):
                 flash("Bu email adresi zaten kullanılıyor", "error")
                 return render_template("register.html")
+            
+            # Veritabanını başlat (eğer yoksa)
+            from models import init_db
+            init_db()
             
             user = User.create(username, email, password)
             if user:
@@ -1269,7 +1932,7 @@ def register():
                 flash("Kayıt sırasında bir hata oluştu", "error")
         except Exception as e:
             print(f"[HATA] Kayıt hatası: {e}")
-            flash("Kayıt sırasında bir hata oluştu", "error")
+            flash(f"Kayıt sırasında bir hata oluştu: {str(e)}", "error")
     
     return render_template("register.html")
 
@@ -1834,4 +2497,9 @@ def method_not_allowed(e):
     return redirect(url_for("index"))
 
 if __name__ == "__main__":
+    # Veritabanını başlat
+    from models import init_db
+    init_db()
+    print("[INFO] Veritabanı başlatıldı")
+    
     app.run(host="0.0.0.0", port=5052)

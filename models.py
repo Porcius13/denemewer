@@ -183,22 +183,29 @@ class User(UserMixin):
     @staticmethod
     def create(username, email, password):
         """Yeni kullanıcı oluştur"""
-        user_id = str(uuid.uuid4())
-        profile_url = f"user_{user_id[:8]}"
-        password_hash = generate_password_hash(password)
-        
-        conn = sqlite3.connect('favit.db')
-        cursor = conn.cursor()
-        
-        cursor.execute('''
-            INSERT INTO users (id, username, email, password_hash, profile_url)
-            VALUES (?, ?, ?, ?, ?)
-        ''', (user_id, username, email, password_hash, profile_url))
-        
-        conn.commit()
-        conn.close()
-        
-        return User(user_id, username, email, password_hash, datetime.now(), profile_url)
+        try:
+            user_id = str(uuid.uuid4())
+            profile_url = f"user_{user_id[:8]}"
+            password_hash = generate_password_hash(password)
+            
+            conn = sqlite3.connect('favit.db')
+            cursor = conn.cursor()
+            
+            cursor.execute('''
+                INSERT INTO users (id, username, email, password_hash, profile_url)
+                VALUES (?, ?, ?, ?, ?)
+            ''', (user_id, username, email, password_hash, profile_url))
+            
+            conn.commit()
+            conn.close()
+            
+            return User(user_id, username, email, password_hash, datetime.now(), profile_url)
+        except sqlite3.IntegrityError as e:
+            print(f"[HATA] Veritabanı bütünlük hatası: {e}")
+            raise Exception("Bu kullanıcı adı veya email zaten kullanılıyor")
+        except Exception as e:
+            print(f"[HATA] Kullanıcı oluşturma hatası: {e}")
+            raise Exception(f"Kullanıcı oluşturulamadı: {str(e)}")
     
     def check_password(self, password):
         """Şifre kontrolü"""
