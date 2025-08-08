@@ -283,6 +283,41 @@ SITE_CONFIGS = {
             "h1.product-title",
             ".product-name"
         ]
+    },
+    "consumer.huawei.com": {
+        "image_selectors": [
+            "img.swiper-lazy.pix-aem-image-center",
+            "img[src*='/dam/content/dam/huawei-cbg-site']",
+            "img[alt*='HUAWEI MatePad Pro']",
+            "img[class*='pix-aem-image-center']",
+            "img[data-v-9c9f91a6]"
+        ],
+        "price_selectors": [
+            "p.opt-price",
+            ".opt-price",
+            "p[data-v-41bd0b27]",
+            "p[class*='opt-price']",
+            "p[data-v-ac9ebe2c-s]",
+            "span.price",
+            ".price",
+            "div.price",
+            "span[class*='price']",
+            "div[class*='price']",
+            "span[class*='opt-price']",
+            "p[class*='price']"
+        ],
+        "old_price_selectors": [],
+        "title_selectors": [
+            "h2[data-v-5b98c9ea]",
+            "h2[title*='HUAWEI']",
+            "h2[data-v-5b98c9ea][title]",
+            "h2",
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name",
+            "h1",
+            "title"
+        ]
     }
 }
 
@@ -939,6 +974,8 @@ async def scrape_product(url):
                         except Exception as e:
                             print(f"[DEBUG] Mango özel başlık çekme hatası: {e}")
                     
+
+                    
                     # Site-spesifik başlık çekme
                     if not title or title == "Başlık bulunamadı":
                         if "catiuniform.com" in url:
@@ -1448,6 +1485,8 @@ async def scrape_product(url):
                                             break
                                 except:
                                     continue
+                        
+
                     
                     # Son çare: Regex ile arama
                     if not image:
@@ -1478,7 +1517,7 @@ async def scrape_product(url):
                 except Exception as e:
                     print(f"[HATA] Görsel çekilemedi: {e}")
                     image = None
-                
+
                 # Site-specific görsel varsa kullan
                 if site_image:
                     image = site_image
@@ -1491,146 +1530,102 @@ async def scrape_product(url):
                 else:
                     # Fiyat çek - İndirimli fiyat öncelikli
                     price = None
-                    try:
-                        # İndirimli fiyat öncelikli selector'lar
-                        discount_price_selectors = [
-                            '.price-current',
-                            '.sale-price',
-                            '.discount-price',
-                            '.price-sale',
-                            '.product-sale',
-                            '.current-price',
-                            '.final-price',
-                            '.price-final',
-                            '[data-testid="current-price"]',
-                            '[data-testid="sale-price"]',
-                            '[class*="current"][class*="price"]',
-                            '[class*="sale"][class*="price"]',
-                            '[class*="discount"][class*="price"]'
-                        ]
-                        
-                        # Genel fiyat selector'ları
-                        general_price_selectors = [
-                            '.product-price',
-                            '.price',
-                            'span.price',
-                            'div.price',
-                            'p.price',
-                            '[data-testid="product-price"]',
-                            '[class*="price"]',
-                            'span',
-                            'div',
-                            'p'
-                        ]
-                        
-                        # Önce indirimli fiyat ara
-                        for selector in discount_price_selectors:
+                try:
+                    # İndirimli fiyat öncelikli selector'lar
+                    discount_price_selectors = [
+                        '.price-current',
+                        '.sale-price',
+                        '.discount-price',
+                        '.price-sale',
+                        '.product-sale',
+                        '.current-price',
+                        '.final-price',
+                        '.price-final',
+                        '[data-testid="current-price"]',
+                        '[data-testid="sale-price"]',
+                        '[class*="current"][class*="price"]',
+                        '[class*="sale"][class*="price"]',
+                        '[class*="discount"][class*="price"]'
+                    ]
+                    
+                    # Genel fiyat selector'ları
+                    general_price_selectors = [
+                        '.product-price',
+                        '.price',
+                        'span.price',
+                        'div.price',
+                        'p.price',
+                        '[data-testid="product-price"]',
+                        '[class*="price"]',
+                        'span',
+                        'div',
+                        'p'
+                    ]
+                    
+                    # Önce indirimli fiyat ara
+                    for selector in discount_price_selectors:
+                        try:
+                            price_elements = await page.query_selector_all(selector)
+                            for element in price_elements:
+                                text = await element.text_content()
+                                if text and ('₺' in text or 'TL' in text):
+                                    # İndirimli fiyat regex'i
+                                    price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                    match = price_pattern.search(text)
+                                    if match:
+                                        price = match.group(1)
+                                        print(f"[DEBUG] İndirimli fiyat bulundu: {price}")
+                                        break
+                            if price:
+                                break
+                        except:
+                            continue
+                    
+
+                    
+                    # İndirimli fiyat bulunamadıysa genel fiyat ara
+                    if not price:
+                        for selector in general_price_selectors:
                             try:
                                 price_elements = await page.query_selector_all(selector)
                                 for element in price_elements:
                                     text = await element.text_content()
                                     if text and ('₺' in text or 'TL' in text):
-                                        # İndirimli fiyat regex'i
+                                        # Fiyat regex'i
                                         price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
                                         match = price_pattern.search(text)
                                         if match:
                                             price = match.group(1)
-                                            print(f"[DEBUG] İndirimli fiyat bulundu: {price}")
+                                            print(f"[DEBUG] Genel fiyat bulundu: {price}")
                                             break
                                 if price:
                                     break
                             except:
                                 continue
-                        
-                        # İndirimli fiyat bulunamadıysa genel fiyat ara
-                        if not price:
-                            for selector in general_price_selectors:
-                                try:
-                                    price_elements = await page.query_selector_all(selector)
-                                    for element in price_elements:
-                                        text = await element.text_content()
-                                        if text and ('₺' in text or 'TL' in text):
-                                            # Fiyat regex'i
-                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                                            match = price_pattern.search(text)
-                                            if match:
-                                                price = match.group(1)
-                                                print(f"[DEBUG] Genel fiyat bulundu: {price}")
-                                                break
-                                    if price:
-                                        break
-                                except:
-                                    continue
                     
 
-                        
-                        # Regex fallback - Boyner'deki başarılı yaklaşım
-                        if not price:
-                            try:
-                                page_text = await page.text_content()
-                                price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                                match = price_pattern.search(page_text)
-                                if match:
-                                    price = match.group(1)
-                                else:
-                                    price = "Fiyat bulunamadı"
-                            except Exception as e:
-                                print(f"[DEBUG] Page text content hatası: {e}")
-                                price = "Fiyat bulunamadı"
                     
-                        # Site-specific fiyat çekme (basitleştirilmiş)
-                        if not price or price == "Fiyat bulunamadı":
-                            print(f"[DEBUG] Site-specific fiyat çekme deneniyor...")
-                            
-                            # Mango için özel fiyat çekme
-                            if "mango.com" in url:
-                                print(f"[DEBUG] Mango için özel fiyat çekme başlıyor")
-                                try:
-                                    # Mango için özel fiyat selector'ları
-                                    mango_price_selectors = [
-                                        'span[class*="SinglePrice_finalPrice"]',
-                                        'span[class*="finalPrice"]',
-                                        'span[class*="SinglePrice"]',
-                                        'span[class*="price"]',
-                                        'div[class*="price"]',
-                                        'p[class*="price"]',
-                                        '[data-testid*="price"]',
-                                        '[class*="price"]'
-                                    ]
-                                    
-                                    for selector in mango_price_selectors:
-                                        try:
-                                            price_elements = await page.query_selector_all(selector)
-                                            for element in price_elements:
-                                                text = await element.text_content()
-                                                if text and any(char.isdigit() for char in text):
-                                                    # Sayısal değer içeren metni temizle
-                                                    price_match = re.search(r'(\d+(?:[.,]\d+)*)', text)
-                                                    if price_match:
-                                                        price_num = price_match.group(1).replace(',', '.')
-                                                        try:
-                                                            price_float = float(price_num)
-                                                            if price_float > 0:
-                                                                # TL formatına çevir
-                                                                if price_float >= 1000:
-                                                                    price = f"{price_float:,.2f} TL".replace(',', 'X').replace('.', ',').replace('X', '.')
-                                                                else:
-                                                                    price = f"{price_float:.2f} TL".replace('.', ',')
-                                                                print(f"[DEBUG] Mango fiyat bulundu: {price}")
-                                                                break
-                                                        except ValueError:
-                                                            continue
-                                            if price and price != "Fiyat bulunamadı":
-                                                break
-                                        except Exception as e:
-                                            print(f"[DEBUG] Mango selector hatası {selector}: {e}")
-                                            continue
-                                except Exception as e:
-                                    print(f"[DEBUG] Mango özel fiyat çekme hatası: {e}")
-                            
-                    except Exception as e:
-                        print(f"[HATA] Fiyat çekilemedi: {e}")
-                        price = "Fiyat bulunamadı"
+                    # Regex fallback - Boyner'deki başarılı yaklaşım
+                    if not price:
+                        try:
+                            page_text = await page.text_content()
+                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                            match = price_pattern.search(page_text)
+                            if match:
+                                price = match.group(1)
+                            else:
+                                price = "Fiyat bulunamadı"
+                        except Exception as e:
+                            print(f"[DEBUG] Page text content hatası: {e}")
+                            price = "Fiyat bulunamadı"
+                    
+                                        # Site-specific fiyat çekme (basitleştirilmiş)
+                    if not price or price == "Fiyat bulunamadı":
+                        print(f"[DEBUG] Site-specific fiyat çekme deneniyor...")
+                        # Site-specific configuration zaten yukarıda çalışıyor, burada ekstra bir şey yapmaya gerek yok
+                except Exception as e:
+                    print(f"[HATA] Fiyat çekilemedi: {e}")
+                    price = "Fiyat bulunamadı"
 
                 # Eski fiyat çekme
                 old_price = None
