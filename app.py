@@ -95,12 +95,11 @@ SITE_CONFIGS = {
         ],
         "price_selectors": [
             "span.price",
-            ".price"
-        ],
-        "old_price_selectors": [
+            ".price",
             "span.nodiscount-price",
             ".nodiscount-price"
         ],
+        "old_price_selectors": [],
         "title_selectors": [
             "h1.product-name",
             "h1.product-title",
@@ -318,6 +317,57 @@ SITE_CONFIGS = {
             "h1",
             "title"
         ]
+    },
+    "zara.com": {
+        "image_selectors": [
+            "img[data-testid='product-detail-image']",
+            "img[class*='product-image']",
+            "img[class*='main-image']",
+            "img[src*='zara']"
+        ],
+        "price_selectors": [
+            "span.money-amount__main",
+            ".money-amount__main",
+            "span[class*='money-amount']",
+            "span[class*='price']",
+            ".price"
+        ],
+        "old_price_selectors": [
+            "span.money-amount__main",
+            ".money-amount__main"
+        ],
+        "title_selectors": [
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name",
+            "h1"
+        ]
+    },
+    "lesbenjamins.com": {
+        "image_selectors": [
+            "img.pswp__img",
+            "img[class*='pswp__img']",
+            "img[src*='lesbenjamins.com/cdn/shop/files']",
+            "img[alt*='Les Benjamins']",
+            "img[fetchpriority='high']",
+            "img.image__img"
+        ],
+        "price_selectors": [
+            "span.money",
+            ".money",
+            "span[class*='money']"
+        ],
+        "old_price_selectors": [
+            "s[data-compare-price] span.money",
+            "s span.money",
+            "span.money"
+        ],
+        "title_selectors": [
+            "h1.product-name",
+            "h1.product-title",
+            ".product-name",
+            "h1"
+        ]
     }
 }
 
@@ -353,36 +403,212 @@ async def extract_with_site_config(page, url, site_config):
                     print(f"[DEBUG] Title selector hatası {selector}: {e}")
                     continue
         
-        # Fiyat çekme
+        # Fiyat çekme - Hem current hem old price için aynı selector kullanılıyorsa
         if site_config and 'price_selectors' in site_config:
-            for selector in site_config['price_selectors']:
+            all_prices = []
+            
+            # Mavi.com için özel fiyat çıkarma mantığı
+            if "mavi.com" in url:
+                print(f"[DEBUG] Mavi.com için özel fiyat çıkarma başlıyor")
                 try:
-                    price_element = await page.query_selector(selector)
-                    if price_element:
-                        price_text = await price_element.text_content()
+                    # Önce span.price elementlerini bul
+                    price_elements = await page.query_selector_all("span.price")
+                    nodiscount_elements = await page.query_selector_all("span.nodiscount-price")
+                    
+                    # span.price elementlerini işle (indirimli fiyatlar)
+                    for element in price_elements:
+                        price_text = await element.text_content()
                         if price_text and price_text.strip():
-                            # Fiyat temizleme ve TL ekleme
                             price_text = price_text.strip()
-                            # Sayısal değerleri koru, virgül ve nokta işaretlerini koru
-                            price_text = re.sub(r'[^\d,\.]', '', price_text)
-                            price_text = price_text.replace(',', '.')
+                            clean_price = re.sub(r'[^\d,\.]', '', price_text)
+                            clean_price = clean_price.replace(',', '.')
                             
-                            # Sayısal değer kontrolü
-                            if re.match(r'^\d+\.?\d*$', price_text):
-                                price_num = float(price_text)
-                                # TL formatına çevir
-                                if price_num >= 1000:
-                                    price = f"{price_num:,.2f} TL".replace(',', 'X').replace('.', ',').replace('X', '.')
-                                else:
-                                    price = f"{price_num:.2f} TL".replace('.', ',')
-                                print(f"[DEBUG] Site-specific fiyat bulundu: {price}")
-                                break
+                            if re.match(r'^\d+\.?\d*$', clean_price):
+                                price_num = float(clean_price)
+                                all_prices.append({
+                                    'value': price_num,
+                                    'text': price_text,
+                                    'element': element,
+                                    'type': 'current'
+                                })
+                    
+                    # span.nodiscount-price elementlerini işle (eski fiyatlar)
+                    for element in nodiscount_elements:
+                        price_text = await element.text_content()
+                        if price_text and price_text.strip():
+                            price_text = price_text.strip()
+                            clean_price = re.sub(r'[^\d,\.]', '', price_text)
+                            clean_price = clean_price.replace(',', '.')
+                            
+                            if re.match(r'^\d+\.?\d*$', clean_price):
+                                price_num = float(clean_price)
+                                all_prices.append({
+                                    'value': price_num,
+                                    'text': price_text,
+                                    'element': element,
+                                    'type': 'old'
+                                })
+                    
+                    # Fiyatları ayır
+                    current_prices = [p for p in all_prices if p['type'] == 'current']
+                    old_prices = [p for p in all_prices if p['type'] == 'old']
+                    
+                    # Current price seç (en düşük indirimli fiyat)
+                    if current_prices:
+                        current_prices.sort(key=lambda x: x['value'])
+                        current_price = current_prices[0]
+                        price_num = current_price['value']
+                        
+                        if price_num >= 1000:
+                            price = f"{price_num:,.2f} TL".replace(',', 'X').replace('.', ',').replace('X', '.')
+                        else:
+                            price = f"{price_num:.2f} TL".replace('.', ',')
+                        print(f"[DEBUG] Mavi.com current fiyat bulundu: {price}")
+                    
+                    # Old price seç (en yüksek eski fiyat)
+                    if old_prices:
+                        old_prices.sort(key=lambda x: x['value'], reverse=True)
+                        old_price_data = old_prices[0]
+                        old_price_num = old_price_data['value']
+                        
+                        if old_price_num >= 1000:
+                            old_price = f"{old_price_num:,.2f} TL".replace(',', 'X').replace('.', ',').replace('X', '.')
+                        else:
+                            old_price = f"{old_price_num:.2f} TL".replace('.', ',')
+                        print(f"[DEBUG] Mavi.com old fiyat bulundu: {old_price}")
+                
                 except Exception as e:
-                    print(f"[DEBUG] Price selector hatası {selector}: {e}")
-                    continue
+                    print(f"[DEBUG] Mavi.com özel fiyat çıkarma hatası: {e}")
+            
+            # Les Benjamins için özel fiyat çıkarma mantığı
+            elif "lesbenjamins.com" in url:
+                print(f"[DEBUG] Les Benjamins için özel fiyat çıkarma başlıyor")
+                try:
+                    # Önce span.money elementlerini bul (hem current hem old price için)
+                    money_elements = await page.query_selector_all("span.money")
+                    s_elements = await page.query_selector_all("s[data-compare-price] span.money")
+                    
+                    # span.money elementlerini işle (current price)
+                    for element in money_elements:
+                        price_text = await element.text_content()
+                        if price_text and price_text.strip():
+                            price_text = price_text.strip()
+                            clean_price = re.sub(r'[^\d,\.]', '', price_text)
+                            clean_price = clean_price.replace(',', '.')
+                            
+                            if re.match(r'^\d+\.?\d*$', clean_price):
+                                price_num = float(clean_price)
+                                all_prices.append({
+                                    'value': price_num,
+                                    'text': price_text,
+                                    'element': element,
+                                    'type': 'current'
+                                })
+                    
+                    # s[data-compare-price] span.money elementlerini işle (old price)
+                    for element in s_elements:
+                        price_text = await element.text_content()
+                        if price_text and price_text.strip():
+                            price_text = price_text.strip()
+                            clean_price = re.sub(r'[^\d,\.]', '', price_text)
+                            clean_price = clean_price.replace(',', '.')
+                            
+                            if re.match(r'^\d+\.?\d*$', clean_price):
+                                price_num = float(clean_price)
+                                all_prices.append({
+                                    'value': price_num,
+                                    'text': price_text,
+                                    'element': element,
+                                    'type': 'old'
+                                })
+                    
+                    # Fiyatları ayır
+                    current_prices = [p for p in all_prices if p['type'] == 'current']
+                    old_prices = [p for p in all_prices if p['type'] == 'old']
+                    
+                    # Current price seç (en düşük fiyat)
+                    if current_prices:
+                        current_prices.sort(key=lambda x: x['value'])
+                        current_price = current_prices[0]
+                        price_num = current_price['value']
+                        
+                        if price_num >= 1000:
+                            price = f"{price_num:,.2f} TL".replace(',', 'X').replace('.', ',').replace('X', '.')
+                        else:
+                            price = f"{price_num:.2f} TL".replace('.', ',')
+                        print(f"[DEBUG] Les Benjamins current fiyat bulundu: {price}")
+                    
+                    # Old price seç (en yüksek eski fiyat)
+                    if old_prices:
+                        old_prices.sort(key=lambda x: x['value'], reverse=True)
+                        old_price_data = old_prices[0]
+                        old_price_num = old_price_data['value']
+                        
+                        if old_price_num >= 1000:
+                            old_price = f"{old_price_num:,.2f} TL".replace(',', 'X').replace('.', ',').replace('X', '.')
+                        else:
+                            old_price = f"{old_price_num:.2f} TL".replace('.', ',')
+                        print(f"[DEBUG] Les Benjamins eski fiyat bulundu: {old_price}")
+                
+                except Exception as e:
+                    print(f"[DEBUG] Les Benjamins özel fiyat çıkarma hatası: {e}")
+            
+            else:
+                # Diğer siteler için genel yaklaşım
+                # Tüm fiyat elementlerini topla
+                for selector in site_config['price_selectors']:
+                    try:
+                        price_elements = await page.query_selector_all(selector)
+                        for element in price_elements:
+                            price_text = await element.text_content()
+                            if price_text and price_text.strip():
+                                # Fiyat temizleme
+                                price_text = price_text.strip()
+                                # Sayısal değerleri koru, virgül ve nokta işaretlerini koru
+                                clean_price = re.sub(r'[^\d,\.]', '', price_text)
+                                clean_price = clean_price.replace(',', '.')
+                                
+                                # Sayısal değer kontrolü
+                                if re.match(r'^\d+\.?\d*$', clean_price):
+                                    price_num = float(clean_price)
+                                    all_prices.append({
+                                        'value': price_num,
+                                        'text': price_text,
+                                        'element': element
+                                    })
+                    except Exception as e:
+                        print(f"[DEBUG] Price selector hatası {selector}: {e}")
+                        continue
+                
+                # Fiyatları sırala (en düşükten en yükseğe)
+                all_prices.sort(key=lambda x: x['value'])
+                
+                if all_prices:
+                    # En düşük fiyatı current price olarak al (indirimli fiyat genelde daha düşük)
+                    current_price = all_prices[0]
+                    price_num = current_price['value']
+                    
+                    # TL formatına çevir
+                    if price_num >= 1000:
+                        price = f"{price_num:,.2f} TL".replace(',', 'X').replace('.', ',').replace('X', '.')
+                    else:
+                        price = f"{price_num:.2f} TL".replace('.', ',')
+                    print(f"[DEBUG] Site-specific current fiyat bulundu: {price}")
+                    
+                    # Eğer birden fazla fiyat varsa, en yüksek olanı old price olarak al
+                    if len(all_prices) > 1:
+                        old_price_data = all_prices[-1]
+                        old_price_num = old_price_data['value']
+                        
+                        # TL formatına çevir
+                        if old_price_num >= 1000:
+                            old_price = f"{old_price_num:,.2f} TL".replace(',', 'X').replace('.', ',').replace('X', '.')
+                        else:
+                            old_price = f"{old_price_num:.2f} TL".replace('.', ',')
+                        print(f"[DEBUG] Site-specific old fiyat bulundu: {old_price}")
         
-        # Eski fiyat çekme
-        if site_config and 'old_price_selectors' in site_config:
+        # Eski fiyat çekme (sadece ayrı selector'lar varsa)
+        if site_config and 'old_price_selectors' in site_config and site_config['old_price_selectors']:
             for selector in site_config['old_price_selectors']:
                 try:
                     old_price_element = await page.query_selector(selector)
@@ -418,25 +644,59 @@ async def extract_with_site_config(page, url, site_config):
                         srcset = await img_element.get_attribute('srcset')
                         src = await img_element.get_attribute('src')
                         
-                        # srcset'ten en yüksek kaliteli görseli al
-                        if srcset:
-                            # srcset formatı: "url1 1x, url2 2x, url3 3x"
-                            srcset_parts = srcset.split(',')
-                            highest_res = None
-                            max_width = 0
+                        # Les Benjamins için özel görsel işleme
+                        if "lesbenjamins.com" in url:
+                            # Les Benjamins için özel srcset işleme
+                            if srcset:
+                                # Les Benjamins srcset formatı: "url1 100w, url2 200w, ..."
+                                srcset_parts = srcset.split(',')
+                                highest_res = None
+                                max_width = 0
+                                
+                                for part in srcset_parts:
+                                    part = part.strip()
+                                    if ' ' in part:
+                                        url_part, size_part = part.rsplit(' ', 1)
+                                        if 'w' in size_part:
+                                            try:
+                                                width = int(size_part.replace('w', ''))
+                                                if width > max_width:
+                                                    max_width = width
+                                                    highest_res = url_part.strip()
+                                            except ValueError:
+                                                continue
+                                
+                                if highest_res:
+                                    src = highest_res
+                                    print(f"[DEBUG] Les Benjamins srcset'ten en yüksek kaliteli görsel seçildi: {src}")
                             
-                            for part in srcset_parts:
-                                part = part.strip()
-                                if ' ' in part:
-                                    url_part, size_part = part.rsplit(' ', 1)
-                                    if 'w' in size_part:
-                                        width = int(size_part.replace('w', ''))
-                                        if width > max_width:
-                                            max_width = width
-                                            highest_res = url_part.strip()
-                            
-                            if highest_res:
-                                src = highest_res
+                            # Les Benjamins için özel src kontrolü
+                            if src and 'lesbenjamins.com/cdn/shop/files' in src:
+                                # Logo değil, ürün görseli olduğundan emin ol
+                                if 'Logo' not in src and 'logo' not in src.lower():
+                                    print(f"[DEBUG] Les Benjamins ürün görseli bulundu: {src}")
+                                else:
+                                    print(f"[DEBUG] Les Benjamins logo tespit edildi, atlanıyor: {src}")
+                                    continue
+                        else:
+                            # Diğer siteler için genel srcset işleme
+                            if srcset:
+                                srcset_parts = srcset.split(',')
+                                highest_res = None
+                                max_width = 0
+                                
+                                for part in srcset_parts:
+                                    part = part.strip()
+                                    if ' ' in part:
+                                        url_part, size_part = part.rsplit(' ', 1)
+                                        if 'w' in size_part:
+                                            width = int(size_part.replace('w', ''))
+                                            if width > max_width:
+                                                max_width = width
+                                                highest_res = url_part.strip()
+                                
+                                if highest_res:
+                                    src = highest_res
                         
                         if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
                             # Relative URL'yi absolute yap
@@ -447,9 +707,13 @@ async def extract_with_site_config(page, url, site_config):
                                 parsed = urlparse(url)
                                 src = f"{parsed.scheme}://{parsed.netloc}{src}"
                             
-                            # URL'deki boyut parametrelerini optimize et
-                            if 'w=' in src and 'h=' in src:
-                                # Boyut parametrelerini daha yüksek değerlerle değiştir
+                            # Les Benjamins için URL optimizasyonu
+                            if "lesbenjamins.com" in url and 'width=' in src:
+                                # width parametresini daha yüksek değerle değiştir
+                                src = re.sub(r'width=\d+', 'width=1400', src)
+                                print(f"[DEBUG] Les Benjamins görsel URL'si optimize edildi: {src}")
+                            elif 'w=' in src and 'h=' in src:
+                                # Diğer siteler için boyut parametrelerini optimize et
                                 src = re.sub(r'w=\d+', 'w=800', src)
                                 src = re.sub(r'h=\d+', 'h=1200', src)
                             
@@ -722,7 +986,7 @@ async def scrape_product(url):
         print(f"[DEBUG] Pull&Bear scraping başlıyor")
     elif "lesbenjamins.com" in url:
         print(f"[DEBUG] Les Benjamins scraping başlıyor")
-    elif "wwfmarket.com" in url:
+        elif "wwfmarket.com" in url:
         print(f"[DEBUG] WWF Market scraping başlıyor")
     
     # Render'da headless mode kullan
@@ -1238,26 +1502,7 @@ async def scrape_product(url):
                     
                     # Site-spesifik görsel çekme
                     if not image:
-                        if "zara.com" in url:
-                            # Zara için özel selector'lar
-                            zara_selectors = [
-                                'img[data-testid="product-detail-image"]',
-                                'img[class*="product-image"]',
-                                'img[class*="main-image"]',
-                                'img[src*="zara"]'
-                            ]
-                            for selector in zara_selectors:
-                                try:
-                                    img = await page.query_selector(selector)
-                                    if img:
-                                        src = await img.get_attribute('src')
-                                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
-                                            image = src
-                                            break
-                                except:
-                                    continue
-                        
-                        elif "mango.com" in url:
+                        if "mango.com" in url:
                             # Mango için özel selector'lar
                             print(f"[DEBUG] Mango için özel görsel çekme başlıyor")
                             mango_selectors = [
@@ -1527,9 +1772,10 @@ async def scrape_product(url):
                 if site_price:
                     price = str(site_price)
                     print(f"[DEBUG] Site-specific fiyat kullanıldı: {price}")
-                else:
-                    # Fiyat çek - İndirimli fiyat öncelikli
-                    price = None
+                
+                if not site_price:
+                # Fiyat çek - İndirimli fiyat öncelikli
+                price = None
                 try:
                     # İndirimli fiyat öncelikli selector'lar
                     discount_price_selectors = [
@@ -1608,12 +1854,12 @@ async def scrape_product(url):
                     # Regex fallback - Boyner'deki başarılı yaklaşım
                     if not price:
                         try:
-                            page_text = await page.text_content()
-                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                            match = price_pattern.search(page_text)
-                            if match:
-                                price = match.group(1)
-                            else:
+                        page_text = await page.text_content()
+                        price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                        match = price_pattern.search(page_text)
+                        if match:
+                            price = match.group(1)
+                        else:
                                 price = "Fiyat bulunamadı"
                         except Exception as e:
                             print(f"[DEBUG] Page text content hatası: {e}")
@@ -1623,7 +1869,7 @@ async def scrape_product(url):
                     if not price or price == "Fiyat bulunamadı":
                         print(f"[DEBUG] Site-specific fiyat çekme deneniyor...")
                         # Site-specific configuration zaten yukarıda çalışıyor, burada ekstra bir şey yapmaya gerek yok
-                except Exception as e:
+                                except Exception as e:
                     print(f"[HATA] Fiyat çekilemedi: {e}")
                     price = "Fiyat bulunamadı"
 
@@ -1652,19 +1898,19 @@ async def scrape_product(url):
                             try:
                                 old_price_elements = await page.query_selector_all(selector)
                                 for element in old_price_elements:
-                                    text = await element.text_content()
-                                    if text and ('₺' in text or 'TL' in text):
-                                        price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                                        match = price_pattern.search(text)
-                                        if match:
+                                        text = await element.text_content()
+                                        if text and ('₺' in text or 'TL' in text):
+                                            price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                            match = price_pattern.search(text)
+                                            if match:
                                             old_price = match.group(1)
                                             print(f"[DEBUG] Eski fiyat bulundu: {old_price}")
-                                            break
+                                                break
                                 if old_price:
-                                    break
-                            except:
-                                continue
-                    except Exception as e:
+                                        break
+                                except:
+                                    continue
+                                except Exception as e:
                         print(f"[HATA] Eski fiyat çekilemedi: {e}")
 
                 print(f"[DEBUG] Çekilen başlık: {title}")
@@ -2497,4 +2743,4 @@ if __name__ == "__main__":
     init_db()
     print("[INFO] Veritabanı başlatıldı")
     
-    app.run(host="0.0.0.0", port=5052)
+    app.run(host="0.0.0.0", port=5053)

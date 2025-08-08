@@ -14,6 +14,7 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&display=swap');
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/product-cards.css') }}">
     <style>
         :root {
             --bg-primary: #ffffff;
@@ -549,16 +550,23 @@
                         <div class="product-info">
                             <div class="product-brand">{{ product.brand }}</div>
                             <h3 class="product-name">{{ product.name }}</h3>
-                            <div class="product-price">{{ product.price }}</div>
+                            <div class="price-container">
+                                {% if product.old_price and product.old_price != product.price %}
+                                    <div class="product-old-price">{{ product.old_price }}</div>
+                                {% endif %}
+                                <div class="product-price">{{ product.price }}</div>
+                            </div>
                             <div class="product-actions">
-                                <a href="{{ product.url }}" target="_blank" class="view-btn">Görüntüle</a>
-                                <button type="button" class="tracking-btn" onclick="togglePriceTracking('{{ product.id }}')" data-product-id="{{ product.id }}">
-                                    <span class="tracking-text">Fiyat Takibi Ekle</span>
-                                    <span class="tracking-icon">📊</span>
-                                </button>
+                                <div class="action-row">
+                                    <a href="{{ product.url }}" target="_blank" class="view-btn">Görüntüle</a>
+                                    <button type="button" class="tracking-btn" onclick="togglePriceTracking('{{ product.id }}')" data-product-id="{{ product.id }}">
+                                        <span class="tracking-text">Fiyat Takibi</span>
+                                        <span class="tracking-icon">📊</span>
+                                    </button>
+                                </div>
                                 <div class="action-buttons">
                                     <div class="collection-dropdown">
-                                        <button type="button" class="add-to-collection-btn" onclick="toggleDropdown('{{ product.id }}')">+</button>
+                                        <button type="button" class="add-to-collection-btn" onclick="toggleDropdown('{{ product.id }}')" title="Koleksiyona Ekle">+</button>
                                         <div class="dropdown-content" id="dropdown-{{ product.id }}">
                                             {% for collection in current_user.get_collections() %}
                                                 <form method="POST" action="/collections/{{ collection.id }}/add_product/{{ product.id }}" style="display: inline;">
