@@ -325,6 +325,30 @@ SITE_CONFIGS = {
             "h1",
             "title"
         ]
+    },
+    "sahibinden.com": {
+        "image_selectors": [
+            "img.s-image",
+            "img.stdImg",
+            "img[class*='s-image']",
+            "img[class*='stdImg']",
+            "label img",
+            "img[src*='shbdn.com']"
+        ],
+        "price_selectors": [
+            ".classified-price-wrapper",
+            ".classified-price",
+            "[class*='price']",
+            "span[class*='price']",
+            ".price-wrapper"
+        ],
+        "old_price_selectors": [],
+        "title_selectors": [
+            "h1",
+            ".classified-title h1",
+            "[class*='title'] h1",
+            "h1[class*='title']"
+        ]
     }
 }
 
@@ -377,11 +401,20 @@ async def extract_with_site_config(page, url, site_config):
                             # Sayısal değer kontrolü
                             if re.match(r'^\d+\.?\d*$', price_text):
                                 price_num = float(price_text)
-                                # TL formatına çevir
-                                if price_num >= 1000:
-                                    price = f"{price_num:,.2f} TL".replace(',', 'X').replace('.', ',').replace('X', '.')
+                                # Sahibinden.com için özel fiyat temizleme
+                                if "sahibinden.com" in url:
+                                    # Binlik ayırıcıları kaldır
+                                    price_clean = re.sub(r'[^\d.,]', '', str(price_num))
+                                    price_clean = price_clean.replace('.', '').replace(',', '.')
+                                    if price_clean:
+                                        price = price_clean
+                                        print(f"[DEBUG] Sahibinden.com fiyat temizlendi: {price}")
                                 else:
-                                    price = f"{price_num:.2f} TL".replace('.', ',')
+                                    # Diğer siteler için standart format
+                                    if price_num >= 1000:
+                                        price = f"{price_num:,.2f} TL".replace(',', 'X').replace('.', ',').replace('X', '.')
+                                    else:
+                                        price = f"{price_num:.2f} TL".replace('.', ',')
                                 print(f"[DEBUG] Site-specific fiyat bulundu: {price}")
                                 break
                 except Exception as e:
@@ -610,6 +643,10 @@ def detect_brand_from_url(url):
     if not domain:
         return "Bilinmiyor"
     
+    # Sahibinden.com için özel işlem
+    if "sahibinden.com" in domain:
+        return "Sahibinden.com"
+    
     # Önce sabit BRANDS listesinde ara
     for brand_domain, brand_name in BRANDS:
         if brand_domain in domain:
@@ -627,6 +664,32 @@ def detect_brand_from_url(url):
         return new_brand_name
     
     return "Bilinmiyor"
+
+def detect_sahibinden_brand_from_title(title):
+    """Sahibinden.com başlığından araç markasını tespit et"""
+    if not title:
+        return "UNKNOWN"
+    
+    title_upper = title.upper()
+    
+    # Araç markaları listesi
+    car_brands = [
+        "LADA", "BMW", "MERCEDES", "AUDI", "VOLKSWAGEN", "FORD", "RENAULT", "FIAT", 
+        "TOYOTA", "HONDA", "HYUNDAI", "KIA", "NISSAN", "MAZDA", "SUBARU", "MITSUBISHI", 
+        "OPEL", "PEUGEOT", "CITROEN", "SKODA", "SEAT", "VOLVO", "SAAB", "JAGUAR", 
+        "LAND ROVER", "RANGE ROVER", "MINI", "ALFA ROMEO", "MASERATI", "FERRARI", 
+        "LAMBORGHINI", "PORSCHE", "ASTON MARTIN", "BENTLEY", "ROLLS ROYCE", "LEXUS", 
+        "INFINITI", "ACURA", "BUICK", "CADILLAC", "CHEVROLET", "CHRYSLER", "DODGE", 
+        "JEEP", "LINCOLN", "PONTIAC", "SATURN", "SCION", "SMART", "SUZUKI", "DAIHATSU", 
+        "ISUZU", "MAHINDRA", "TATA", "MG", "ROVER", "VAUXHALL", "VAZ", "GAZ", "UAZ", 
+        "ZAZ", "MOSKVICH", "IZH", "KAMAZ", "URAL", "ZIL", "MAZ", "KRAZ", "BELAZ"
+    ]
+    
+    for brand in car_brands:
+        if brand in title_upper:
+            return brand
+    
+    return "UNKNOWN"
 
 # Login manager
 login_manager = LoginManager()
@@ -743,6 +806,29 @@ async def scrape_product(url):
     if cached_data:
         print(f"[DEBUG] Cache'ten veri alındı: {url}")
         return cached_data
+    
+    # Hepsiburada için Selenium kullan
+    if "hepsiburada.com" in url:
+        print(f"[DEBUG] Hepsiburada için Selenium kullanılıyor")
+        try:
+            from selenium_hepsiburada_scraper import scrape_hepsiburada_product
+            result = scrape_hepsiburada_product(url)
+            if result:
+                # Veri formatını standartlaştır
+                standardized_result = {
+                    'name': result.get('title', ''),
+                    'price': result.get('current_price', ''),
+                    'image': result.get('image', ''),
+                    'brand': result.get('brand', ''),
+                    'url': result.get('url', url)
+                }
+                # Cache'e kaydet
+                set_cached_result(url, standardized_result)
+                return standardized_result
+        except ImportError:
+            print(f"[UYARI] Selenium scraper bulunamadı, Playwright kullanılıyor")
+        except Exception as e:
+            print(f"[HATA] Hepsiburada Selenium hatası: {e}")
     
     # Dinamik marka tespiti
     brand = detect_brand_from_url(url)
@@ -1024,7 +1110,7 @@ async def scrape_product(url):
                     print(f"[DEBUG] Site-specific navigation hatası: {e}")
                     pass
                 
-                # Ürün sayfasına git - Mango için özel yaklaşım
+                # Ürün sayfasına git - Site-specific yaklaşımlar
                 if "mango.com" in url:
                     print(f"[DEBUG] Mango ürün sayfasına gidiliyor...")
                     
@@ -1057,6 +1143,34 @@ async def scrape_product(url):
                     await page.wait_for_timeout(500)
                     
                     print(f"[DEBUG] Mango ürün sayfası hazırlandı")
+                elif "sahibinden.com" in url:
+                    print(f"[DEBUG] Sahibinden.com ürün sayfasına gidiliyor...")
+                    
+                    # Sahibinden.com için özel ayarlar
+                    await page.goto(url, wait_until="domcontentloaded", timeout=30000)
+                    await page.wait_for_timeout(5000)  # Daha uzun bekleme
+                    
+                    # Sayfanın tam yüklenmesini bekle
+                    try:
+                        await page.wait_for_load_state("networkidle", timeout=15000)
+                    except:
+                        pass
+                    
+                    # Sahibinden.com için ek bekleme
+                    await page.wait_for_timeout(3000)
+                    
+                    # Bot koruması kontrolü
+                    try:
+                        page_title = await page.title()
+                        if "BIR DAKIKA" in page_title:
+                            print(f"[DEBUG] Sahibinden.com bot koruması tespit edildi, daha uzun bekleniyor...")
+                            await page.wait_for_timeout(10000)  # 10 saniye daha bekle
+                            await page.reload()
+                            await page.wait_for_timeout(5000)
+                    except:
+                        pass
+                    
+                    print(f"[DEBUG] Sahibinden.com ürün sayfası hazırlandı")
                 else:
                     # Diğer siteler için normal yaklaşım
                     await page.goto(url, wait_until="domcontentloaded", timeout=60000)
@@ -1161,10 +1275,10 @@ async def scrape_product(url):
                             continue
                     
                     # Site-specific başlık varsa kullan
-                    if site_title:
+                    if site_title and site_title != "WWW.SAHIBINDEN.COM":
                         title = site_title
                         print(f"[DEBUG] Site-specific başlık kullanıldı: {title}")
-                    elif not title:
+                    elif not title or title == "WWW.SAHIBINDEN.COM":
                         title = "Başlık bulunamadı"
                     
                     # Mango için özel başlık çekme
@@ -1239,6 +1353,13 @@ async def scrape_product(url):
                             print(f"[DEBUG] Mango gelişmiş başlık çekme hatası: {e}")
                     
 
+                    
+                    # Sahibinden.com için özel marka tespiti
+                    if "sahibinden.com" in url and title and title != "Başlık bulunamadı":
+                        detected_brand = detect_sahibinden_brand_from_title(title)
+                        if detected_brand != "UNKNOWN":
+                            brand = detected_brand
+                            print(f"[DEBUG] Sahibinden.com marka tespit edildi: {brand}")
                     
                     # Site-spesifik başlık çekme
                     if not title or title == "Başlık bulunamadı":
@@ -1331,6 +1452,58 @@ async def scrape_product(url):
                                 except:
                                     continue
                         
+                        elif "sahibinden.com" in url:
+                            # Sahibinden.com için özel başlık selector'ları
+                            sahibinden_title_selectors = [
+                                'h1',
+                                '.classified-title h1',
+                                '[class*="title"] h1',
+                                'h1[class*="title"]',
+                                'h1.classified-title',
+                                'h1[class*="classified"]'
+                            ]
+                            for selector in sahibinden_title_selectors:
+                                try:
+                                    title_element = await page.query_selector(selector)
+                                    if title_element:
+                                        title = await title_element.text_content()
+                                        if title and title.strip() and title.strip() != "WWW.SAHIBINDEN.COM":
+                                            title = title.strip().upper()
+                                            # Sahibinden.com için özel temizleme
+                                            title = re.sub(r'[^\w\s\-\.]', '', title)
+                                            title = re.sub(r'\s+', ' ', title).strip()
+                                            print(f"[DEBUG] Sahibinden.com başlık bulundu: {title}")
+                                            break
+                                except Exception as e:
+                                    print(f"[DEBUG] Sahibinden.com title selector hatası {selector}: {e}")
+                                    continue
+                            
+                            # Sahibinden.com için sayfa başlığından çekme
+                            if not title or title == "WWW.SAHIBINDEN.COM":
+                                try:
+                                    page_title = await page.title()
+                                    if page_title and "Sahibinden.com" not in page_title and "BIR DAKIKA" not in page_title:
+                                        title = page_title.strip().upper()
+                                        title = re.sub(r'[^\w\s\-\.]', '', title)
+                                        title = re.sub(r'\s+', ' ', title).strip()
+                                        print(f"[DEBUG] Sahibinden.com sayfa başlığından çekildi: {title}")
+                                    elif "BIR DAKIKA" in page_title:
+                                        print(f"[DEBUG] Sahibinden.com bot koruması tespit edildi, sayfa başlığı: {page_title}")
+                                        # Bot koruması varsa daha uzun bekle
+                                        await page.wait_for_timeout(5000)
+                                        # Sayfayı yeniden yükle
+                                        await page.reload()
+                                        await page.wait_for_timeout(3000)
+                                        # Tekrar başlık çekmeyi dene
+                                        page_title = await page.title()
+                                        if page_title and "BIR DAKIKA" not in page_title:
+                                            title = page_title.strip().upper()
+                                            title = re.sub(r'[^\w\s\-\.]', '', title)
+                                            title = re.sub(r'\s+', ' ', title).strip()
+                                            print(f"[DEBUG] Sahibinden.com yeniden yükleme sonrası başlık: {title}")
+                                except Exception as e:
+                                    print(f"[DEBUG] Sahibinden.com sayfa başlığı hatası: {e}")
+                        
                         elif "pullandbear.com" in url:
                             # Pull&Bear için özel başlık selector'ları
                             pullandbear_title_selectors = [
@@ -1410,21 +1583,53 @@ async def scrape_product(url):
                 # Görsel çek - Gelişmiş yaklaşım
                 image = None
                 try:
-                    # Önce ürün görseli için özel selector'ları dene
-                    product_img_selectors = [
-                        'img[data-testid="product-detail-image"]',
-                        'img[data-testid="product-image"]',
-                        'img.product-detail-image',
-                        'img.product-main-image',
-                        'img.main-product-image',
-                        'img[class*="product"][class*="image"]',
-                        'img[class*="main"][class*="image"]',
-                        'img[class*="detail"][class*="image"]',
-                        'img[alt*="ürün"]',
-                        'img[alt*="product"]',
-                        'img[alt*="main"]',
-                        'img[alt*="detail"]'
-                    ]
+                    # Sahibinden.com için özel görsel çekme
+                    if "sahibinden.com" in url:
+                        print(f"[DEBUG] Sahibinden.com için özel görsel çekme başlıyor")
+                        
+                        sahibinden_img_selectors = [
+                            'img.s-image',
+                            'img.stdImg',
+                            'img[class*="s-image"]',
+                            'img[class*="stdImg"]',
+                            'label img',
+                            'img[src*="shbdn.com"]'
+                        ]
+                        
+                        for selector in sahibinden_img_selectors:
+                            try:
+                                img_elements = await page.query_selector_all(selector)
+                                for img in img_elements:
+                                    src = await img.get_attribute('src')
+                                    if src and "shbdn.com" in src:
+                                        # Orijinal boyut için parametreleri kaldır
+                                        base_url = src.split('?')[0] if '?' in src else src
+                                        image = base_url
+                                        print(f"[DEBUG] Sahibinden.com görsel bulundu: {image}")
+                                        break
+                                if image:
+                                    break
+                            except Exception as e:
+                                print(f"[DEBUG] Sahibinden.com görsel selector hatası {selector}: {e}")
+                                continue
+                    
+                    # Diğer siteler için genel görsel çekme
+                    if not image:
+                        # Önce ürün görseli için özel selector'ları dene
+                        product_img_selectors = [
+                            'img[data-testid="product-detail-image"]',
+                            'img[data-testid="product-image"]',
+                            'img.product-detail-image',
+                            'img.product-main-image',
+                            'img.main-product-image',
+                            'img[class*="product"][class*="image"]',
+                            'img[class*="main"][class*="image"]',
+                            'img[class*="detail"][class*="image"]',
+                            'img[alt*="ürün"]',
+                            'img[alt*="product"]',
+                            'img[alt*="main"]',
+                            'img[alt*="detail"]'
+                        ]
                     
                     # Ürün görseli için özel arama
                     for selector in product_img_selectors:
@@ -1941,6 +2146,67 @@ async def scrape_product(url):
                                 except Exception as e:
                                     print(f"[DEBUG] Mango sayfa içeriği fiyat arama hatası: {e}")
                         
+                        # Sahibinden.com için özel fiyat çekme
+                        elif "sahibinden.com" in url:
+                            print(f"[DEBUG] Sahibinden.com için özel fiyat çekme başlıyor")
+                            
+                            # Önce XPath ile dene
+                            try:
+                                price_element = await page.query_selector('//*[@id="classifiedDetail"]/div/div[2]/div[2]/h3/span')
+                                if price_element:
+                                    text = await price_element.text_content()
+                                    if text and ('₺' in text or 'TL' in text):
+                                        price = text.strip()
+                                        print(f"[DEBUG] Sahibinden.com XPath fiyat bulundu: {price}")
+                                    else:
+                                        print(f"[DEBUG] Sahibinden.com XPath fiyat metni: {text}")
+                            except Exception as e:
+                                print(f"[DEBUG] Sahibinden.com XPath fiyat hatası: {e}")
+                            
+                            # XPath başarısız olursa CSS selector'ları dene
+                            if not price:
+                                sahibinden_price_selectors = [
+                                    '.classified-price-wrapper',
+                                    '.classified-price',
+                                    '[class*="price"]',
+                                    'span[class*="price"]',
+                                    '.price-wrapper',
+                                    'span.classified-price-wrapper',
+                                    'h3 span',
+                                    'span'
+                                ]
+                                
+                                for selector in sahibinden_price_selectors:
+                                    try:
+                                        price_elements = await page.query_selector_all(selector)
+                                        for element in price_elements:
+                                            text = await element.text_content()
+                                            if text and ('₺' in text or 'TL' in text):
+                                                # Sahibinden.com için özel fiyat regex'i
+                                                price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                                match = price_pattern.search(text)
+                                                if match:
+                                                    price = match.group(1)
+                                                    print(f"[DEBUG] Sahibinden.com CSS fiyat bulundu: {price}")
+                                                    break
+                                        if price:
+                                            break
+                                    except Exception as e:
+                                        print(f"[DEBUG] Sahibinden.com fiyat selector hatası {selector}: {e}")
+                                        continue
+                            
+                            # Sahibinden.com için sayfa içeriğinde fiyat arama
+                            if not price:
+                                try:
+                                    page_content = await page.content()
+                                    price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
+                                    matches = price_pattern.findall(page_content)
+                                    if matches:
+                                        price = matches[0]
+                                        print(f"[DEBUG] Sahibinden.com fiyat sayfa içeriğinden bulundu: {price}")
+                                except Exception as e:
+                                    print(f"[DEBUG] Sahibinden.com sayfa içeriği fiyat arama hatası: {e}")
+                        
                         # Genel fiyat arama
                         if not price:
                             for selector in general_price_selectors:
@@ -2335,12 +2601,18 @@ def add_product():
         try:
             product_data = asyncio.run(scrape_product(product_url))
             if product_data:
+                # Hepsiburada için özel alan adları
+                name = product_data.get('title') or product_data.get('name', '')
+                price = product_data.get('current_price') or product_data.get('price', '')
+                image = product_data.get('image', '')
+                brand = product_data.get('brand', '')
+                
                 Product.create(
                     current_user.id,
-                    product_data['name'],
-                    product_data['price'],
-                    product_data['image'],
-                    product_data['brand'],
+                    name,
+                    price,
+                    image,
+                    brand,
                     product_data['url']
                 )
                 flash(f"Ürün eklendi: {product_data['name']}", "success")

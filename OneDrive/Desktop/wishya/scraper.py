@@ -8,6 +8,68 @@ logging.basicConfig(level=logging.DEBUG)
 
 # Site bazlı selector havuzu
 SITE_SELECTORS = {
+    "hepsiburada.com": {
+        "title": [
+            "h1[data-test-id='product-name']",
+            "h1.product-name",
+            "h1",
+            "[data-testid='product-name']",
+            ".product-name",
+            "h1[class*='product']",
+            "[class*='product-name']",
+            "[class*='title']"
+        ],
+        "price": [
+            "div.z7kokklsVwh0K5zFWjIO.nUoGYtEwzHyrjX2lvABI span",
+            "div[class*='z7kokklsVwh0K5zFWjIO'] span",
+            "[data-test-id='price-current']",
+            ".price-current",
+            "[class*='price'] span",
+            "span[class*='price']"
+        ],
+        "original_price": [
+            "div.ETYrVpXSa3c1UlXVAjTK div.tNv_XWzIy14eaJxLI5K9 span.uY6qgF91fGtRUWsRau94",
+            "div[class*='ETYrVpXSa3c1UlXVAjTK'] div[class*='tNv_XWzIy14eaJxLI5K9'] span[class*='uY6qgF91fGtRUWsRau94']",
+            "[data-test-id='prev-price']",
+            ".prev-price",
+            "[class*='prev-price']",
+            "span[class*='prev-price']"
+        ],
+        "image": [
+            "img.i9jTSpEeoI29_M1mOKct.hb-HbImage-view__image",
+            "img[class*='i9jTSpEeoI29_M1mOKct']",
+            "img[class*='hb-HbImage-view__image']",
+            "img[alt*='product']",
+            "img[src*='productimages.hepsiburada.net']",
+            "img[class*='product-image']",
+            "img"
+        ],
+        "brand": ["Hepsiburada"]
+    },
+    "sahibinden.com": {
+        "title": [
+            "h1",  # Ana başlık
+            ".classified-title h1",
+            "[class*='title'] h1",
+            "h1[class*='title']"
+        ],
+        "price": [
+            ".classified-price-wrapper",  # Ana fiyat wrapper
+            ".classified-price",
+            "[class*='price']",
+            "span[class*='price']",
+            ".price-wrapper"
+        ],
+        "image": [
+            "img.s-image",  # Ana görsel
+            "img.stdImg",
+            "img[class*='s-image']",
+            "img[class*='stdImg']",
+            "label img",
+            "img[src*='shbdn.com']"
+        ],
+        "brand": ["UNKNOWN"]  # Marka başlıktan tespit edilecek
+    },
     "zara.com": {
         "title": [
             "h1[data-qa-action='product-name']",
@@ -144,6 +206,7 @@ async def fetch_data(url):
 
             # Site bazlı selector'ları al
             selectors = get_site_selectors(url)
+            domain = urlparse(url).netloc.lower()
             
             # Sayfanın yüklenmesini bekle
             await page.wait_for_load_state("domcontentloaded")
@@ -154,25 +217,71 @@ async def fetch_data(url):
             image = await extract_with_fallback(page, selectors["image"], "src")
             brand = selectors["brand"][0] if selectors["brand"] else "UNKNOWN"
 
-            # Fiyat temizleme
-            if price:
-                # Sadece sayıları ve nokta/virgül al
-                price_clean = re.sub(r'[^\d.,]', '', price)
-                if price_clean:
-                    price = price_clean
+            # Hepsiburada.com için özel işlemler
+            if "hepsiburada.com" in domain:
+                # İndirimsiz fiyatı da çek
+                original_price = await extract_with_fallback(page, selectors.get("original_price", []))
+                
+                # Fiyat temizleme (Hepsiburada için)
+                if price:
+                    # TL, ₺ ve boşlukları kaldır, virgülü noktaya çevir
+                    price_clean = re.sub(r'[^\d.,]', '', price)
+                    price_clean = price_clean.replace(',', '.')
+                    if price_clean:
+                        price = price_clean
+                
+                if original_price:
+                    # TL, ₺ ve boşlukları kaldır, virgülü noktaya çevir
+                    original_price_clean = re.sub(r'[^\d.,]', '', original_price)
+                    original_price_clean = original_price_clean.replace(',', '.')
+                    if original_price_clean:
+                        original_price = original_price_clean
+                
+                # Marka tespiti (başlıktan)
+                if title:
+                    common_brands = ["APPLE", "SAMSUNG", "XIAOMI", "HUAWEI", "OPPO", "VIVO", "REALME", "ONEPLUS", "GOOGLE", "NOKIA", "SONY", "LG", "ASUS", "ACER", "LENOVO", "DELL", "HP", "MSI", "RAZER", "LOGITECH", "STEELSERIES", "CORSAIR", "KINGSTON", "SANDISK", "WESTERN DIGITAL", "SEAGATE", "TOSHIBA", "INTEL", "AMD", "NVIDIA", "GIGABYTE", "ASROCK", "MSI", "EVGA", "THERMALTAKE", "COOLER MASTER", "NOCTUA", "BE QUIET", "SEASONIC", "CORSAIR", "EVGA", "THERMALTAKE", "COOLER MASTER", "NOCTUA", "BE QUIET", "SEASONIC", "GIPTA", "MOLESKINE", "LEUCHTTURM", "RHODIA", "CLAIREFONTAINE", "EXACOMPTA", "OXFORD", "PAPERBLANKS", "PETER PAUPER", "QUO VADIS", "SILVER POINT", "STAPLES", "TARGET", "WALMART", "AMAZON", "ALIEXPRESS", "BANGGOOD", "GEARBEST", "LIGHTINTHEBOX", "SHEIN", "WISH", "TEMU"]
+                    for brand_name in common_brands:
+                        if brand_name in title.upper():
+                            brand = brand_name
+                            break
+            
+            # Sahibinden.com için özel işlemler
+            elif "sahibinden.com" in domain:
+                # Fiyat temizleme (sahibinden.com için)
+                if price:
+                    # Binlik ayırıcıları kaldır
+                    price_clean = re.sub(r'[^\d.,]', '', price)
+                    price_clean = price_clean.replace('.', '').replace(',', '.')
+                    if price_clean:
+                        price = price_clean
+                
+                # Marka tespiti (başlıktan)
+                if title:
+                    common_brands = ["LADA", "BMW", "MERCEDES", "AUDI", "VOLKSWAGEN", "FORD", "RENAULT", "FIAT", "TOYOTA", "HONDA", "HYUNDAI", "KIA", "NISSAN", "MAZDA", "SUBARU", "MITSUBISHI", "OPEL", "PEUGEOT", "CITROEN", "SKODA", "SEAT", "VOLVO", "SAAB", "JAGUAR", "LAND ROVER", "RANGE ROVER", "MINI", "ALFA ROMEO", "MASERATI", "FERRARI", "LAMBORGHINI", "PORSCHE", "ASTON MARTIN", "BENTLEY", "ROLLS ROYCE", "LEXUS", "INFINITI", "ACURA", "BUICK", "CADILLAC", "CHEVROLET", "CHRYSLER", "DODGE", "JEEP", "LINCOLN", "PONTIAC", "SATURN", "SCION", "SMART", "SUZUKI", "DAIHATSU", "ISUZU", "MAHINDRA", "TATA", "MG", "ROVER", "VAUXHALL", "VAZ", "GAZ", "UAZ", "ZAZ", "MOSKVICH", "IZH", "KAMAZ", "URAL", "ZIL", "MAZ", "KRAZ", "BELAZ", "KAMAZ", "URAL", "ZIL", "MAZ", "KRAZ", "BELAZ"]
+                    for brand_name in common_brands:
+                        if brand_name in title.upper():
+                            brand = brand_name
+                            break
             else:
-                # Alternatif fiyat arama
-                try:
-                    price_elements = await page.query_selector_all("[class*='price'], [class*='Price'], span:contains('₺'), span:contains('TL')")
-                    for element in price_elements:
-                        text = await element.inner_text()
-                        if text and any(char.isdigit() for char in text):
-                            price_clean = re.sub(r'[^\d.,]', '', text)
-                            if price_clean:
-                                price = price_clean
-                                break
-                except Exception as e:
-                    logging.debug(f"[DEBUG] Alternatif fiyat arama başarısız: {e}")
+                # Diğer siteler için standart fiyat temizleme
+                if price:
+                    # Sadece sayıları ve nokta/virgül al
+                    price_clean = re.sub(r'[^\d.,]', '', price)
+                    if price_clean:
+                        price = price_clean
+                else:
+                    # Alternatif fiyat arama
+                    try:
+                        price_elements = await page.query_selector_all("[class*='price'], [class*='Price'], span:contains('₺'), span:contains('TL')")
+                        for element in price_elements:
+                            text = await element.inner_text()
+                            if text and any(char.isdigit() for char in text):
+                                price_clean = re.sub(r'[^\d.,]', '', text)
+                                if price_clean:
+                                    price = price_clean
+                                    break
+                    except Exception as e:
+                        logging.debug(f"[DEBUG] Alternatif fiyat arama başarısız: {e}")
 
             # Başlık temizleme ve büyük harf
             if title:
@@ -204,8 +313,15 @@ async def fetch_data(url):
                 except Exception as e:
                     logging.debug(f"[DEBUG] Alternatif görsel arama başarısız: {e}")
             
+            # Sahibinden.com için görsel kalitesini artır
+            if image and "shbdn.com" in image:
+                # Orijinal boyut için parametreleri kaldır
+                base_url = image.split('?')[0] if '?' in image else image
+                image = base_url
+                logging.debug(f"[DEBUG] Sahibinden.com görsel kalitesi artırıldı: {image}")
+            
             # PullandBear için görsel kalitesini artır
-            if image and ("pullandbear.net" in image or "pullandbear.com" in image):
+            elif image and ("pullandbear.net" in image or "pullandbear.com" in image):
                 # Mevcut parametreleri kontrol et ve yüksek kalite için güncelle
                 if "w=" in image and "f=auto" in image:
                     # Genişliği artır ve formatı optimize et
@@ -235,6 +351,10 @@ async def fetch_data(url):
                 "brand": brand,
                 "url": url
             }
+            
+            # Hepsiburada için indirimsiz fiyat ekle
+            if "hepsiburada.com" in domain and 'original_price' in locals():
+                result["original_price"] = original_price
 
             logging.info(f"[BAŞARILI] {url} - {title}")
             return result
@@ -247,6 +367,16 @@ async def fetch_data(url):
 
 def scrape_product(url):
     """3 deneme ile ürün verisi çekme"""
+    # Hepsiburada için Selenium kullan
+    domain = urlparse(url).netloc.lower()
+    if "hepsiburada.com" in domain:
+        try:
+            from selenium_hepsiburada_scraper import scrape_hepsiburada_product
+            return scrape_hepsiburada_product(url)
+        except ImportError:
+            logging.warning("[UYARI] Selenium scraper bulunamadı, Playwright kullanılıyor")
+    
+    # Diğer siteler için Playwright kullan
     for i in range(3):
         try:
             logging.debug(f"[DEBUG] Deneme {i+1}/3 - {url}")
