@@ -349,6 +349,30 @@ SITE_CONFIGS = {
             "[class*='title'] h1",
             "h1[class*='title']"
         ]
+    },
+    "mediamarkt.com.tr": {
+        "image_selectors": [
+            "img.sc-90fd86cd-1.cCuFxT.pdp-gallery-image",
+            "img[class*='pdp-gallery-image']",
+            "img[src*='assets.mmsrg.com']",
+            "img[loading='eager']",
+            "img[alt*='iPhone']",
+            "img[class*='sc-90fd86cd-1']"
+        ],
+        "price_selectors": [
+            "div.sc-bbb580d0-0.dvOWZb.sc-752771dc-2.eHmsjn.notranslate",
+            "span[data-test='branded-price-whole-value']",
+            "span.sc-e254ed6f-0.bTyXNj",
+            "div[class*='sc-bbb580d0-0']",
+            "span[class*='bTyXNj']"
+        ],
+        "old_price_selectors": [],
+        "title_selectors": [
+            "h1.sc-e254ed6f-0.eVgOob",
+            "h1[class*='eVgOob']",
+            "h1[class*='sc-e254ed6f-0']",
+            "h1"
+        ]
     }
 }
 
@@ -394,15 +418,49 @@ async def extract_with_site_config(page, url, site_config):
                         if price_text and price_text.strip():
                             # Fiyat temizleme ve TL ekleme
                             price_text = price_text.strip()
-                            # Sayısal değerleri koru, virgül ve nokta işaretlerini koru
-                            price_text = re.sub(r'[^\d,\.]', '', price_text)
-                            price_text = price_text.replace(',', '.')
+                            # MediaMarkt için özel fiyat temizleme
+                            if "mediamarkt.com.tr" in url:
+                                # MediaMarkt fiyatları "₺ 35.999," formatında gelir
+                                # Sadece sayıları ve nokta/virgül işaretlerini al
+                                price_text = re.sub(r'[^\d,\.]', '', price_text)
+                                # Eğer sonunda virgül varsa kaldır (35.999, -> 35.999)
+                                if price_text.endswith(','):
+                                    price_text = price_text[:-1]
+                                # Nokta binlik ayırıcı, virgül ondalık ayırıcı olarak bırak
+                                # 35.999 -> 35999 (binlik ayırıcıyı kaldır)
+                                if '.' in price_text:
+                                    price_text = price_text.replace('.', '')
+                                print(f"[DEBUG] MediaMarkt fiyat temizlendi: {price_text}")
+                            else:
+                                # Diğer siteler için standart temizleme
+                                price_text = re.sub(r'[^\d,\.]', '', price_text)
+                                price_text = price_text.replace(',', '.')
                             
                             # Sayısal değer kontrolü
                             if re.match(r'^\d+\.?\d*$', price_text):
                                 price_num = float(price_text)
+                                # MediaMarkt için özel fiyat temizleme
+                                if "mediamarkt.com.tr" in url:
+                                    # MediaMarkt fiyatları genellikle binlik ayırıcı ile gelir (35.999)
+                                    # Bu durumda nokta binlik ayırıcı, virgül ondalık ayırıcı
+                                    if price_num >= 1000:
+                                        # Binlik ayırıcıyı kaldır ve doğru formatla
+                                        price_str = str(int(price_num))
+                                        # Türkçe format: 35.999 TL
+                                        if len(price_str) > 3:
+                                            formatted_price = ""
+                                            for i, digit in enumerate(reversed(price_str)):
+                                                if i > 0 and i % 3 == 0:
+                                                    formatted_price = "." + formatted_price
+                                                formatted_price = digit + formatted_price
+                                            price = f"{formatted_price} TL"
+                                        else:
+                                            price = f"{price_str} TL"
+                                    else:
+                                        price = f"{int(price_num)} TL"
+                                    print(f"[DEBUG] MediaMarkt fiyat temizlendi: {price}")
                                 # Sahibinden.com için özel fiyat temizleme
-                                if "sahibinden.com" in url:
+                                elif "sahibinden.com" in url:
                                     # Binlik ayırıcıları kaldır
                                     price_clean = re.sub(r'[^\d.,]', '', str(price_num))
                                     price_clean = price_clean.replace('.', '').replace(',', '.')
@@ -478,7 +536,7 @@ async def extract_with_site_config(page, url, site_config):
                             if highest_res:
                                 src = highest_res
                         
-                        if src and any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']):
+                        if src and (any(ext in src.lower() for ext in ['.jpg', '.jpeg', '.webp', '.png']) or 'assets.mmsrg.com' in src):
                             # Relative URL'yi absolute yap
                             if src.startswith('//'):
                                 src = 'https:' + src
@@ -796,6 +854,7 @@ BRANDS = [
     ("selected.com", "Selected"),
     ("jackjones.com", "Jack & Jones"),
     ("kigili.com", "Kigili"),
+    ("mediamarkt.com.tr", "MediaMarkt"),
 ]
 
 async def scrape_product(url):
