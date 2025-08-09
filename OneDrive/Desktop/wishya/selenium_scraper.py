@@ -287,11 +287,11 @@ def scrape_product(url):
                 if match:
                     price = match.group(1)
                 else:
-                    price = "Fiyat bulunamadı"
+                    price = "🤷"
                     
         except Exception as e:
             print(f"[HATA] Fiyat çekilemedi: {e}")
-            price = "Fiyat bulunamadı"
+            price = "🤷"
 
         print(f"[DEBUG] Çekilen başlık: {title}")
         print(f"[DEBUG] Çekilen fiyat: {price}")
@@ -314,7 +314,7 @@ def scrape_product(url):
             "id": str(uuid.uuid4()),
             "url": url,
             "name": "Scraping hatası",
-            "price": "Fiyat bulunamadı",
+            "price": "🤷",
             "image": None,
             "brand": brand,
             "sizes": []

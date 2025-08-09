@@ -2297,18 +2297,18 @@ async def scrape_product(url):
                             if match:
                                 price = match.group(1)
                             else:
-                                price = "Fiyat bulunamadı"
+                                price = "🤷"
                         except Exception as e:
                             print(f"[DEBUG] Page text content hatası: {e}")
-                            price = "Fiyat bulunamadı"
+                            price = "🤷"
                     
                                         # Site-specific fiyat çekme (basitleştirilmiş)
-                    if not price or price == "Fiyat bulunamadı":
+                    if not price or price == "🤷":
                         print(f"[DEBUG] Site-specific fiyat çekme deneniyor...")
                         # Site-specific configuration zaten yukarıda çalışıyor, burada ekstra bir şey yapmaya gerek yok
                 except Exception as e:
                     print(f"[HATA] Fiyat çekilemedi: {e}")
-                    price = "Fiyat bulunamadı"
+                    price = "🤷"
 
                 # Eski fiyat çekme
                 old_price = None
@@ -2408,7 +2408,7 @@ async def scrape_product(url):
             "id": str(uuid.uuid4()),
             "url": url,
             "name": "Scraping hatası - Lütfen URL'yi kontrol edin",
-            "price": "Fiyat bulunamadı",
+            "price": "🤷",
             "old_price": None,
             "image": None,
             "brand": brand,
