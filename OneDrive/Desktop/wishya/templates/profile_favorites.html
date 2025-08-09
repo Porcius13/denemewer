@@ -243,6 +243,24 @@
             font-weight: 700;
             color: var(--text-primary);
             margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .old-price {
+            font-size: 14px;
+            font-weight: 500;
+            color: #999;
+            text-decoration: line-through;
+            text-decoration-color: #ff4757;
+            text-decoration-thickness: 2px;
+        }
+
+        .current-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2ed573;
         }
 
         .product-actions {
@@ -549,7 +567,14 @@
                         <div class="product-info">
                             <div class="product-brand">{{ product.brand }}</div>
                             <h3 class="product-name">{{ product.name }}</h3>
-                            <div class="product-price">{{ product.price }}</div>
+                            <div class="product-price">
+                                {% if product.old_price %}
+                                    <span class="old-price">{{ product.old_price }}</span>
+                                    <span class="current-price">{{ product.price }}</span>
+                                {% else %}
+                                    <span class="current-price">{{ product.price }}</span>
+                                {% endif %}
+                            </div>
                             <div class="product-actions">
                                 <a href="{{ product.url }}" target="_blank" class="view-btn">Görüntüle</a>
                                 <button type="button" class="tracking-btn" onclick="togglePriceTracking('{{ product.id }}')" data-product-id="{{ product.id }}">
