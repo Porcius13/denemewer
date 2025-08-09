@@ -2527,20 +2527,21 @@ def add_price_tracking():
     try:
         # Önce ürünü oluştur
         product = Product.create(
-            user_id=current_user.id,
-            name=product_name,
-            price=current_price,
-            image=None,
-            brand="Bilinmeyen",
-            url="#"
+            current_user.id,
+            product_name,
+            current_price,
+            None,
+            "Bilinmeyen",
+            "#"
         )
         
         # Fiyat takibini oluştur
         PriceTracking.create(
-            user_id=current_user.id,
-            product_id=product.id,
-            current_price=current_price,
-            alert_price=alert_price if alert_price else None
+            current_user.id,
+            product.id,
+            current_price,
+            None,
+            alert_price if alert_price else None
         )
         
         flash("Fiyat takibi başarıyla eklendi", "success")
@@ -2816,11 +2817,11 @@ def add_product_to_tracking(product_id):
         
         # Fiyat takibine ekle
         tracking_id = PriceTracking.create(
-            product_id=product_id,
-            user_id=current_user.id,
-            current_price=current_price,
-            original_price=current_price,
-            alert_price=current_price * 0.9  # %10 indirim alarmı
+            current_user.id,
+            product_id,
+            current_price,
+            current_price,
+            current_price * 0.9  # %10 indirim alarmı
         )
         
         if tracking_id:

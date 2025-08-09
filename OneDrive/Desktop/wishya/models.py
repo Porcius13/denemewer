@@ -226,7 +226,7 @@ class User(UserMixin):
         return Collection.get_user_collections(self.id)
 
 class Product:
-    def __init__(self, id, user_id, name, price, image, brand, url, created_at):
+    def __init__(self, id, user_id, name, price, image, brand, url, created_at, old_price=None):
         self.id = id
         self.user_id = user_id
         self.name = name
@@ -235,24 +235,26 @@ class Product:
         self.brand = brand
         self.url = url
         self.created_at = created_at
+        self.old_price = old_price
     
     @staticmethod
     def create(user_id, name, price, image, brand, url):
         """Yeni ürün oluştur"""
         product_id = str(uuid.uuid4())
+        created_at = datetime.now()
         
         conn = sqlite3.connect('favit.db')
         cursor = conn.cursor()
         
         cursor.execute('''
-            INSERT INTO products (id, user_id, name, price, image, brand, url)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        ''', (product_id, user_id, name, price, image, brand, url))
+            INSERT INTO products (id, user_id, name, price, image, brand, url, created_at, old_price)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (product_id, user_id, name, price, image, brand, url, created_at, None))
         
         conn.commit()
         conn.close()
         
-        return Product(product_id, user_id, name, price, image, brand, url, datetime.now())
+        return Product(product_id, user_id, name, price, image, brand, url, created_at, None)
     
     @staticmethod
     def get_by_id(product_id):
@@ -275,6 +277,17 @@ class Product:
         cursor.execute('DELETE FROM products WHERE id = ? AND user_id = ?', (product_id, user_id))
         conn.commit()
         conn.close()
+
+    @staticmethod
+    def get_user_products(user_id):
+        """Kullanıcının ürünlerini getir"""
+        conn = sqlite3.connect('favit.db')
+        cursor = conn.cursor()
+        cursor.execute('SELECT * FROM products WHERE user_id = ? ORDER BY created_at DESC', (user_id,))
+        products = cursor.fetchall()
+        conn.close()
+        
+        return [Product(*product) for product in products]
 
 class Collection:
     def __init__(self, id, user_id, name, description, type, is_public, share_url, created_at):
