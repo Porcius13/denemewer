@@ -1,12 +1,9 @@
 services:
   - type: web
     name: favit
-    env: python
-    buildCommand: |
-      pip install -r requirements.txt
-      playwright install chromium
-      playwright install-deps chromium
-    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 300 --max-requests 1000 --max-requests-jitter 100
+    env: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     plan: free
     envVars:
       - key: PYTHON_VERSION
@@ -16,7 +13,7 @@ services:
       - key: DISPLAY
         value: ":99"
       - key: PLAYWRIGHT_BROWSERS_PATH
-        value: "/opt/playwright"
+        value: "/ms-playwright"
       - key: FLASK_ENV
         value: production
       - key: FLASK_DEBUG
@@ -24,6 +21,6 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: CACHE_BUST
-        value: "2025-08-10-03-30"
+        value: "2025-08-10-04-00"
     healthCheckPath: /
     autoDeploy: true
