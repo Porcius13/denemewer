@@ -1,11 +1,11 @@
 services:
   - type: web
-    name: kataloggia
+    name: wishya-app
     env: docker
     plan: starter
     region: oregon
-    buildCommand: docker build -t kataloggia .
-    startCommand: docker run -p $PORT:8080 kataloggia
+    buildCommand: docker build -t wishya-app .
+    startCommand: docker run -p $PORT:8080 wishya-app
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.0
@@ -15,5 +15,14 @@ services:
         value: false
       - key: RENDER
         value: true
+      - key: SECRET_KEY
+        generateValue: true
     healthCheckPath: /
     autoDeploy: true
+
+databases:
+  - name: wishya-db
+    databaseName: wishya
+    user: wishya_user
+    plan: starter
+    region: oregon

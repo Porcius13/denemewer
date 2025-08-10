@@ -3152,4 +3152,9 @@ if __name__ == "__main__":
     port = int(os.environ.get('PORT', 8080))
     debug = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
     
-    app.run(host="0.0.0.0", port=port, debug=debug)
+    # Render'da production modda çalıştır
+    if os.environ.get('RENDER'):
+        print("[INFO] Render production modunda çalışıyor")
+        app.run(host="0.0.0.0", port=port, debug=False)
+    else:
+        app.run(host="0.0.0.0", port=port, debug=debug)

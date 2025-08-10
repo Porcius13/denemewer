@@ -45,6 +45,6 @@ ENV RENDER=true
 # Expose port
 EXPOSE 8080
 
-# Run the application
-CMD ["python", "app.py"]
+# Run the application with gunicorn for production
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "2", "--timeout", "120", "app:app"]
 

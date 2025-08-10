@@ -1,122 +1,330 @@
-import sqlite3
+import os
 import uuid
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
 
+# Database configuration for Render
+def get_db_url():
+    """Get database URL from environment variables"""
+    if os.environ.get('DATABASE_URL'):
+        # Render provides DATABASE_URL, but SQLAlchemy expects postgresql://
+        url = os.environ.get('DATABASE_URL')
+        if url.startswith('postgres://'):
+            url = url.replace('postgres://', 'postgresql://', 1)
+        return url
+    else:
+        # Fallback to SQLite for local development
+        return 'sqlite:///favit.db'
+
+def get_db_connection():
+    """Get database connection based on environment"""
+    if os.environ.get('DATABASE_URL'):
+        # Use PostgreSQL for production
+        import psycopg2
+        from urllib.parse import urlparse
+        
+        url = urlparse(os.environ.get('DATABASE_URL'))
+        conn = psycopg2.connect(
+            host=url.hostname,
+            database=url.path[1:],
+            user=url.username,
+            password=url.password,
+            port=url.port or 5432
+        )
+        return conn
+    else:
+        # Use SQLite for local development
+        import sqlite3
+        return sqlite3.connect('favit.db')
+
 def init_db():
     """Veritabanını başlat"""
-    conn = sqlite3.connect('favit.db')
+    conn = get_db_connection()
     cursor = conn.cursor()
     
-    # Kullanıcılar tablosu
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS users (
-            id TEXT PRIMARY KEY,
-            username TEXT UNIQUE NOT NULL,
-            email TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            profile_url TEXT UNIQUE
-        )
-    ''')
+    # Check if we're using PostgreSQL
+    is_postgres = os.environ.get('DATABASE_URL') is not None
     
-    # Ürünler tablosu
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS products (
-            id TEXT PRIMARY KEY,
-            user_id TEXT NOT NULL,
-            name TEXT NOT NULL,
-            price TEXT NOT NULL,
-            image TEXT,
-            brand TEXT NOT NULL,
-            url TEXT NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (user_id) REFERENCES users (id)
-        )
-    ''')
-    
-    # Koleksiyonlar tablosu
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS collections (
-            id TEXT PRIMARY KEY,
-            user_id TEXT NOT NULL,
-            name TEXT NOT NULL,
-            description TEXT,
-            type TEXT NOT NULL,
-            is_public BOOLEAN DEFAULT 1,
-            share_url TEXT UNIQUE,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (user_id) REFERENCES users (id)
-        )
-    ''')
-    
-    # Koleksiyon ürünleri tablosu
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS collection_products (
-            id TEXT PRIMARY KEY,
-            collection_id TEXT NOT NULL,
-            product_id TEXT NOT NULL,
-            added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (collection_id) REFERENCES collections (id),
-            FOREIGN KEY (product_id) REFERENCES products (id)
-        )
-    ''')
-    
-    # Fiyat takip tablosu
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS price_tracking (
-            id TEXT PRIMARY KEY,
-            product_id TEXT NOT NULL,
-            user_id TEXT NOT NULL,
-            current_price TEXT NOT NULL,
-            original_price TEXT NOT NULL,
-            price_change TEXT DEFAULT '0',
-            is_active BOOLEAN DEFAULT 1,
-            alert_price TEXT,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            last_checked TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (product_id) REFERENCES products (id),
-            FOREIGN KEY (user_id) REFERENCES users (id)
-        )
-    ''')
-    
-    # Fiyat geçmişi tablosu
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS price_history (
-            id TEXT PRIMARY KEY,
-            product_id TEXT NOT NULL,
-            price TEXT NOT NULL,
-            recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (product_id) REFERENCES products (id)
-        )
-    ''')
-    
-    # Beğeni ve yorum tablosu
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS likes (
-            id TEXT PRIMARY KEY,
-            user_id TEXT NOT NULL,
-            collection_id TEXT NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (user_id) REFERENCES users (id),
-            FOREIGN KEY (collection_id) REFERENCES collections (id)
-        )
-    ''')
-    
-    # Takip tablosu
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS follows (
-            id TEXT PRIMARY KEY,
-            follower_id TEXT NOT NULL,
-            following_id TEXT NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (follower_id) REFERENCES users (id),
-            FOREIGN KEY (following_id) REFERENCES users (id)
-        )
-    ''')
-    
-
+    if is_postgres:
+        # PostgreSQL syntax
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS users (
+                id TEXT PRIMARY KEY,
+                username TEXT UNIQUE NOT NULL,
+                email TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                profile_url TEXT UNIQUE
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS products (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                price TEXT NOT NULL,
+                image TEXT,
+                brand TEXT NOT NULL,
+                url TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS collections (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                description TEXT,
+                type TEXT NOT NULL,
+                is_public BOOLEAN DEFAULT TRUE,
+                share_url TEXT UNIQUE,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS collection_products (
+                id TEXT PRIMARY KEY,
+                collection_id TEXT NOT NULL,
+                product_id TEXT NOT NULL,
+                added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS price_tracking (
+                id TEXT PRIMARY KEY,
+                product_id TEXT NOT NULL,
+                user_id TEXT NOT NULL,
+                current_price TEXT NOT NULL,
+                original_price TEXT NOT NULL,
+                price_change TEXT DEFAULT '0',
+                is_active BOOLEAN DEFAULT TRUE,
+                alert_price TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                last_checked TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS price_history (
+                id TEXT PRIMARY KEY,
+                product_id TEXT NOT NULL,
+                price TEXT NOT NULL,
+                recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS likes (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                collection_id TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS comments (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                collection_id TEXT NOT NULL,
+                comment TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS notifications (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                title TEXT NOT NULL,
+                message TEXT NOT NULL,
+                type TEXT NOT NULL,
+                is_read BOOLEAN DEFAULT FALSE,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS scraping_logs (
+                id TEXT PRIMARY KEY,
+                url TEXT NOT NULL,
+                domain TEXT NOT NULL,
+                status TEXT NOT NULL,
+                error_message TEXT,
+                response_time REAL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS rate_limits (
+                id TEXT PRIMARY KEY,
+                domain TEXT NOT NULL,
+                request_count INTEGER DEFAULT 0,
+                last_request TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS follows (
+                id TEXT PRIMARY KEY,
+                follower_id TEXT NOT NULL,
+                following_id TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        
+    else:
+        # SQLite syntax (existing code)
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS users (
+                id TEXT PRIMARY KEY,
+                username TEXT UNIQUE NOT NULL,
+                email TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                profile_url TEXT UNIQUE
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS products (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                price TEXT NOT NULL,
+                image TEXT,
+                brand TEXT NOT NULL,
+                url TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users (id)
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS collections (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                description TEXT,
+                type TEXT NOT NULL,
+                is_public BOOLEAN DEFAULT 1,
+                share_url TEXT UNIQUE,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users (id)
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS collection_products (
+                id TEXT PRIMARY KEY,
+                collection_id TEXT NOT NULL,
+                product_id TEXT NOT NULL,
+                added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (collection_id) REFERENCES collections (id),
+                FOREIGN KEY (product_id) REFERENCES products (id)
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS price_tracking (
+                id TEXT PRIMARY KEY,
+                product_id TEXT NOT NULL,
+                user_id TEXT NOT NULL,
+                current_price TEXT NOT NULL,
+                original_price TEXT NOT NULL,
+                price_change TEXT DEFAULT '0',
+                is_active BOOLEAN DEFAULT 1,
+                alert_price TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                last_checked TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (product_id) REFERENCES products (id),
+                FOREIGN KEY (user_id) REFERENCES users (id)
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS price_history (
+                id TEXT PRIMARY KEY,
+                product_id TEXT NOT NULL,
+                price TEXT NOT NULL,
+                recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (product_id) REFERENCES products (id)
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS likes (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                collection_id TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users (id),
+                FOREIGN KEY (collection_id) REFERENCES collections (id)
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS comments (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                collection_id TEXT NOT NULL,
+                comment TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users (id),
+                FOREIGN KEY (collection_id) REFERENCES collections (id)
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS notifications (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                title TEXT NOT NULL,
+                message TEXT NOT NULL,
+                type TEXT NOT NULL,
+                is_read BOOLEAN DEFAULT 0,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users (id)
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS scraping_logs (
+                id TEXT PRIMARY KEY,
+                url TEXT NOT NULL,
+                domain TEXT NOT NULL,
+                status TEXT NOT NULL,
+                error_message TEXT,
+                response_time REAL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS rate_limits (
+                id TEXT PRIMARY KEY,
+                domain TEXT NOT NULL,
+                request_count INTEGER DEFAULT 0,
+                last_request TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS follows (
+                id TEXT PRIMARY KEY,
+                follower_id TEXT NOT NULL,
+                following_id TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (follower_id) REFERENCES users (id),
+                FOREIGN KEY (following_id) REFERENCES users (id)
+            )
+        ''')
     
     conn.commit()
     conn.close()
@@ -132,7 +340,7 @@ class User(UserMixin):
     
     @staticmethod
     def get_by_id(user_id):
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('SELECT * FROM users WHERE id = ?', (user_id,))
         user_data = cursor.fetchone()
@@ -145,7 +353,7 @@ class User(UserMixin):
     @staticmethod
     def get_by_username(username):
         """Kullanıcı adına göre kullanıcı getir"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('SELECT * FROM users WHERE username = ?', (username,))
         user_data = cursor.fetchone()
@@ -158,7 +366,7 @@ class User(UserMixin):
     @staticmethod
     def get_by_email(email):
         """Email'e göre kullanıcı getir"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('SELECT * FROM users WHERE email = ?', (email,))
         user_data = cursor.fetchone()
@@ -170,7 +378,7 @@ class User(UserMixin):
     
     @staticmethod
     def get_by_profile_url(profile_url):
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('SELECT * FROM users WHERE profile_url = ?', (profile_url,))
         user_data = cursor.fetchone()
@@ -188,7 +396,7 @@ class User(UserMixin):
             profile_url = f"user_{user_id[:8]}"
             password_hash = generate_password_hash(password)
             
-            conn = sqlite3.connect('favit.db')
+            conn = get_db_connection()
             cursor = conn.cursor()
             
             cursor.execute('''
@@ -200,12 +408,11 @@ class User(UserMixin):
             conn.close()
             
             return User(user_id, username, email, password_hash, datetime.now(), profile_url)
-        except sqlite3.IntegrityError as e:
-            print(f"[HATA] Veritabanı bütünlük hatası: {e}")
-            raise Exception("Bu kullanıcı adı veya email zaten kullanılıyor")
         except Exception as e:
             print(f"[HATA] Kullanıcı oluşturma hatası: {e}")
-            raise Exception(f"Kullanıcı oluşturulamadı: {str(e)}")
+            if "UNIQUE constraint failed" in str(e) or "duplicate key value" in str(e):
+                raise Exception("Bu kullanıcı adı veya email zaten kullanılıyor")
+            raise Exception("Kullanıcı oluşturulamadı")
     
     def check_password(self, password):
         """Şifre kontrolü"""
@@ -213,7 +420,7 @@ class User(UserMixin):
     
     def get_products(self):
         """Kullanıcının ürünlerini getir"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('SELECT * FROM products WHERE user_id = ? ORDER BY created_at DESC', (self.id,))
         products = cursor.fetchall()
@@ -243,7 +450,7 @@ class Product:
         product_id = str(uuid.uuid4())
         created_at = datetime.now()
         
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         
         cursor.execute('''
@@ -259,7 +466,7 @@ class Product:
     @staticmethod
     def get_by_id(product_id):
         """ID ile ürün getir"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('SELECT * FROM products WHERE id = ?', (product_id,))
         product_data = cursor.fetchone()
@@ -272,7 +479,7 @@ class Product:
     @staticmethod
     def delete(product_id, user_id):
         """Ürün sil"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('DELETE FROM products WHERE id = ? AND user_id = ?', (product_id, user_id))
         conn.commit()
@@ -281,7 +488,7 @@ class Product:
     @staticmethod
     def get_user_products(user_id):
         """Kullanıcının ürünlerini getir"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('SELECT * FROM products WHERE user_id = ? ORDER BY created_at DESC', (user_id,))
         products = cursor.fetchall()
@@ -306,7 +513,7 @@ class Collection:
         collection_id = str(uuid.uuid4())
         share_url = f"collection_{collection_id[:8]}"
         
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         
         cursor.execute('''
@@ -322,7 +529,7 @@ class Collection:
     @staticmethod
     def get_by_id(collection_id):
         """ID ile koleksiyon getir"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('SELECT * FROM collections WHERE id = ?', (collection_id,))
         collection_data = cursor.fetchone()
@@ -335,7 +542,7 @@ class Collection:
     @staticmethod
     def get_by_share_url(share_url):
         """Share URL ile koleksiyon getir"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('SELECT * FROM collections WHERE share_url = ?', (share_url,))
         collection_data = cursor.fetchone()
@@ -348,7 +555,7 @@ class Collection:
     @staticmethod
     def get_user_collections(user_id):
         """Kullanıcının koleksiyonlarını getir"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('SELECT * FROM collections WHERE user_id = ? ORDER BY created_at DESC', (user_id,))
         collections = cursor.fetchall()
@@ -360,7 +567,7 @@ class Collection:
     
     def get_products(self):
         """Koleksiyondaki ürünleri getir"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('''
             SELECT p.* FROM products p
@@ -375,7 +582,7 @@ class Collection:
     
     def add_product(self, product_id):
         """Koleksiyona ürün ekle"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         
         # Ürünün zaten koleksiyonda olup olmadığını kontrol et
@@ -396,7 +603,7 @@ class Collection:
     
     def remove_product(self, product_id):
         """Koleksiyondan ürün çıkar"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('DELETE FROM collection_products WHERE collection_id = ? AND product_id = ?', (self.id, product_id))
         conn.commit()
@@ -404,7 +611,7 @@ class Collection:
     
     def delete(self):
         """Koleksiyonu sil"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('DELETE FROM collection_products WHERE collection_id = ?', (self.id,))
         cursor.execute('DELETE FROM collections WHERE id = ?', (self.id,))
@@ -429,7 +636,7 @@ class PriceTracking:
     @staticmethod
     def create(user_id, product_id, current_price, original_price=None, alert_price=None):
         """Fiyat takibi oluştur"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         
         tracking_id = str(uuid.uuid4())
@@ -455,7 +662,7 @@ class PriceTracking:
     @staticmethod
     def get_by_product_and_user(product_id, user_id):
         """Belirli bir ürün için kullanıcının takip kaydını getir"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('''
             SELECT id, product_id, user_id, current_price, price_change, 
@@ -471,7 +678,7 @@ class PriceTracking:
     @staticmethod
     def remove_tracking(tracking_id):
         """Fiyat takibini kaldır (pasif hale getir)"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         
         cursor.execute('''
@@ -488,7 +695,7 @@ class PriceTracking:
     @staticmethod
     def get_user_tracking(user_id):
         """Kullanıcının fiyat takiplerini getir"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('''
             SELECT pt.id, pt.product_id, pt.user_id, pt.current_price, pt.price_change, 
@@ -507,7 +714,7 @@ class PriceTracking:
     @staticmethod
     def update_price(tracking_id, new_price):
         """Fiyat güncelle"""
-        conn = sqlite3.connect('favit.db')
+        conn = get_db_connection()
         cursor = conn.cursor()
         
         # Mevcut fiyatı al
