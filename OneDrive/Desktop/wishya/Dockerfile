@@ -1,49 +1,50 @@
-# Python 3.11 slim image kullan
+# Use Python 3.11 slim image
 FROM python:3.11-slim
 
-# Çalışma dizinini ayarla
+# Set working directory
 WORKDIR /app
 
-# Gerekli sistem paketlerini yükle
+# Install system dependencies
 RUN apt-get update && apt-get install -y \
     wget \
     gnupg \
-    curl \
-    && wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add - \
-    && sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google.list' \
-    && apt-get update \
-    && apt-get install -y \
-    google-chrome-stable \
-    fonts-ipafont-gothic \
-    fonts-wqy-zenhei \
-    fonts-thai-tlwg \
-    fonts-kacst \
-    fonts-freefont-ttf \
+    ca-certificates \
+    procps \
     libxss1 \
-    xvfb \
     && rm -rf /var/lib/apt/lists/*
 
-# Python bağımlılıklarını kopyala ve yükle
+# Install Google Chrome
+RUN wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add - \
+    && sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google.list' \
+    && apt-get update \
+    && apt-get install -y google-chrome-stable fonts-ipafont-gothic fonts-wqy-zenhei fonts-thai-tlwg fonts-kacst fonts-freefont-ttf libxss1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements first for better caching
 COPY requirements.txt .
+
+# Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Playwright'ı yükle ve browser'ları kur
+# Install Playwright browsers
 RUN playwright install chromium
-RUN playwright install-deps chromium
+RUN playwright install-deps
 
-# Uygulama kodlarını kopyala
+# Copy application code
 COPY . .
 
-# Render için gerekli environment variable'ları ayarla
-ENV DISPLAY=:99
-ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
-ENV RENDER=true
-ENV FLASK_ENV=production
-ENV FLASK_DEBUG=false
+# Create necessary directories
+RUN mkdir -p /app/logs
 
-# Port 8080'i aç (Render otomatik olarak PORT environment variable'ını ayarlar)
+# Set environment variables
+ENV PYTHONPATH=/app
+ENV FLASK_APP=app.py
+ENV FLASK_ENV=production
+ENV RENDER=true
+
+# Expose port
 EXPOSE 8080
 
-# Uygulamayı çalıştır
+# Run the application
 CMD ["python", "app.py"]
 

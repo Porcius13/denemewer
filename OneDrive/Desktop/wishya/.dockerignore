@@ -35,6 +35,7 @@ env/
 .idea/
 *.swp
 *.swo
+*~
 
 # OS
 .DS_Store
@@ -45,15 +46,26 @@ env/
 ehthumbs.db
 Thumbs.db
 
+# Logs
+logs/
+*.log
+
+# Temporary files
+tmp/
+temp/
+
+# Documentation
+README.md
+*.md
+
 # Test files
-test_*.py
+test_*
 *_test.py
 tests/
 
-# Documentation
-*.md
-docs/
-
-# Temporary files
-*.tmp
-*.temp
+# Development files
+.env
+.env.local
+.env.development
+.env.test
+.env.production

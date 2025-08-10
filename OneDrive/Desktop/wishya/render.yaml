@@ -1,26 +1,19 @@
 services:
   - type: web
-    name: favit
+    name: kataloggia
     env: docker
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    plan: free
+    plan: starter
+    region: oregon
+    buildCommand: docker build -t kataloggia .
+    startCommand: docker run -p $PORT:8080 kataloggia
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.0
-      - key: RENDER
-        value: true
-      - key: DISPLAY
-        value: ":99"
-      - key: PLAYWRIGHT_BROWSERS_PATH
-        value: "/ms-playwright"
       - key: FLASK_ENV
         value: production
       - key: FLASK_DEBUG
         value: false
-      - key: SECRET_KEY
-        generateValue: true
-      - key: CACHE_BUST
-        value: "2025-08-10-04-00"
+      - key: RENDER
+        value: true
     healthCheckPath: /
     autoDeploy: true
