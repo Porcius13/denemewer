@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# Render deployment fix - ensure proper encoding
 import uuid
 import asyncio
 import re
@@ -98,10 +99,6 @@ SITE_CONFIGS = {
             "[class*='price'][class*='current']",
             "[class*='current'][class*='price']",
             ".price",
-            "span.price",
-            "div.price",
-            "p.price",
-            "[class*='price']",
             "span[class*='price']",
             "div[class*='price']",
             "p[class*='price']"
@@ -109,560 +106,74 @@ SITE_CONFIGS = {
         "old_price_selectors": [
             "span[data-qa-action='price-old']",
             "span[data-testid='old-price']",
-            "span[data-testid='original-price']",
             "span.price-old",
             "span.old-price",
-            "span.original-price",
-            "span[class*='price'][class*='old']",
-            "span[class*='old'][class*='price']",
-            "span[class*='price'][class*='original']",
-            "span[class*='original'][class*='price']",
             ".price-old",
             ".old-price",
-            ".original-price",
             "[data-testid='old-price']",
-            "[data-testid='original-price']",
             "[class*='price'][class*='old']",
-            "[class*='old'][class*='price']",
-            "[class*='price'][class*='original']",
-            "[class*='original'][class*='price']",
-            "s.price",
-            "del.price",
-            "span[class*='crossed']",
-            "span[class*='strikethrough']",
-            "span[class*='line-through']",
-            "span[class*='previous']",
-            "span[class*='before']",
-            "del[class*='price']",
-            "s[class*='price']"
+            "[class*='old'][class*='price']"
         ],
         "title_selectors": [
             "h1[data-qa-action='product-name']",
             "h1[data-testid='product-name']",
-            "h1[data-testid='product-title']",
-            "h1.product-name",
-            "h1.product-title",
-            "h1[class*='product'][class*='name']",
-            "h1[class*='product'][class*='title']",
-            "h1[class*='name']",
-            "h1[class*='title']",
-            "[data-testid='product-name']",
-            "[data-testid='product-title']",
-            "[class*='product-name']",
-            "[class*='product-title']",
-            "[class*='name']",
-            "[class*='title']",
-            "h1",
-            "title"
-        ]
-    },
-    "koton.com": {
-        "image_selectors": [
-            "img.lg-object.lg-image",
-            "img[src*='ktnimg2.mncdn.com']",
-            "img[class*='lg-image']"
-        ],
-        "price_selectors": [
-            "pz-price[rendered='true']",
-            "pz-price"
-        ],
-        "old_price_selectors": [
-            "pz-price[rendered='true'][old-price]",
-            "pz-price[old-price]",
-            "span.old-price",
-            ".old-price",
-            "span[class*='old']",
-            "span[class*='previous']",
-            "del.price",
-            "s.price"
-        ],
-        "title_selectors": [
-            "h1.product-name",
-            "h1.product-title",
-            ".product-name"
-        ]
-    },
-    "defacto.com.tr": {
-        "image_selectors": [
-            "img.product-image",
-            "img[class*='product-image']",
-            "img[src*='defacto']"
-        ],
-        "price_selectors": [
-            "div.base-price.campaing-base-price",
-            ".campaing-base-price",
-            "div.base-price span"
-        ],
-        "old_price_selectors": [
-            "div.base-price.lined-base-price",
-            ".lined-base-price"
-        ],
-        "title_selectors": [
-            "h1.product-name",
-            "h1.product-title",
-            ".product-name"
-        ]
-    },
-    "mavi.com": {
-        "image_selectors": [
-            "img[src*='sky-static.mavi.com']",
-            "img[src*='mavi.com']",
-            "img.product-image",
-            "img[class*='product']",
-            "img[class*='image']",
-            "img[alt*='LONDON']",
-            "img[alt*='MAVI']"
-        ],
-        "price_selectors": [
-            "span.price",
-            ".price"
-        ],
-        "old_price_selectors": [
-            "span.nodiscount-price",
-            ".nodiscount-price"
-        ],
-        "title_selectors": [
-            "h1.product-name",
-            "h1.product-title",
-            ".product-name"
-        ]
-    },
-    "pullandbear.com": {
-        "image_selectors": [
-            "img#image",
-            "img[alt*='SpongeBob']",
-            "img[src*='static.pullandbear.net']",
-            "img[src*='pullandbear.net/assets']"
-        ],
-        "price_selectors": [
-            "span.number",
-            ".number",
-            "span.number:first-of-type"
-        ],
-        "old_price_selectors": [
-            "span.number",
-            ".number",
-            "span.number:last-of-type"
-        ],
-        "title_selectors": [
-            "h1.product-name",
-            "h1.product-title",
-            ".product-name"
-        ]
-    },
-    "bershka.com": {
-        "image_selectors": [
-            "img[data-qa-anchor='pdpMainImage']",
-            "img[src*='static.bershka.net']",
-            "img.image-item"
-        ],
-        "price_selectors": [
-            "span.current-price-elem--discounted",
-            ".current-price-elem--discounted",
-            "span[data-qa-anchor='productItemDiscount']"
-        ],
-        "old_price_selectors": [
-            "s.old-price-elem",
-            ".old-price-elem",
-            "s[data-qa-anchor='productItemPrice']"
-        ],
-        "title_selectors": [
-            "h1.product-name",
-            "h1.product-title",
-            ".product-name"
-        ]
-    },
-    "shop.mango.com": {
-        "image_selectors": [
-            "img.ImageGridItem_image__VVZxr",
-            "img[src*='shop.mango.com/assets']",
-            "img[alt*='Cepli keten gömlek']",
-            "img[srcset*='shop.mango.com/assets']",
-            "img[decoding='async']",
-            "img[data-nimg='1']",
-            "img[style*='color:transparent']",
-            "img[class*='ImageGridItem']",
-            "img[srcset*='mango.com/assets']"
-        ],
-        "price_selectors": [
-            "span.SinglePrice_center__TMNty.texts_bodyM__Y2ZHT",
-            "span.SinglePrice_finalPrice__XBL1k",
-            ".SinglePrice_finalPrice__XBL1k",
-            "span.SinglePrice_center__TMNty.texts_bodyM__Y2ZHT.SinglePrice_finalPrice__XBL1k",
-            "span[class*='SinglePrice_finalPrice']",
-            "span[class*='finalPrice']",
-            "span[class*='SinglePrice_center']"
-        ],
-        "old_price_selectors": [
-            "span.SinglePrice_crossed__mUCG8",
-            ".SinglePrice_crossed__mUCG8",
-            "span.SinglePrice_crossed__mUCG8.SinglePrice_center__TMNty.texts_bodyM__Y2ZHT",
-            "span[class*='SinglePrice_crossed']",
-            "span[class*='crossed']"
-        ],
-        "title_selectors": [
-            "h1.ProductDetail_title___WrC_.texts_titleL__7qeP6",
-            "h1[class*='ProductDetail_title']",
-            "h1[class*='texts_titleL']",
             "h1.product-name",
             "h1.product-title",
             ".product-name",
-            "h1",
-            "title",
-            "h1[class*='product']",
-            "h1[class*='title']"
+            ".product-title",
+            "[data-testid='product-name']",
+            "[data-qa-action='product-name']"
         ]
     },
-    "stradivarius.com": {
+    "mango.com": {
         "image_selectors": [
+            "img[src*='static.mango.com']",
+            "img[src*='media.mango.com']",
             "img.product-image",
-            "img[class*='product-image']",
-            "img[src*='stradivarius']"
+            "img[class*='product'][class*='image']",
+            "img[data-testid='product-image']",
+            "img[alt*='product']",
+            "img[alt*='ürün']"
         ],
         "price_selectors": [
+            "span[data-testid='price']",
             "span.price",
-            ".price"
+            ".price",
+            "[data-testid='price']"
         ],
         "old_price_selectors": [
+            "span[data-testid='old-price']",
             "span.old-price",
-            ".old-price"
+            ".old-price",
+            "[data-testid='old-price']"
         ],
         "title_selectors": [
+            "h1[data-testid='product-name']",
             "h1.product-name",
-            "h1.product-title",
-            ".product-name"
-        ]
-    },
-    "kaft.com": {
-        "image_selectors": [
-            "img.product-image",
-            "img[class*='product-image']",
-            "img[src*='kaft']"
-        ],
-        "price_selectors": [
-            "span.current",
-            ".current",
-            "span.price"
-        ],
-        "old_price_selectors": [
-            "span.old",
-            ".old",
-            "span.original",
-            ".original",
-            "span[class*='old']",
-            "span[class*='original']",
-            "del.price",
-            "s.price",
-            "span.previous",
-            ".previous"
-        ],
-        "title_selectors": [
-            "h1.product-name",
-            "h1.product-title",
-            ".product-name"
+            ".product-name",
+            "[data-testid='product-name']"
         ]
     },
     "wwfmarket.com": {
         "image_selectors": [
-            "img.product__media",
             "img[src*='wwfmarket.com/cdn']",
-            "img[alt*='Bozayı']"
-        ],
-        "price_selectors": [
-            "span.price-item--sale",
-            ".price-item--sale"
-        ],
-        "old_price_selectors": [
-            "span.price-item--regular",
-            ".price-item--regular"
-        ],
-        "title_selectors": [
-            "h1.product-name",
-            "h1.product-title",
-            ".product-name"
-        ]
-    },
-    "lufian.com": {
-        "image_selectors": [
-            "img[src*='witcdn.lufian.com']",
-            "img[alt*='Marcus Modern']",
-            "img[data-toggle='zoom-image']"
-        ],
-        "price_selectors": [
-            "div.text-danger.cart-discount",
-            ".cart-discount"
-        ],
-        "old_price_selectors": [
-            "span.product-price",
-            ".product-price"
-        ],
-        "title_selectors": [
-            "h1.product-name",
-            "h1.product-title",
-            ".product-name"
-        ]
-    },
-    "sneaksup.com": {
-        "image_selectors": [
-            "img.detail-image",
-            "img[src*='img-sneaksupincommerce.mncdn.com']",
-            "img[alt*='Nike Dunk']"
-        ],
-        "price_selectors": [
-            "span.detail-price.font-weight-bold",
-            ".detail-price.font-weight-bold"
-        ],
-        "old_price_selectors": [
-            "s.detail-price.detail-old-price",
-            ".detail-old-price"
-        ],
-        "title_selectors": [
-            "h1.product-name",
-            "h1.product-title",
-            ".product-name"
-        ]
-    },
-    "consumer.huawei.com": {
-        "image_selectors": [
-            "img.swiper-lazy.pix-aem-image-center",
-            "img[src*='/dam/content/dam/huawei-cbg-site']",
-            "img[alt*='HUAWEI MatePad Pro']",
-            "img[class*='pix-aem-image-center']",
-            "img[data-v-9c9f91a6]"
-        ],
-        "price_selectors": [
-            "p.opt-price",
-            ".opt-price",
-            "p[data-v-41bd0b27]",
-            "p[class*='opt-price']",
-            "p[data-v-ac9ebe2c-s]",
-            "span.price",
-            ".price",
-            "div.price",
-            "span[class*='price']",
-            "div[class*='price']",
-            "span[class*='opt-price']",
-            "p[class*='price']"
-        ],
-        "old_price_selectors": [
-            "p.original-price",
-            ".original-price",
-            "span.original-price",
-            ".original-price",
-            "span[class*='original']",
-            "span[class*='old']",
-            "del.price",
-            "s.price",
-            "span.previous-price",
-            ".previous-price"
-        ],
-        "title_selectors": [
-            "h2[data-v-5b98c9ea]",
-            "h2[title*='HUAWEI']",
-            "h2[data-v-5b98c9ea][title]",
-            "h2",
-            "h1.product-name",
-            "h1.product-title",
-            ".product-name",
-            "h1",
-            "title"
-        ]
-    },
-    "sahibinden.com": {
-        "image_selectors": [
-            "img.s-image",
-            "img.stdImg",
-            "img[class*='s-image']",
-            "img[class*='stdImg']",
-            "label img",
-            "img[src*='shbdn.com']"
-        ],
-        "price_selectors": [
-            ".classified-price-wrapper",
-            ".classified-price",
-            "[class*='price']",
-            "span[class*='price']",
-            ".price-wrapper"
-        ],
-        "old_price_selectors": [
-            ".classified-price-old",
-            ".price-old",
-            "span[class*='old']",
-            "span[class*='previous']",
-            "del.price",
-            "s.price",
-            ".original-price",
-            "span.original-price"
-        ],
-        "title_selectors": [
-            "h1",
-            ".classified-title h1",
-            "[class*='title'] h1",
-            "h1[class*='title']"
-        ]
-    },
-    "mediamarkt.com.tr": {
-        "image_selectors": [
-            "img.sc-90fd86cd-1.cCuFxT.pdp-gallery-image",
-            "img[class*='pdp-gallery-image']",
-            "img[src*='assets.mmsrg.com']",
-            "img[loading='eager']",
-            "img[alt*='iPhone']",
-            "img[class*='sc-90fd86cd-1']"
-        ],
-        "price_selectors": [
-            "div.sc-bbb580d0-0.dvOWZb.sc-752771dc-2.eHmsjn.notranslate",
-            "span[data-test='branded-price-whole-value']",
-            "span.sc-e254ed6f-0.bTyXNj",
-            "div[class*='sc-bbb580d0-0']",
-            "span[class*='bTyXNj']"
-        ],
-        "old_price_selectors": [
-            "span[data-test='branded-price-old-value']",
-            ".old-price",
-            "span.old-price",
-            "span[class*='old']",
-            "span[class*='previous']",
-            "del.price",
-            "s.price",
-            ".original-price",
-            "span.original-price",
-            "span[class*='crossed']",
-            "span[class*='strikethrough']"
-        ],
-        "title_selectors": [
-            "h1.sc-e254ed6f-0.eVgOob",
-            "h1[class*='eVgOob']",
-            "h1[class*='sc-e254ed6f-0']",
-            "h1"
-        ]
-    },
-    "superstep.com.tr": {
-        "image_selectors": [
-            "img[alt*='New Balance']",
-            "img[title*='New Balance']",
-            "img[fetchpriority='high']",
-            "img[loading='eager']",
-            "img[data-nimg='1']",
-            "img[src*='akn-ss.a-cdn.akinoncloud.com']",
-            "img[srcset*='akn-ss.a-cdn.akinoncloud.com']",
-            "img[decoding='async']",
-            "img[style*='color: transparent']",
-            "img[width='1200'][height='1200']"
-        ],
-        "price_selectors": [
-            "span.text-lg.leading-6.md\\:leading-7.font-bold.h-full.inline-block.text-primary[data-testid='price']",
-            "span[data-testid='price']",
-            "span.text-lg.leading-6.md\\:leading-7.font-bold",
-            "span[class*='text-lg'][class*='font-bold'][class*='text-primary']",
-            "span[class*='price']",
-            "span[data-testid*='price']"
-        ],
-                    "old_price_selectors": [
-                "span.font-medium.line-through",
-                "span[class*='font-medium'][class*='line-through']",
-                "span[class*='line-through']",
-                "span[class*='strikethrough']"
-            ],
-        "title_selectors": [
-            "h1",
-            "h1[class*='title']",
-            "h1[class*='product']",
-            "h1[class*='name']",
-            "title",
-            "[class*='product-title']",
-            "[class*='product-name']"
-        ]
-    },
-    "hm.com": {
-        "image_selectors": [
             "img.product-image",
-            "img[class*='product-image']",
-            "img[class*='product'][class*='image']",
-            "img[data-testid='product-image']",
-            "img[data-qa-action='product-image']",
-            "img[alt*='product']",
-            "img[alt*='ürün']",
-            "img[alt*='H&M']",
-            "img[title*='product']",
-            "img[title*='ürün']",
-            "img[title*='H&M']",
-            "img[src*='hm.com']",
-            "img[src*='hmcdn.net']",
-            "img[src*='static.hm.com']",
-            "img[loading='lazy']",
-            "img[decoding='async']",
-            "img[data-nimg='1']",
-            "img[style*='color:transparent']",
-            "img[fetchpriority='high']",
-            "img[loading='eager']",
-            "img[srcset*='hm.com']",
-            "img[srcset*='hmcdn.net']",
-            "img[srcset*='static.hm.com']"
+            "img[class*='product'][class*='image']"
         ],
         "price_selectors": [
-            "span[data-testid='price']",
-            "span[data-qa-action='price']",
             "span.price",
-            "span.product-price",
-            "span[class*='price']",
-            "span[class*='product-price']",
             ".price",
-            ".product-price",
-            "[data-testid='price']",
-            "[data-qa-action='price']",
-            "[class*='price']",
-            "span:contains('₺')",
-            "span:contains('TL')",
-            "span:contains('$')",
-            "span:contains('€')"
+            "[data-testid='price']"
         ],
         "old_price_selectors": [
-            "span[data-testid='old-price']",
-            "span[data-testid='original-price']",
-            "span.price-old",
             "span.old-price",
-            "span.original-price",
-            "span[class*='price'][class*='old']",
-            "span[class*='old'][class*='price']",
-            "span[class*='price'][class*='original']",
-            "span[class*='original'][class*='price']",
-            ".price-old",
             ".old-price",
-            ".original-price",
-            "[data-testid='old-price']",
-            "[data-testid='original-price']",
-            "[class*='price'][class*='old']",
-            "[class*='old'][class*='price']",
-            "[class*='price'][class*='original']",
-            "[class*='original'][class*='price']",
-            "s.price",
-            "del.price",
-            "span[class*='crossed']",
-            "span[class*='strikethrough']",
-            "span[class*='line-through']",
-            "span[class*='previous']",
-            "span[class*='before']",
-            "del[class*='price']",
-            "s[class*='price']"
+            "[data-testid='old-price']"
         ],
         "title_selectors": [
-            "h1[data-testid='product-name']",
-            "h1[data-qa-action='product-name']",
             "h1.product-name",
-            "h1.product-title",
-            "h1[class*='product'][class*='name']",
-            "h1[class*='product'][class*='title']",
-            "h1[class*='name']",
-            "h1[class*='title']",
-            "[data-testid='product-name']",
-            "[data-qa-action='product-name']",
-            "[class*='product-name']",
-            "[class*='product-title']",
-            "[class*='name']",
-            "[class*='title']",
-            "h1",
-            "title"
+            ".product-name",
+            "[data-testid='product-name']"
         ]
     }
 }
