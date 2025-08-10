@@ -49,6 +49,112 @@ SITE_CONFIGS = {
             ".product-name"
         ]
     },
+    "zara.com": {
+        "image_selectors": [
+            "img.media-image__image.media__wrapper--media",
+            "img[class*='media-image__image'][class*='media__wrapper--media']",
+            "img.media-image__image",
+            "img.media__wrapper--media",
+            "img[class*='media-image__image']",
+            "img[class*='media__wrapper--media']",
+            "img[data-qa-action='product-image']",
+            "img[data-testid='product-detail-image']",
+            "img[data-testid='product-image']",
+            "img.product-image",
+            "img[class*='product'][class*='image']",
+            "img[class*='main'][class*='image']",
+            "img[class*='detail'][class*='image']",
+            "img[loading='lazy']",
+            "img[src*='static.zara.net']",
+            "img[src*='zara.net']",
+            "img[src*='zara.com']",
+            "img[alt*='product']",
+            "img[alt*='ürün']",
+            "img[alt*='Zara']",
+            "img[title*='product']",
+            "img[title*='ürün']",
+            "img[title*='Zara']",
+            "img[srcset*='zara']",
+            "img[srcset*='static.zara.net']",
+            "img[decoding='async']",
+            "img[data-nimg='1']",
+            "img[style*='color:transparent']",
+            "img[fetchpriority='high']",
+            "img[loading='eager']"
+        ],
+        "price_selectors": [
+            "span[data-qa-action='price-current']",
+            "span[data-testid='price']",
+            "span[data-testid='current-price']",
+            "span.price-current",
+            "span.current-price",
+            "span[class*='price'][class*='current']",
+            "span[class*='current'][class*='price']",
+            ".price-current",
+            ".current-price",
+            "[data-testid='price']",
+            "[data-testid='current-price']",
+            "[class*='price'][class*='current']",
+            "[class*='current'][class*='price']",
+            ".price",
+            "span.price",
+            "div.price",
+            "p.price",
+            "[class*='price']",
+            "span[class*='price']",
+            "div[class*='price']",
+            "p[class*='price']"
+        ],
+        "old_price_selectors": [
+            "span[data-qa-action='price-old']",
+            "span[data-testid='old-price']",
+            "span[data-testid='original-price']",
+            "span.price-old",
+            "span.old-price",
+            "span.original-price",
+            "span[class*='price'][class*='old']",
+            "span[class*='old'][class*='price']",
+            "span[class*='price'][class*='original']",
+            "span[class*='original'][class*='price']",
+            ".price-old",
+            ".old-price",
+            ".original-price",
+            "[data-testid='old-price']",
+            "[data-testid='original-price']",
+            "[class*='price'][class*='old']",
+            "[class*='old'][class*='price']",
+            "[class*='price'][class*='original']",
+            "[class*='original'][class*='price']",
+            "s.price",
+            "del.price",
+            "span[class*='crossed']",
+            "span[class*='strikethrough']",
+            "span[class*='line-through']",
+            "span[class*='previous']",
+            "span[class*='before']",
+            "del[class*='price']",
+            "s[class*='price']"
+        ],
+        "title_selectors": [
+            "h1[data-qa-action='product-name']",
+            "h1[data-testid='product-name']",
+            "h1[data-testid='product-title']",
+            "h1.product-name",
+            "h1.product-title",
+            "h1[class*='product'][class*='name']",
+            "h1[class*='product'][class*='title']",
+            "h1[class*='name']",
+            "h1[class*='title']",
+            "[data-testid='product-name']",
+            "[data-testid='product-title']",
+            "[class*='product-name']",
+            "[class*='product-title']",
+            "[class*='name']",
+            "[class*='title']",
+            "h1",
+            "title"
+        ]
+    },
     "koton.com": {
         "image_selectors": [
             "img.lg-object.lg-image",
@@ -59,7 +165,16 @@ SITE_CONFIGS = {
             "pz-price[rendered='true']",
             "pz-price"
         ],
-        "old_price_selectors": [],
+        "old_price_selectors": [
+            "pz-price[rendered='true'][old-price]",
+            "pz-price[old-price]",
+            "span.old-price",
+            ".old-price",
+            "span[class*='old']",
+            "span[class*='previous']",
+            "del.price",
+            "s.price"
+        ],
         "title_selectors": [
             "h1.product-name",
             "h1.product-title",
@@ -91,7 +206,11 @@ SITE_CONFIGS = {
         "image_selectors": [
             "img[src*='sky-static.mavi.com']",
             "img[src*='mavi.com']",
-            "img[alt*='LONDON']"
+            "img.product-image",
+            "img[class*='product']",
+            "img[class*='image']",
+            "img[alt*='LONDON']",
+            "img[alt*='MAVI']"
         ],
         "price_selectors": [
             "span.price",
@@ -224,7 +343,18 @@ SITE_CONFIGS = {
             ".current",
             "span.price"
         ],
-        "old_price_selectors": [],
+        "old_price_selectors": [
+            "span.old",
+            ".old",
+            "span.original",
+            ".original",
+            "span[class*='old']",
+            "span[class*='original']",
+            "del.price",
+            "s.price",
+            "span.previous",
+            ".previous"
+        ],
         "title_selectors": [
             "h1.product-name",
             "h1.product-title",
@@ -313,7 +443,18 @@ SITE_CONFIGS = {
             "span[class*='opt-price']",
             "p[class*='price']"
         ],
-        "old_price_selectors": [],
+        "old_price_selectors": [
+            "p.original-price",
+            ".original-price",
+            "span.original-price",
+            ".original-price",
+            "span[class*='original']",
+            "span[class*='old']",
+            "del.price",
+            "s.price",
+            "span.previous-price",
+            ".previous-price"
+        ],
         "title_selectors": [
             "h2[data-v-5b98c9ea]",
             "h2[title*='HUAWEI']",
@@ -342,7 +483,16 @@ SITE_CONFIGS = {
             "span[class*='price']",
             ".price-wrapper"
         ],
-        "old_price_selectors": [],
+        "old_price_selectors": [
+            ".classified-price-old",
+            ".price-old",
+            "span[class*='old']",
+            "span[class*='previous']",
+            "del.price",
+            "s.price",
+            ".original-price",
+            "span.original-price"
+        ],
         "title_selectors": [
             "h1",
             ".classified-title h1",
@@ -366,7 +516,19 @@ SITE_CONFIGS = {
             "div[class*='sc-bbb580d0-0']",
             "span[class*='bTyXNj']"
         ],
-        "old_price_selectors": [],
+        "old_price_selectors": [
+            "span[data-test='branded-price-old-value']",
+            ".old-price",
+            "span.old-price",
+            "span[class*='old']",
+            "span[class*='previous']",
+            "del.price",
+            "s.price",
+            ".original-price",
+            "span.original-price",
+            "span[class*='crossed']",
+            "span[class*='strikethrough']"
+        ],
         "title_selectors": [
             "h1.sc-e254ed6f-0.eVgOob",
             "h1[class*='eVgOob']",
@@ -395,12 +557,12 @@ SITE_CONFIGS = {
             "span[class*='price']",
             "span[data-testid*='price']"
         ],
-        "old_price_selectors": [
-            "span.font-medium.line-through",
-            "span[class*='font-medium'][class*='line-through']",
-            "span[class*='line-through']",
-            "span[class*='strikethrough']"
-        ],
+                    "old_price_selectors": [
+                "span.font-medium.line-through",
+                "span[class*='font-medium'][class*='line-through']",
+                "span[class*='line-through']",
+                "span[class*='strikethrough']"
+            ],
         "title_selectors": [
             "h1",
             "h1[class*='title']",
@@ -561,6 +723,20 @@ async def extract_with_site_config(page, url, site_config):
                                         old_price = f"{old_price_num:,.0f} TL".replace(',', 'X').replace('.', ',').replace('X', '.')
                                         print(f"[DEBUG] Superstep eski fiyat temizlendi: {old_price}")
                                         break
+                            # Mavi için özel eski fiyat temizleme
+                            elif "mavi.com" in url:
+                                # Mavi eski fiyatları "499,99 TL" formatında gelir
+                                # Virgül ondalık ayırıcı olarak kullanılıyor
+                                old_price_clean = re.sub(r'[^\d,\.]', '', old_price_text)
+                                if old_price_clean:
+                                    # Virgül ondalık ayırıcıyı nokta yap
+                                    old_price_clean = old_price_clean.replace(',', '.')
+                                    if old_price_clean:
+                                        old_price_num = float(old_price_clean)
+                                        # Türkçe format: 499,99 TL
+                                        old_price = f"{old_price_num:.2f} TL".replace('.', ',')
+                                        print(f"[DEBUG] Mavi eski fiyat temizlendi: {old_price}")
+                                        break
                             else:
                                 # Diğer siteler için standart temizleme
                                 old_price_text = re.sub(r'[^\d,\.]', '', old_price_text)
@@ -638,6 +814,29 @@ async def extract_with_site_config(page, url, site_config):
                                 src = re.sub(r'w=\d+', 'w=800', src)
                                 src = re.sub(r'h=\d+', 'h=1200', src)
                             
+                            # Zara için görsel kalitesini artır
+                            if "zara.net" in src or "zara.com" in src:
+                                # Zara görselleri için kalite optimizasyonu
+                                if "static.zara.net" in src:
+                                    # Mevcut parametreleri kontrol et ve yüksek kalite için güncelle
+                                    if "w=" in src:
+                                        # Genişliği artır
+                                        src = re.sub(r'w=\d+', 'w=2000', src)
+                                        print(f"[DEBUG] Zara görsel genişliği artırıldı: {src}")
+                                    elif "h=" in src:
+                                        # Yüksekliği artır
+                                        src = re.sub(r'h=\d+', 'h=2000', src)
+                                        print(f"[DEBUG] Zara görsel yüksekliği artırıldı: {src}")
+                                    else:
+                                        # Parametre yoksa ekle
+                                        if "?" in src:
+                                            src += "&w=2000&h=2000"
+                                        else:
+                                            src += "?w=2000&h=2000"
+                                        print(f"[DEBUG] Zara görsel parametreleri eklendi: {src}")
+                                else:
+                                    print(f"[DEBUG] Zara görsel mevcut kalite: {src}")
+                            
                             # PullandBear için görsel kalitesini artır
                             if "pullandbear.net" in src or "pullandbear.com" in src:
                                 # Mevcut parametreleri kontrol et ve yüksek kalite için güncelle
@@ -661,6 +860,20 @@ async def extract_with_site_config(page, url, site_config):
                                     else:
                                         src += "?w=2000&f=webp"
                                     print(f"[DEBUG] PullandBear görsel parametreleri eklendi (site-config): {src}")
+                            
+                            # Mavi için görsel kalitesini artır (basitleştirilmiş)
+                            if "mavi.com" in src or "sky-static.mavi.com" in src:
+                                # Mavi görselleri için basit kalite optimizasyonu
+                                if "sky-static.mavi.com" in src:
+                                    # Sadece düşük kaliteli görselleri yükselt
+                                    if "600x600" in src:
+                                        src = src.replace("600x600", "800x800")
+                                        print(f"[DEBUG] Mavi görsel kalitesi artırıldı: 600x600 -> 800x800")
+                                    elif "400x400" in src:
+                                        src = src.replace("400x400", "800x800")
+                                        print(f"[DEBUG] Mavi görsel kalitesi artırıldı: 400x400 -> 800x800")
+                                    else:
+                                        print(f"[DEBUG] Mavi görsel mevcut kalite: {src}")
                             
                             image = src
                             print(f"[DEBUG] Site-specific görsel bulundu: {image}")
@@ -1119,6 +1332,127 @@ def get_enhanced_selectors():
                 'img[src*=".jpeg"]',
                 'img[src*=".webp"]',
                 'img[src*=".png"]'
+            ],
+            "size_selectors": [
+                '.size-options',
+                '.size-selector',
+                '.size-list',
+                '[class*="size"]',
+                '[class*="beden"]',
+                'select[class*="size"]',
+                'select[class*="beden"]',
+                'option[class*="size"]',
+                'option[class*="beden"]',
+                '.product-sizes',
+                '.available-sizes',
+                '.size-option',
+                '.beden-option'
+            ]
+        },
+        "zara.com": {
+            "title_selectors": [
+                'h1[data-qa-action="product-name"]',
+                'h1[data-testid="product-name"]',
+                'h1[data-testid="product-title"]',
+                'h1.product-name',
+                'h1.product-title',
+                'h1[class*="product"][class*="name"]',
+                'h1[class*="product"][class*="title"]',
+                'h1[class*="name"]',
+                'h1[class*="title"]',
+                '[data-testid="product-name"]',
+                '[data-testid="product-title"]',
+                '[class*="product-name"]',
+                '[class*="product-title"]',
+                '[class*="name"]',
+                '[class*="title"]',
+                'h1',
+                'title'
+            ],
+            "price_selectors": [
+                'span[data-qa-action="price-current"]',
+                'span[data-testid="price"]',
+                'span[data-testid="current-price"]',
+                'span.price-current',
+                'span.current-price',
+                'span[class*="price"][class*="current"]',
+                'span[class*="current"][class*="price"]',
+                '.price-current',
+                '.current-price',
+                '[data-testid="price"]',
+                '[data-testid="current-price"]',
+                '[class*="price"][class*="current"]',
+                '[class*="current"][class*="price"]',
+                '.price',
+                'span.price',
+                'div.price',
+                'p.price',
+                '[class*="price"]',
+                'span[class*="price"]',
+                'div[class*="price"]',
+                'p[class*="price"]'
+            ],
+            "image_selectors": [
+                'img.media-image__image.media__wrapper--media',
+                'img[class*="media-image__image"][class*="media__wrapper--media"]',
+                'img.media-image__image',
+                'img.media__wrapper--media',
+                'img[class*="media-image__image"]',
+                'img[class*="media__wrapper--media"]',
+                'img[data-qa-action="product-image"]',
+                'img[data-testid="product-detail-image"]',
+                'img[data-testid="product-image"]',
+                'img.product-image',
+                'img[class*="product"][class*="image"]',
+                'img[class*="main"][class*="image"]',
+                'img[class*="detail"][class*="image"]',
+                'img[loading="lazy"]',
+                'img[src*="static.zara.net"]',
+                'img[src*="zara.net"]',
+                'img[src*="zara.com"]',
+                'img[alt*="product"]',
+                'img[alt*="ürün"]',
+                'img[alt*="Zara"]',
+                'img[title*="product"]',
+                'img[title*="ürün"]',
+                'img[title*="Zara"]',
+                'img[srcset*="zara"]',
+                'img[srcset*="static.zara.net"]',
+                'img[decoding="async"]',
+                'img[data-nimg="1"]',
+                'img[style*="color:transparent"]',
+                'img[fetchpriority="high"]',
+                'img[loading="eager"]'
+            ],
+            "old_price_selectors": [
+                'span[data-qa-action="price-old"]',
+                'span[data-testid="old-price"]',
+                'span[data-testid="original-price"]',
+                'span.price-old',
+                'span.old-price',
+                'span.original-price',
+                'span[class*="price"][class*="old"]',
+                'span[class*="old"][class*="price"]',
+                'span[class*="price"][class*="original"]',
+                'span[class*="original"][class*="price"]',
+                '.price-old',
+                '.old-price',
+                '.original-price',
+                '[data-testid="old-price"]',
+                '[data-testid="original-price"]',
+                '[class*="price"][class*="old"]',
+                '[class*="old"][class*="price"]',
+                '[class*="price"][class*="original"]',
+                '[class*="original"][class*="price"]',
+                's.price',
+                'del.price',
+                'span[class*="crossed"]',
+                'span[class*="strikethrough"]',
+                'span[class*="line-through"]',
+                'span[class*="previous"]',
+                'span[class*="before"]',
+                'del[class*="price"]',
+                's[class*="price"]'
             ],
             "size_selectors": [
                 '.size-options',
@@ -1669,8 +2003,41 @@ async def handle_site_specific_navigation(page, url):
             print(f"[DEBUG] Mango ana sayfası hazırlandı")
             
         elif "zara.com" in url:
-            await page.goto("https://www.zara.com/tr/", wait_until="domcontentloaded", timeout=15000)
-            await page.wait_for_timeout(3000)
+            print(f"[DEBUG] Zara için gelişmiş bot koruması aşma başlıyor")
+            
+            # Zara ana sayfasına git ve cookie'leri kabul et
+            await page.goto("https://www.zara.com/tr/", wait_until="domcontentloaded", timeout=30000)
+            await page.wait_for_timeout(5000)
+            
+            # Cookie banner'ını kabul et (varsa)
+            try:
+                cookie_button = await page.query_selector('button[data-testid="cookie-banner-accept"], button:has-text("Kabul"), button:has-text("Accept"), button:has-text("OK"), button:has-text("Aceptar"), button:has-text("Aceitar")')
+                if cookie_button:
+                    await cookie_button.click()
+                    print(f"[DEBUG] Zara cookie banner kabul edildi")
+                    await page.wait_for_timeout(3000)
+            except:
+                pass
+            
+            # Sayfada biraz gezin
+            await page.mouse.move(100, 100)
+            await page.wait_for_timeout(1000)
+            await page.mouse.move(200, 200)
+            await page.wait_for_timeout(1000)
+            
+            # Scroll yap
+            await page.evaluate("window.scrollTo(0, 500)")
+            await page.wait_for_timeout(2000)
+            await page.evaluate("window.scrollTo(0, 0)")
+            await page.wait_for_timeout(1000)
+            
+            # Ek insan benzeri davranışlar
+            await page.mouse.move(300, 300)
+            await page.wait_for_timeout(500)
+            await page.mouse.move(400, 400)
+            await page.wait_for_timeout(500)
+            
+            print(f"[DEBUG] Zara ana sayfası hazırlandı")
         elif "bershka.com" in url:
             await page.goto("https://www.bershka.com/tr/", wait_until="domcontentloaded", timeout=15000)
             await page.wait_for_timeout(3000)
@@ -1724,6 +2091,49 @@ async def navigate_to_product_page(page, url):
         await page.wait_for_timeout(500)
         
         print(f"[DEBUG] Mango ürün sayfası hazırlandı")
+    elif "zara.com" in url:
+        print(f"[DEBUG] Zara ürün sayfasına gidiliyor...")
+        
+        # Zara ürün sayfasına git
+        await page.goto(url, wait_until="domcontentloaded", timeout=60000)
+        await page.wait_for_timeout(8000)  # Daha uzun bekleme
+        
+        # Sayfanın tam yüklenmesini bekle
+        try:
+            await page.wait_for_load_state("networkidle", timeout=30000)
+        except:
+            pass
+        
+        # Zara için ek insan benzeri davranışlar
+        await page.mouse.move(300, 300)
+        await page.wait_for_timeout(1000)
+        
+        # Sayfayı scroll et
+        await page.evaluate("window.scrollTo(0, 300)")
+        await page.wait_for_timeout(2000)
+        await page.evaluate("window.scrollTo(0, 600)")
+        await page.wait_for_timeout(2000)
+        await page.evaluate("window.scrollTo(0, 0)")
+        await page.wait_for_timeout(1000)
+        
+        # Mouse hareketleri
+        await page.mouse.move(400, 400)
+        await page.wait_for_timeout(500)
+        await page.mouse.move(500, 500)
+        await page.wait_for_timeout(500)
+        
+        # Bot koruması kontrolü
+        try:
+            page_title = await page.title()
+            if "Access Denied" in page_title or "403" in page_title or "Forbidden" in page_title:
+                print(f"[DEBUG] Zara bot koruması tespit edildi, daha uzun bekleniyor...")
+                await page.wait_for_timeout(15000)  # 15 saniye daha bekle
+                await page.reload()
+                await page.wait_for_timeout(8000)
+        except:
+            pass
+        
+        print(f"[DEBUG] Zara ürün sayfası hazırlandı")
     elif "sahibinden.com" in url:
         print(f"[DEBUG] Sahibinden.com ürün sayfasına gidiliyor...")
         
@@ -2079,7 +2489,23 @@ async def extract_old_price(page, url, enhanced_selectors, site_old_price):
         's.price',
         'del.price',
         '[class*="old"][class*="price"]',
-        '[class*="original"][class*="price"]'
+        '[class*="original"][class*="price"]',
+        '.nodiscount-price',  # Mavi sitesi için
+        'span.nodiscount-price',  # Mavi sitesi için
+        'span[class*="crossed"]',
+        'span[class*="strikethrough"]',
+        'span[class*="line-through"]',
+        'span[class*="previous"]',
+        'span[class*="before"]',
+        'del[class*="price"]',
+        's[class*="price"]',
+        'span[class*="discount"]',
+        'span[class*="sale"]',
+        '[data-testid*="old"]',
+        '[data-testid*="original"]',
+        '[data-testid*="previous"]',
+        'span[style*="text-decoration: line-through"]',
+        'span[style*="text-decoration:line-through"]'
     ]
     
     for selector in old_price_selectors:
@@ -2088,12 +2514,46 @@ async def extract_old_price(page, url, enhanced_selectors, site_old_price):
             for element in old_price_elements:
                 text = await element.text_content()
                 if text and ('₺' in text or 'TL' in text):
-                    price_pattern = re.compile(r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL)|[0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL)|[0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))')
-                    match = price_pattern.search(text)
-                    if match:
-                        old_price = match.group(1)
-                        print(f"[DEBUG] Eski fiyat bulundu: {old_price}")
-                        break
+                    # Mavi sitesi için özel temizleme
+                    if "mavi.com" in url and "nodiscount-price" in str(element):
+                        # Mavi eski fiyatları "499,99 TL" formatında gelir
+                        old_price_clean = re.sub(r'[^\d,\.]', '', text)
+                        if old_price_clean:
+                            # Virgül ondalık ayırıcıyı nokta yap
+                            old_price_clean = old_price_clean.replace(',', '.')
+                            if old_price_clean:
+                                try:
+                                    old_price_num = float(old_price_clean)
+                                    # Türkçe format: 499,99 TL
+                                    old_price = f"{old_price_num:.2f} TL".replace('.', ',')
+                                    print(f"[DEBUG] Mavi eski fiyat genel selector'dan bulundu: {old_price}")
+                                    break
+                                except ValueError:
+                                    continue
+                    else:
+                        # Diğer siteler için gelişmiş pattern
+                        # Önce temizleme yap
+                        text_clean = re.sub(r'[^\d,\.\s₺TL]', '', text)
+                        
+                        # Farklı fiyat formatlarını dene
+                        price_patterns = [
+                            r'([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}\s*(?:₺|TL))',  # 1.234,56 TL
+                            r'([0-9]{1,3}(?:\.[0-9]{3})*\s*(?:₺|TL))',  # 1.234 TL
+                            r'([0-9]+(?:\.[0-9]{2})?\s*(?:₺|TL))',  # 1234.56 TL
+                            r'([0-9]+,[0-9]{2}\s*(?:₺|TL))',  # 1234,56 TL
+                            r'([0-9]+\s*(?:₺|TL))',  # 1234 TL
+                            r'([0-9]+(?:\.[0-9]{3})*\s*(?:₺|TL))',  # 1.234 TL (nokta binlik ayırıcı)
+                        ]
+                        
+                        for pattern in price_patterns:
+                            match = re.search(pattern, text_clean)
+                            if match:
+                                old_price = match.group(1)
+                                print(f"[DEBUG] Eski fiyat bulundu: {old_price}")
+                                break
+                        
+                        if old_price:
+                            break
             if old_price:
                 break
         except:
