@@ -1,0 +1,38 @@
+[
+  {
+    "id": "69532bf2-a906-4325-9bbc-48a2ff24cc3b",
+    "url": "https://www.pullandbear.com/tr/kafes-sandalet-l12613540?cS=040",
+    "name": "KAFES SANDALET",
+    "price": "1.190,00 TL",
+    "image": "https://static.pullandbear.net/assets/public/e04b/7380/b4b3415f94d9/6bc2e4a451e3/12613540040-a1m/12613540040-a1m.jpg?ts=1743519845692&w=1124&f=auto",
+    "brand": "Pull&Bear",
+    "sizes": []
+  },
+  {
+    "id": "b85b6875-91e9-4850-a033-53f3f656cbbc",
+    "url": "https://www.zara.com/tr/tr/kaykay-ayakkabisi-p12212520.html?v1=412663607&v2=2136877",
+    "name": "KAYKAY AYAKKABISI",
+    "price": "500,00 TL",
+    "image": "https://static.zara.net/assets/public/fd38/3847/e3cf4a1bb969/f4fcd4b005df/12212520718-a2/12212520718-a2.jpg?ts=1744701619891&w=710",
+    "brand": "Zara",
+    "sizes": []
+  },
+  {
+    "id": "b6b6e0bd-8804-4565-bf8a-180ff0f2c1cb",
+    "url": "https://www.zara.com/tr/tr/bol-kesim-isci-tipi-jean-p01538478.html?v1=433545004&v2=2136877",
+    "name": "BOL KESİM İŞÇİ TİPİ JEAN",
+    "price": "590,00 TL",
+    "image": "https://static.zara.net/assets/public/c533/84e5/bfd044f5840b/33712b977b81/01538478500-p/01538478500-p.jpg?ts=1743581315616&w=710",
+    "brand": "Zara",
+    "sizes": []
+  },
+  {
+    "id": "3fbdee91-df79-4cc2-b2bb-5bcf0e024cf2",
+    "url": "https://www.zara.com/tr/tr/rolyef-nakisli-gomlek-p02878304.html?v1=479107436&v2=2136877",
+    "name": "RÖLYEF NAKIŞLI GÖMLEK",
+    "price": "750,00 TL",
+    "image": "https://static.zara.net/assets/public/94e5/7ffa/942e45479935/28e220417db8/02878304711-p/02878304711-p.jpg?ts=1751358460570&w=710",
+    "brand": "Zara",
+    "sizes": []
+  }
+]
