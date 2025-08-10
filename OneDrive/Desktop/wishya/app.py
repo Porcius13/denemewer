@@ -1,10 +1,31 @@
 # -*- coding: utf-8 -*-
+"""
+Wishya - Universal Product Scraper
+Python 3.8+ compatible version for Render deployment
+"""
+import sys
+import os
+
+# Python version check for Render compatibility
+if sys.version_info < (3, 8):
+    print("Python 3.8+ required")
+    sys.exit(1)
+
+# Set encoding for Render
+import locale
+try:
+    locale.setlocale(locale.LC_ALL, 'en_US.UTF-8')
+except:
+    try:
+        locale.setlocale(locale.LC_ALL, 'C.UTF-8')
+    except:
+        pass
+
 # Render deployment fix - ensure proper encoding
 import uuid
 import asyncio
 import re
 import traceback
-import os
 import json
 import hashlib
 import time
@@ -12,6 +33,7 @@ from flask import Flask, render_template, request, redirect, url_for, jsonify, s
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
 from models import init_db, User, Product, Collection
+
 try:
     from dotenv import load_dotenv
     load_dotenv()
