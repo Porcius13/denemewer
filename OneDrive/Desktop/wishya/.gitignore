@@ -21,40 +21,66 @@ wheels/
 *.egg
 MANIFEST
 
-# Virtual Environment
+# Virtual environments
 venv/
 env/
 ENV/
-
-# Database
-*.db
-*.sqlite
-*.sqlite3
-favit.db
+env.bak/
+venv.bak/
 
 # Environment variables
 .env
 .env.local
-.env.production
+.env.development.local
+.env.test.local
+.env.production.local
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
 
 # OS
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
 
 # Logs
 *.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Cache
+.cache/
+.pytest_cache/
+
+# Test files
+test_*.py
+*_test.py
+
+# Temporary files
+*.tmp
+*.temp
 
 # Playwright
 test-results/
 playwright-report/
 playwright/.cache/
 
-# Temporary files
-*.tmp
-*.temp 
+# Selenium
+chromedriver.exe
+geckodriver.exe
+
+# Dynamic files
+dynamic_brands.json
+products.json 

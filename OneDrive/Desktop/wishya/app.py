@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import uuid
 import asyncio
 import re
@@ -571,6 +572,97 @@ SITE_CONFIGS = {
             "title",
             "[class*='product-title']",
             "[class*='product-name']"
+        ]
+    },
+    "hm.com": {
+        "image_selectors": [
+            "img.product-image",
+            "img[class*='product-image']",
+            "img[class*='product'][class*='image']",
+            "img[data-testid='product-image']",
+            "img[data-qa-action='product-image']",
+            "img[alt*='product']",
+            "img[alt*='ürün']",
+            "img[alt*='H&M']",
+            "img[title*='product']",
+            "img[title*='ürün']",
+            "img[title*='H&M']",
+            "img[src*='hm.com']",
+            "img[src*='hmcdn.net']",
+            "img[src*='static.hm.com']",
+            "img[loading='lazy']",
+            "img[decoding='async']",
+            "img[data-nimg='1']",
+            "img[style*='color:transparent']",
+            "img[fetchpriority='high']",
+            "img[loading='eager']",
+            "img[srcset*='hm.com']",
+            "img[srcset*='hmcdn.net']",
+            "img[srcset*='static.hm.com']"
+        ],
+        "price_selectors": [
+            "span[data-testid='price']",
+            "span[data-qa-action='price']",
+            "span.price",
+            "span.product-price",
+            "span[class*='price']",
+            "span[class*='product-price']",
+            ".price",
+            ".product-price",
+            "[data-testid='price']",
+            "[data-qa-action='price']",
+            "[class*='price']",
+            "span:contains('₺')",
+            "span:contains('TL')",
+            "span:contains('$')",
+            "span:contains('€')"
+        ],
+        "old_price_selectors": [
+            "span[data-testid='old-price']",
+            "span[data-testid='original-price']",
+            "span.price-old",
+            "span.old-price",
+            "span.original-price",
+            "span[class*='price'][class*='old']",
+            "span[class*='old'][class*='price']",
+            "span[class*='price'][class*='original']",
+            "span[class*='original'][class*='price']",
+            ".price-old",
+            ".old-price",
+            ".original-price",
+            "[data-testid='old-price']",
+            "[data-testid='original-price']",
+            "[class*='price'][class*='old']",
+            "[class*='old'][class*='price']",
+            "[class*='price'][class*='original']",
+            "[class*='original'][class*='price']",
+            "s.price",
+            "del.price",
+            "span[class*='crossed']",
+            "span[class*='strikethrough']",
+            "span[class*='line-through']",
+            "span[class*='previous']",
+            "span[class*='before']",
+            "del[class*='price']",
+            "s[class*='price']"
+        ],
+        "title_selectors": [
+            "h1[data-testid='product-name']",
+            "h1[data-qa-action='product-name']",
+            "h1.product-name",
+            "h1.product-title",
+            "h1[class*='product'][class*='name']",
+            "h1[class*='product'][class*='title']",
+            "h1[class*='name']",
+            "h1[class*='title']",
+            "[data-testid='product-name']",
+            "[data-qa-action='product-name']",
+            "[class*='product-name']",
+            "[class*='product-title']",
+            "[class*='name']",
+            "[class*='title']",
+            "h1",
+            "title"
         ]
     }
 }
@@ -1525,6 +1617,112 @@ def get_enhanced_selectors():
                 '.size-option',
                 '.beden-option'
             ]
+        },
+        "hm.com": {
+            "title_selectors": [
+                'h1[data-testid="product-name"]',
+                'h1[data-qa-action="product-name"]',
+                'h1.product-name',
+                'h1.product-title',
+                'h1[class*="product"][class*="name"]',
+                'h1[class*="product"][class*="title"]',
+                'h1[class*="name"]',
+                'h1[class*="title"]',
+                '[data-testid="product-name"]',
+                '[data-qa-action="product-name"]',
+                '[class*="product-name"]',
+                '[class*="product-title"]',
+                '[class*="name"]',
+                '[class*="title"]',
+                'h1',
+                'title'
+            ],
+            "price_selectors": [
+                'span[data-testid="price"]',
+                'span[data-qa-action="price"]',
+                'span.price',
+                'span.product-price',
+                'span[class*="price"]',
+                'span[class*="product-price"]',
+                '.price',
+                '.product-price',
+                '[data-testid="price"]',
+                '[data-qa-action="price"]',
+                '[class*="price"]',
+                'span:contains("₺")',
+                'span:contains("TL")',
+                'span:contains("$")',
+                'span:contains("€")'
+            ],
+            "image_selectors": [
+                'img.product-image',
+                'img[class*="product-image"]',
+                'img[class*="product"][class*="image"]',
+                'img[data-testid="product-image"]',
+                'img[data-qa-action="product-image"]',
+                'img[alt*="product"]',
+                'img[alt*="ürün"]',
+                'img[alt*="H&M"]',
+                'img[title*="product"]',
+                'img[title*="ürün"]',
+                'img[title*="H&M"]',
+                'img[src*="hm.com"]',
+                'img[src*="hmcdn.net"]',
+                'img[src*="static.hm.com"]',
+                'img[loading="lazy"]',
+                'img[decoding="async"]',
+                'img[data-nimg="1"]',
+                'img[style*="color:transparent"]',
+                'img[fetchpriority="high"]',
+                'img[loading="eager"]',
+                'img[srcset*="hm.com"]',
+                'img[srcset*="hmcdn.net"]',
+                'img[srcset*="static.hm.com"]'
+            ],
+            "old_price_selectors": [
+                'span[data-testid="old-price"]',
+                'span[data-testid="original-price"]',
+                'span.price-old',
+                'span.old-price',
+                'span.original-price',
+                'span[class*="price"][class*="old"]',
+                'span[class*="old"][class*="price"]',
+                'span[class*="price"][class*="original"]',
+                'span[class*="original"][class*="price"]',
+                '.price-old',
+                '.old-price',
+                '.original-price',
+                '[data-testid="old-price"]',
+                '[data-testid="original-price"]',
+                '[class*="price"][class*="old"]',
+                '[class*="old"][class*="price"]',
+                '[class*="price"][class*="original"]',
+                '[class*="original"][class*="price"]',
+                's.price',
+                'del.price',
+                'span[class*="crossed"]',
+                'span[class*="strikethrough"]',
+                'span[class*="line-through"]',
+                'span[class*="previous"]',
+                'span[class*="before"]',
+                'del[class*="price"]',
+                's[class*="price"]'
+            ],
+            "size_selectors": [
+                '.size-options',
+                '.size-selector',
+                '.size-list',
+                '[class*="size"]',
+                '[class*="beden"]',
+                'select[class*="size"]',
+                'select[class*="beden"]',
+                'option[class*="size"]',
+                'option[class*="beden"]',
+                '.product-sizes',
+                '.available-sizes',
+                '.size-option',
+                '.beden-option'
+            ]
         }
     }
 
@@ -2053,6 +2251,42 @@ async def handle_site_specific_navigation(page, url):
         elif "wwfmarket.com" in url:
             await page.goto("https://wwfmarket.com/tr/", wait_until="domcontentloaded", timeout=15000)
             await page.wait_for_timeout(3000)
+        elif "hm.com" in url:
+            print(f"[DEBUG] H&M için gelişmiş bot koruması aşma başlıyor")
+            
+            # H&M ana sayfasına git ve cookie'leri kabul et
+            await page.goto("https://www2.hm.com/tr_tr/", wait_until="domcontentloaded", timeout=30000)
+            await page.wait_for_timeout(5000)
+            
+            # Cookie banner'ını kabul et (varsa)
+            try:
+                cookie_button = await page.query_selector('button[data-testid="cookie-banner-accept"], button:has-text("Kabul"), button:has-text("Accept"), button:has-text("OK"), button:has-text("Aceptar"), button:has-text("Aceitar"), button:has-text("Accept all")')
+                if cookie_button:
+                    await cookie_button.click()
+                    print(f"[DEBUG] H&M cookie banner kabul edildi")
+                    await page.wait_for_timeout(3000)
+            except:
+                pass
+            
+            # Sayfada biraz gezin
+            await page.mouse.move(100, 100)
+            await page.wait_for_timeout(1000)
+            await page.mouse.move(200, 200)
+            await page.wait_for_timeout(1000)
+            
+            # Scroll yap
+            await page.evaluate("window.scrollTo(0, 500)")
+            await page.wait_for_timeout(2000)
+            await page.evaluate("window.scrollTo(0, 0)")
+            await page.wait_for_timeout(1000)
+            
+            # Ek insan benzeri davranışlar
+            await page.mouse.move(300, 300)
+            await page.wait_for_timeout(500)
+            await page.mouse.move(400, 400)
+            await page.wait_for_timeout(500)
+            
+            print(f"[DEBUG] H&M ana sayfası hazırlandı")
     except Exception as e:
         print(f"[DEBUG] Site-specific navigation hatası: {e}")
         pass
@@ -2162,6 +2396,49 @@ async def navigate_to_product_page(page, url):
             pass
         
         print(f"[DEBUG] Sahibinden.com ürün sayfası hazırlandı")
+    elif "hm.com" in url:
+        print(f"[DEBUG] H&M ürün sayfasına gidiliyor...")
+        
+        # H&M ürün sayfasına git
+        await page.goto(url, wait_until="domcontentloaded", timeout=60000)
+        await page.wait_for_timeout(8000)  # Daha uzun bekleme
+        
+        # Sayfanın tam yüklenmesini bekle
+        try:
+            await page.wait_for_load_state("networkidle", timeout=30000)
+        except:
+            pass
+        
+        # H&M için ek insan benzeri davranışlar
+        await page.mouse.move(300, 300)
+        await page.wait_for_timeout(1000)
+        
+        # Sayfayı scroll et
+        await page.evaluate("window.scrollTo(0, 300)")
+        await page.wait_for_timeout(2000)
+        await page.evaluate("window.scrollTo(0, 600)")
+        await page.wait_for_timeout(2000)
+        await page.evaluate("window.scrollTo(0, 0)")
+        await page.wait_for_timeout(1000)
+        
+        # Mouse hareketleri
+        await page.mouse.move(400, 400)
+        await page.wait_for_timeout(500)
+        await page.mouse.move(500, 500)
+        await page.wait_for_timeout(500)
+        
+        # Bot koruması kontrolü
+        try:
+            page_title = await page.title()
+            if "Access Denied" in page_title or "403" in page_title or "Forbidden" in page_title:
+                print(f"[DEBUG] H&M bot koruması tespit edildi, daha uzun bekleniyor...")
+                await page.wait_for_timeout(15000)  # 15 saniye daha bekle
+                await page.reload()
+                await page.wait_for_timeout(8000)
+        except:
+            pass
+        
+        print(f"[DEBUG] H&M ürün sayfası hazırlandı")
     else:
         # Diğer siteler için normal yaklaşım
         await page.goto(url, wait_until="domcontentloaded", timeout=60000)
